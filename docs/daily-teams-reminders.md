@@ -1,51 +1,45 @@
-# Daily Teams reminders
+# CSM Daily Report audit and Teams reminders
 
-The GitHub Actions workflow runs every day at 5:45 PM India time (12:15 UTC). It reads task rows from the shared task database, sends Gemini only CSM names and dates for that day, and sends a one-to-one Teams message only when Gemini's result matches the deterministic coverage check. If a data source is unavailable or the audits disagree, the run stops without sending reminders.
+The **Daily CSM report reminders** GitHub Actions workflow is started manually each workday after the manager enters names on leave/absent and, on Saturdays, names marked SO. Start it early enough to review the preliminary audit by 5:30 PM India time. It reads the SharePoint workbooks without editing them, sends a private preliminary summary to the configured Teams recipient, waits until 5:45 PM, re-reads the workbooks, sends one-to-one reminders for eligible CSMs still missing activity, then sends a final private summary.
 
-The message includes the CSM Daily Report SharePoint link. The task text, recipient list, report link, Gemini key, and Microsoft credentials must be stored as GitHub Actions secrets; do not put them in the public repository or workflow logs.
+The audit is restricted to the 11 CSM workbook names in `CSM_RECIPIENTS_JSON`. It never examines the excluded employees. Leave and Saturday-off names are skipped before workbook access. The audit checks column A for the audit date on the first `DAILY REPORT` worksheet and any matching date rows on other/monthly sheets. Gemini classifies only the extracted date rows and limited first-sheet context. Missing files, invalid workbooks, an incomplete Gemini response, or service errors fail closed; an unavailable workbook is treated as not updated. The reminder text is:
 
-## Required repository secrets
+> Hi \<Name>, you have not updated the daily tasks in your CSM Daily Report for \<dd-Mmm-yyyy>. Kindly update it at the earliest. Thank you.
+
+No file is modified. Names and detailed audit results are sent only in Teams messages; the public Actions logs report counts and errors, not the audit lists. Do not add credentials, the SharePoint link, or recipient emails to source files.
+
+## Required repository secrets and variable
 
 Add these under **Settings → Secrets and variables → Actions**:
 
 | Secret | Value |
 | --- | --- |
-| `TASK_API_URL` | HTTPS endpoint for the same shared task database used by the Task Management dashboard |
-| `CSM_RECIPIENTS_JSON` | JSON object mapping each report CSM to their Teams email |
-| `GEMINI_API_KEY` | Google AI Studio API key authorized to call Gemini |
-| `DAILY_REPORT_URL` | The CSM Daily Report SharePoint link |
+| `CSM_RECIPIENTS_JSON` | JSON object containing exactly the approved 11 names and their verified Teams email addresses |
+| `SHAREPOINT_FOLDER_URL` | HTTPS SharePoint link to the CSM Daily Reports folder |
+| `AUDIT_SUMMARY_EMAIL` | The manager's Teams email address for private preliminary and final summaries |
 | `GRAPH_TENANT_ID` | Microsoft Entra tenant ID |
 | `GRAPH_CLIENT_ID` | Entra app/client ID |
 | `GRAPH_CLIENT_SECRET` | Entra app client secret |
-| `GRAPH_REFRESH_TOKEN` | Refresh token for the approved reminder sender account |
+| `GRAPH_REFRESH_TOKEN` | Refresh token for the Teams sender account |
+| `GRAPH_SENDER_UPN` | Teams sender account UPN |
+| `GEMINI_API_KEY` | Google AI Studio API key authorized to call Gemini |
 
-Optionally set the repository variable `GEMINI_MODEL` to override the default `gemini-2.5-flash` model.
+Optionally set the repository variable `GEMINI_MODEL` to override `gemini-2.5-flash`.
 
-`CSM_RECIPIENTS_JSON` example (replace with the current CSM roster and verified email addresses):
-
-```json
-{
-  "Elvi": "elvi@company.example",
-  "Jasmine": {
-    "email": "jasmin@company.example",
-    "aliases": ["Jasmin"]
-  }
-}
-```
-
-The recipients in this object define the report roster. Update it when CSMs join, leave, or change email addresses.
+The recipient object must use these exact keys: `Elvi`, `Jane`, `Jasmin`, `Jeril`, `Jerin`, `Merin`, `Micheal`, `Nestor`, `Rajesh`, `Seethal`, and `Vidhya`. Do not add recipients outside that set. Keep the SharePoint link, email addresses, and all credentials in Actions secrets because this repository is public.
 
 ## Microsoft and Gemini authorization
 
-An Entra administrator must approve an application with delegated Microsoft Graph permissions to create one-to-one chats and send chat messages (`Chat.Create`, `ChatMessage.Send`, and `User.Read`). Obtain the sender account's refresh token through the organization's approved OAuth process; never paste credentials into chat or source code. The sender account must be licensed and enabled for Teams.
+The SharePoint and Teams sender account must have access to the report folder and an enabled Teams account. Configure an Entra application for delegated Graph access to read files and send one-to-one messages (`Files.Read.All`, `Chat.Create`, `ChatMessage.Send`, and `User.Read`), and obtain tenant admin consent and a refresh token through your organization's approved OAuth process.
 
-Create a Gemini API key with access to the configured model. The workflow sends Gemini only the audit date, roster names/aliases, and CSM/date task rows for that date—not task descriptions, school names, or hours.
+Use a dedicated Teams sender account that is different from `AUDIT_SUMMARY_EMAIL`; the workflow uses that sender to DM CSMs and the manager. Never paste credentials into chat or source code.
 
-## Verify before enabling sends
+## Daily operation
 
-1. Run **Actions → Daily CSM report reminders → Run workflow** with `dry_run` checked. This performs both audits and reports only the number of missing CSMs.
-2. Verify the roster, data source, Gemini result, sender account, and Teams permissions with the Microsoft 365 administrator.
-3. Run a one-time manual send only when ready by unchecking `dry_run`.
-4. Scheduled runs send automatically. GitHub-hosted schedules can start late during high load; they are not a guaranteed exact-time delivery service.
+1. Open **Actions → Daily CSM report reminders → Run workflow** before 5:30 PM IST.
+2. Enter leave/absent CSM names. On Saturdays, enter SO names or `none`; the workflow will not proceed on Saturday if the field is empty. Leave the Saturday field empty on other days.
+3. Keep `dry_run` checked to audit without sending, or uncheck it for the real two-phase workflow. A dry run does not send reminders or a Teams summary.
+4. Review the preliminary summary in Teams. If the run is queued too late or fails, correct the cause and start a new live run only if no other live run has started that day; dry runs do not block a live run.
+5. At 5:45 PM, the workflow re-reads the reports before sending, so updates made after the preliminary audit are respected. It then sends the final summary to the manager in Teams.
 
-The Executive Overview links to the Actions workflow so authorized maintainers can review runs. The scheduled job runs independently of whether the dashboard is open.
+Workflow reruns are blocked to prevent duplicate reminders. A second live workflow run on the same India-local date is also blocked. GitHub-hosted runners and queueing are not an exact-time delivery guarantee; start the workflow early enough for the first audit to finish before 5:30 PM.

@@ -1,21 +1,25 @@
-name: Daily CSM report reminders
+name: CSM Daily Report audit and Teams reminders
+run-name: CSM Daily Report audit (dry-run=${{ inputs.dry_run }})
 
 on:
-  schedule:
-    - cron: "15 12 * * *"
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Audit with Gemini but do not message anyone
-        type: boolean
-        required: true
-        default: true
-      audit_date:
-        description: Optional audit date in YYYY-MM-DD format (defaults to today in India)
+      leave_names:
+        description: CSM names on leave or absent today, comma-separated
         type: string
         required: false
+      saturday_off_names:
+        description: CSM names marked SO today; on Saturdays enter names or none
+        type: string
+        required: false
+      dry_run:
+        description: Audit only; do not send Teams messages
+        type: boolean
+        required: true
+        default: false
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -25,19 +29,22 @@ concurrency:
 jobs:
   audit-and-remind:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     env:
-      TASK_API_URL: ${{ secrets.TASK_API_URL }}
       CSM_RECIPIENTS_JSON: ${{ secrets.CSM_RECIPIENTS_JSON }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
-      DAILY_REPORT_URL: ${{ secrets.DAILY_REPORT_URL }}
+      SHAREPOINT_FOLDER_URL: ${{ secrets.SHAREPOINT_FOLDER_URL }}
+      AUDIT_SUMMARY_EMAIL: ${{ secrets.AUDIT_SUMMARY_EMAIL }}
       GRAPH_TENANT_ID: ${{ secrets.GRAPH_TENANT_ID }}
       GRAPH_CLIENT_ID: ${{ secrets.GRAPH_CLIENT_ID }}
       GRAPH_CLIENT_SECRET: ${{ secrets.GRAPH_CLIENT_SECRET }}
       GRAPH_REFRESH_TOKEN: ${{ secrets.GRAPH_REFRESH_TOKEN }}
-      AUDIT_DATE: ${{ github.event.inputs.audit_date }}
+      GRAPH_SENDER_UPN: ${{ secrets.GRAPH_SENDER_UPN }}
+      LEAVE_NAMES: ${{ github.event.inputs.leave_names }}
+      SATURDAY_OFF_NAMES: ${{ github.event.inputs.saturday_off_names }}
       DRY_RUN: ${{ github.event.inputs.dry_run }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -47,10 +54,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Audit and deliver reminders
+      - name: Audit workbooks, report at 5:30 PM, and send at 5:45 PM IST
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$DRY_RUN" = "false" ]; then
-            node automation/daily-report-reminders.mjs --send
-          else
+          if [ "$DRY_RUN" = "true" ]; then
             node automation/daily-report-reminders.mjs --dry-run
+          else
+            node automation/daily-report-reminders.mjs --send
           fi
