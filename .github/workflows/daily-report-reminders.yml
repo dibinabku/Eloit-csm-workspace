@@ -47,12 +47,46 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
+
+      - name: Validate required Actions configuration
+        env:
+          CSM_RECIPIENTS_JSON: ${{ secrets.CSM_RECIPIENTS_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHAREPOINT_FOLDER_URL: ${{ secrets.SHAREPOINT_FOLDER_URL }}
+          AUDIT_SUMMARY_EMAIL: ${{ secrets.AUDIT_SUMMARY_EMAIL }}
+          GRAPH_TENANT_ID: ${{ secrets.GRAPH_TENANT_ID }}
+          GRAPH_CLIENT_ID: ${{ secrets.GRAPH_CLIENT_ID }}
+          GRAPH_CLIENT_SECRET: ${{ secrets.GRAPH_CLIENT_SECRET }}
+          GRAPH_REFRESH_TOKEN: ${{ secrets.GRAPH_REFRESH_TOKEN }}
+          GRAPH_SENDER_UPN: ${{ secrets.GRAPH_SENDER_UPN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          missing=""
+          for name in \
+            CSM_RECIPIENTS_JSON GEMINI_API_KEY SHAREPOINT_FOLDER_URL \
+            GRAPH_TENANT_ID GRAPH_CLIENT_ID GRAPH_CLIENT_SECRET GRAPH_REFRESH_TOKEN
+          do
+            if [ -z "${!name}" ]; then
+              missing="${missing}${missing:+, }${name}"
+            fi
+          done
+          if [ "$DRY_RUN" != "true" ]; then
+            for name in AUDIT_SUMMARY_EMAIL GRAPH_SENDER_UPN; do
+              if [ -z "${!name}" ]; then
+                missing="${missing}${missing:+, }${name}"
+              fi
+            done
+          fi
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required Actions secret(s): ${missing}"
+            exit 1
+          fi
 
       - name: Audit workbooks, report at 5:30 PM, and send at 5:45 PM IST
         run: |
