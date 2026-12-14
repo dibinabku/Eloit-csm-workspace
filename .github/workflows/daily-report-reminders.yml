@@ -1,0 +1,56 @@
+name: Daily CSM report reminders
+
+on:
+  schedule:
+    - cron: "15 12 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Audit with Gemini but do not message anyone
+        type: boolean
+        required: true
+        default: true
+      audit_date:
+        description: Optional audit date in YYYY-MM-DD format (defaults to today in India)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-csm-report-reminders
+  cancel-in-progress: false
+
+jobs:
+  audit-and-remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TASK_API_URL: ${{ secrets.TASK_API_URL }}
+      CSM_RECIPIENTS_JSON: ${{ secrets.CSM_RECIPIENTS_JSON }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+      DAILY_REPORT_URL: ${{ secrets.DAILY_REPORT_URL }}
+      GRAPH_TENANT_ID: ${{ secrets.GRAPH_TENANT_ID }}
+      GRAPH_CLIENT_ID: ${{ secrets.GRAPH_CLIENT_ID }}
+      GRAPH_CLIENT_SECRET: ${{ secrets.GRAPH_CLIENT_SECRET }}
+      GRAPH_REFRESH_TOKEN: ${{ secrets.GRAPH_REFRESH_TOKEN }}
+      AUDIT_DATE: ${{ github.event.inputs.audit_date }}
+      DRY_RUN: ${{ github.event.inputs.dry_run }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit and deliver reminders
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$DRY_RUN" = "false" ]; then
+            node automation/daily-report-reminders.mjs --send
+          else
+            node automation/daily-report-reminders.mjs --dry-run
+          fi
