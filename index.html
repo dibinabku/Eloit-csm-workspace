@@ -1700,7 +1700,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     Object.keys(snaps).sort().forEach(function(k){if(k<=addDays(today,-6))prevKey=k});
     if(prevKey){var pv=snaps[prevKey]||[];nw=names.filter(function(n){return pv.indexOf(n)<0});rc=pv.filter(function(n){return names.indexOf(n)<0})}
     // call follow-through: calls 7-30 days old, followed by a task for the same school within 7 days
-    var byK={};T.forEach(function(t){if(!t)return;var k=mapKeyFor(t.school);if(k)(byK[k]=byK[k]||[]).push(d10(t.date))});
+    var byK=Object.create(null);T.forEach(function(t){if(!t)return;var k=mapKeyFor(t.school);if(k)(byK[k]=byK[k]||[]).push(d10(t.date))});
     var f30=addDays(today,-30),c7=addDays(today,-7),calls=0,hit=0,dsum=0,gaps=[];
     L.forEach(function(l){if(!l)return;var d=d10(l.date);if(d<f30||d>c7)return;var nm=l.school||l.schoolName||"",k=mapKeyFor(nm);if(!k)return;calls++;
       var end=addDays(d,7),h=null;(byK[k]||[]).forEach(function(td){if(td>=d&&td<=end&&(h===null||td<h))h=td});
@@ -1712,11 +1712,11 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     (Array.isArray(hist.assignments)?hist.assignments:[]).forEach(function(r){if(!r)return;var d=historyDate(r["Effective From"]);if(d&&d>today)up.push({d:d,t:"Assignment · "+(r["School Name"]||"")+" → "+(r["CSM Name"]||""),s:"Transfer"})});
     up.sort(function(a,b){return a.d<b.d?-1:1});
     // implementation funnel
-    var st={},impl={};U.forEach(function(x){if(!x)return;var k=x.status||"Unknown";st[k]=(st[k]||0)+1;if(/implement/i.test(k)){var c=x.csm||"Unassigned";impl[c]=(impl[c]||0)+1}});
+    var st=Object.create(null),impl=Object.create(null);U.forEach(function(x){if(!x)return;var k=x.status||"Unknown";st[k]=(st[k]||0)+1;if(/implement/i.test(k)){var c=x.csm||"Unassigned";impl[c]=(impl[c]||0)+1}});
     // task-to-school match rate
     var bad=(Array.isArray(intel.unmatchedTaskSchools)?intel.unmatchedTaskSchools:[]).reduce(function(n,x){return n+(Number(x&&x.count)||0)},0),rate=T.length?Math.round((1-bad/T.length)*1000)/10:100;
     function daysBetween(end,start){return Math.floor((Date.parse(end+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000)}
-    var taskAgeByCsm={};
+    var taskAgeByCsm=Object.create(null);
     T.forEach(function(task){
       if(!task||task.status==="Completed")return;
       var csm=String(task.csm||task.csmName||"Unassigned");
@@ -1737,7 +1737,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
       .map(function(row){return[esc(row.csm),row.open,row.overdue,row.late1to3,row.late4to7,row.late8plus]});
 
     // Matured 30-day call cohort; match each follow-up task to the closest preceding connected call.
-    var callStart=addDays(today,-37),callEnd=addDays(today,-8),conversionCalls=[],connectedBySchool={};
+    var callStart=addDays(today,-37),callEnd=addDays(today,-8),conversionCalls=[],connectedBySchool=Object.create(null);
     L.forEach(function(log){
       if(!log)return;
       var date=d10(log.date);
@@ -1758,7 +1758,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
       });
       if(best)best.hasFollowup=true;
     });
-    var conversionByCsm={};
+    var conversionByCsm=Object.create(null);
     conversionCalls.forEach(function(call){
       var row=conversionByCsm[call.csm]||(conversionByCsm[call.csm]={calls:0,connected:0,followup:0,closed:0});
       row.calls++;
@@ -1777,7 +1777,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
       rateCell(conversionTotal.followup,conversionTotal.connected),rateCell(conversionTotal.closed,conversionTotal.followup)]);
 
     var adoptionState=usageState,monthNames={JANUARY:0,FEBRUARY:1,MARCH:2,APRIL:3,MAY:4,JUNE:5,JULY:6,AUGUST:7,SEPTEMBER:8,OCTOBER:9,NOVEMBER:10,DECEMBER:11};
-    var adoptionFrom=adoptionState.periodA||"",adoptionTo=adoptionState.periodB||"",year=new Date().getFullYear(),adoptionMonthCalls={};
+    var adoptionFrom=adoptionState.periodA||"",adoptionTo=adoptionState.periodB||"",year=new Date().getFullYear(),adoptionMonthCalls=Object.create(null);
     function usageScore(value){
       var text=String(value||""),work=(text.match(/W/g)||[]).length,total=(text.match(/[WXP]/g)||[]).length;
       return total?work/total*100:null;
@@ -1802,7 +1802,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
         var delta=to-from,recovered=to>=40;
         if(recovered)recoveredSchools++;
         if(delta>=5)improvingSchools++;
-        adoptionRows.push({name:school.name||"Unknown school",csm:school.csm||"Unassigned",from:from,to:to,delta:delta,
+        adoptionRows.push({name:String(school.name||"Unknown school"),csm:String(school.csm||"Unassigned"),from:from,to:to,delta:delta,
           calls:adoptionMonthCalls[mapKeyFor(school.name)]||0,recovered:recovered});
       });
       adoptionRows.sort(function(a,b){return b.recovered-a.recovered||b.delta-a.delta||b.calls-a.calls||a.name.localeCompare(b.name)});
@@ -2767,7 +2767,8 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
 
     try{h+=renderInsightsPack(R,sourceR,intel)}catch(eIP){
       console.error("Executive Insights Pack render error:",eIP);
-      h+='<div class="xv-card xv-reveal" role="alert"><h3>Executive Insights Pack</h3><p class="xv-sub">The insights could not be refreshed because a data source returned an unexpected result. Check sync status and refresh again.</p></div>';
+      var insightError=eIP&&eIP.message?eIP.message:String(eIP||"Unknown rendering error");
+      h+='<div class="xv-card xv-reveal" role="alert"><h3>Executive Insights Pack</h3><p class="xv-sub">The insights could not be refreshed. Check sync status and refresh again.</p><code>'+esc(insightError)+'</code></div>';
     }
     // Composite School Health & At-Risk Register (Also serves as Page 2 Printable Appendix)
     var topRisk=intel.atRisk.slice(0,25);
