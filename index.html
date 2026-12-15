@@ -377,11 +377,24 @@ html[data-glass="dark"] .seg #tab-exec[aria-selected="true"]{color:#a5b4fc;borde
 .pin-inputs input{min-width:0;width:100%;box-sizing:border-box;}
 
 /* ===== Executive Overview background artwork ===== */
-#xv-bg{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:14px;
-  background:linear-gradient(135deg,rgba(99,102,241,.055),transparent 48%,rgba(20,184,166,.045))}
-html[data-glass="dark"] #xv-bg{background:linear-gradient(135deg,rgba(129,140,248,.09),transparent 52%,rgba(45,212,191,.055))}
+#xv-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:14px;
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(99,102,241,.15),transparent 34%),
+    radial-gradient(ellipse at 8% 92%,rgba(20,184,166,.12),transparent 36%),
+    linear-gradient(135deg,rgba(99,102,241,.045),transparent 52%,rgba(20,184,166,.035))}
+html[data-glass="dark"] #xv-bg{background:
+  radial-gradient(ellipse at 92% 8%,rgba(129,140,248,.17),transparent 34%),
+  radial-gradient(ellipse at 8% 92%,rgba(45,212,191,.12),transparent 36%),
+  linear-gradient(135deg,rgba(129,140,248,.055),transparent 52%,rgba(45,212,191,.035))}
 #xv-bg[hidden]{display:none}
 #view-exec{z-index:1}
+#xv-bg::before{content:"";position:absolute;inset:0;opacity:.34;
+  background-image:radial-gradient(circle,rgba(79,70,229,.48) 1px,transparent 1.4px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 45%,transparent 20%,#000 100%);mask-image:radial-gradient(ellipse at 50% 45%,transparent 20%,#000 100%)}
+#xv-bg::after{content:"";position:absolute;width:380px;height:380px;right:-150px;top:-190px;border:1px solid rgba(99,102,241,.2);border-radius:50%;
+  box-shadow:0 0 0 32px rgba(99,102,241,.025),0 0 0 64px rgba(99,102,241,.02)}
+html[data-glass="dark"] #xv-bg::before{background-image:radial-gradient(circle,rgba(165,180,252,.48) 1px,transparent 1.4px)}
+html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shadow:0 0 0 32px rgba(129,140,248,.035),0 0 0 64px rgba(129,140,248,.025)}
 </style>
 </head>
 <body>
