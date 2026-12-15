@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Eloit WhatsApp Activity Monitor",
+  "version": "1.0.0",
+  "description": "Locally tracks activity timestamps for Eloit school groups in WhatsApp Web.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://dibinabku.github.io/Eloit-csm-workspace/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["whatsapp-monitor.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://dibinabku.github.io/Eloit-csm-workspace/*"],
+      "js": ["dashboard-bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
