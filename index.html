@@ -377,41 +377,11 @@ html[data-glass="dark"] .seg #tab-exec[aria-selected="true"]{color:#a5b4fc;borde
 .pin-inputs input{min-width:0;width:100%;box-sizing:border-box;}
 
 /* ===== Executive Overview background artwork ===== */
-#xv-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:14px;
-  --xb-a:#6366f1;--xb-b:#14b8a6;--xb-c:#f59e0b;--xb-op:.55;
-  background:linear-gradient(135deg,rgba(99,102,241,.07),rgba(20,184,166,.06) 55%,rgba(245,158,11,.07))}
-html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb-op:.4;
-  background:linear-gradient(135deg,rgba(99,102,241,.13),rgba(20,184,166,.08) 55%,rgba(245,158,11,.09))}
+#xv-bg{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:14px;
+  background:linear-gradient(135deg,rgba(99,102,241,.055),transparent 48%,rgba(20,184,166,.045))}
+html[data-glass="dark"] #xv-bg{background:linear-gradient(135deg,rgba(129,140,248,.09),transparent 52%,rgba(45,212,191,.055))}
 #xv-bg[hidden]{display:none}
 #view-exec{z-index:1}
-#xv-bg .orb{position:absolute;border-radius:50%;opacity:.55;will-change:transform}
-#xv-bg .o1{width:520px;height:520px;left:-140px;top:-160px;background:radial-gradient(circle at 35% 35%,var(--xb-a),transparent 68%);animation:xbDrift1 26s ease-in-out infinite alternate}
-#xv-bg .o2{width:600px;height:600px;right:-190px;top:22%;background:radial-gradient(circle at 60% 40%,var(--xb-b),transparent 68%);animation:xbDrift2 32s ease-in-out infinite alternate}
-#xv-bg .o3{width:480px;height:480px;left:30%;bottom:-220px;background:radial-gradient(circle at 50% 50%,var(--xb-c),transparent 68%);animation:xbDrift3 29s ease-in-out infinite alternate}
-#xv-bg .dots{position:absolute;inset:0;opacity:.5;
-  background-image:radial-gradient(circle,var(--xb-a) 1.3px,transparent 1.6px);background-size:26px 26px;
-  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,transparent 25%,#000 90%);mask-image:radial-gradient(ellipse at 50% 40%,transparent 25%,#000 90%);
-  animation:xbDots 40s linear infinite}
-#xv-bg .shapes{position:absolute;inset:0;width:100%;height:100%;opacity:var(--xb-op)}
-#xv-bg .sh{transform-box:fill-box;transform-origin:center}
-#xv-bg .s1{animation:xbSpin 38s linear infinite}
-#xv-bg .s2{animation:xbFloat 9s ease-in-out infinite}
-#xv-bg .s3{animation:xbSpin 22s linear infinite reverse}
-#xv-bg .s4{animation:xbFloat 11s ease-in-out -3s infinite}
-#xv-bg .s5{animation:xbSway 8s ease-in-out infinite}
-#xv-bg .s6{animation:xbPulse 5s ease-in-out infinite}
-#xv-bg .s7{animation:xbFloat 13s ease-in-out -6s infinite}
-#xv-bg .s8{animation:xbSway 10s ease-in-out -2s infinite}
-#xv-bg .wave{position:absolute;left:0;bottom:0;width:200%;height:120px;fill:var(--xb-b);opacity:.13;animation:xbWave 24s linear infinite}
-@keyframes xbDrift1{to{transform:translate(160px,120px) scale(1.12)}}
-@keyframes xbDrift2{to{transform:translate(-140px,-90px) scale(1.08)}}
-@keyframes xbDrift3{to{transform:translate(120px,-70px) scale(1.15)}}
-@keyframes xbDots{to{background-position:26px 26px}}
-@keyframes xbSpin{to{transform:rotate(360deg)}}
-@keyframes xbFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(8deg)}}
-@keyframes xbSway{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
-@keyframes xbPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.45}}
-@keyframes xbWave{to{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -469,21 +439,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
   </header>
   <main class="frames">
     <div class="loading" id="loading">Loading…</div>
-    <div id="xv-bg" aria-hidden="true" hidden>
-      <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-      <div class="dots"></div>
-      <svg class="shapes" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <g class="sh s1"><circle cx="1010" cy="130" r="46" stroke="var(--xb-a)" stroke-width="3"/><circle cx="1010" cy="130" r="26" stroke="var(--xb-a)" stroke-width="2" stroke-dasharray="4 8"/></g>
-        <g class="sh s2"><path d="M130 600l36 62h-72z" stroke="var(--xb-b)" stroke-width="3"/><path d="M130 622l16 28h-32z" stroke="var(--xb-b)" stroke-width="2"/></g>
-        <g class="sh s3"><path d="M880 640v50M855 665h50" stroke="var(--xb-c)" stroke-width="4"/></g>
-        <g class="sh s4"><rect x="250" y="120" width="54" height="54" rx="10" stroke="var(--xb-c)" stroke-width="3" transform="rotate(18 277 147)"/></g>
-        <g class="sh s5"><path d="M560 90q20-30 40 0t40 0 40 0 40 0" stroke="var(--xb-b)" stroke-width="3"/></g>
-        <g class="sh s6"><circle cx="90" cy="300" r="10" fill="var(--xb-a)" stroke="none"/><circle cx="1120" cy="420" r="14" fill="var(--xb-b)" stroke="none"/><circle cx="640" cy="720" r="9" fill="var(--xb-c)" stroke="none"/></g>
-        <g class="sh s7"><path d="M1060 640l30 30-30 30-30-30z" stroke="var(--xb-a)" stroke-width="3"/></g>
-        <g class="sh s8"><path d="M400 700q40-60 80 0t80 0" stroke="var(--xb-c)" stroke-width="3"/></g>
-      </svg>
-      <svg class="wave" viewBox="0 0 2400 160" preserveAspectRatio="none"><path d="M0 90C200 20 400 160 600 90s400-70 600 0 400 70 600 0 400-70 600 0V160H0z"/></svg>
-    </div>
+    <div id="xv-bg" aria-hidden="true" hidden></div>
     <div id="view-exec" hidden></div>
     <iframe id="frame-tasks" title="CSM Task Management Dashboard"></iframe>
     <iframe id="frame-calls" title="Principal Call Intelligence CRM" hidden></iframe>
