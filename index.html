@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0e14">
 <title>Eloit CSM Workspace</title>
-<script>try{var h=(location.hash||"").replace("#","");if(["exec","tasks","calls","usage","sdm"].indexOf(h)<0)h=localStorage.getItem("csm-workspace-last-tab")||"tasks";document.documentElement.setAttribute("data-glass",localStorage.getItem("csm_sheet_theme_"+h)||(h==="calls"?"dark":"light"))}catch(e){}</script>
+<script>try{var h=(location.hash||"").replace("#","");if(["exec","tasks","calls","usage","sdm","whatsapp"].indexOf(h)<0)h=localStorage.getItem("csm-workspace-last-tab")||"tasks";document.documentElement.setAttribute("data-glass",localStorage.getItem("csm_sheet_theme_"+h)||(h==="calls"?"dark":"light"))}catch(e){}</script>
 <style>
 
 :root{
@@ -388,6 +388,41 @@ html[data-glass="dark"] #xv-bg{background:
   linear-gradient(135deg,rgba(129,140,248,.055),transparent 52%,rgba(45,212,191,.035))}
 #xv-bg[hidden]{display:none}
 #view-exec{z-index:1}
+#view-whatsapp{position:absolute;inset:0;overflow:auto;padding:14px 18px 28px;color:var(--g-text)}
+#view-whatsapp[hidden]{display:none}
+.wa-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.wa-head h1{margin:0;font-size:22px;letter-spacing:-.4px}
+.wa-head p{margin:3px 0 0;color:var(--g-muted);font-size:12.5px}
+.wa-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wa-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.wa-file-label{display:inline-flex;align-items:center;min-height:34px;padding:7px 14px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-text);font-weight:650;cursor:pointer}
+.wa-file-label:hover,.wa-clear:hover{background:var(--g-hover)}
+.wa-file-input:focus-visible+.wa-file-label{outline:2px solid var(--g-accent);outline-offset:2px}
+.wa-clear{padding:7px 12px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-muted);font-weight:650;cursor:pointer}
+.wa-info{margin:0 0 12px;color:var(--g-muted);font-size:12px}
+.wa-status{min-height:20px;margin:0 0 10px;color:var(--g-muted);font-size:12px}
+.wa-status[data-kind="error"]{color:#e11d48}
+.wa-status[data-kind="success"]{color:#059669}
+.wa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.wa-kpi{padding:14px 16px;border:1px solid var(--g-border);border-radius:14px;background:var(--g-card);box-shadow:var(--g-shadow)}
+.wa-kpi span{display:block;color:var(--g-muted);font-size:10.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+.wa-kpi strong{display:block;margin-top:3px;font-size:23px}
+.wa-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.wa-controls input,.wa-controls select{min-height:34px;padding:6px 10px;border:1px solid var(--g-border);border-radius:10px;background:var(--g-input);color:var(--g-text);font:inherit}
+.wa-controls input{flex:1;min-width:190px}
+.wa-table-wrap{overflow:auto;max-height:calc(100vh - 340px);min-height:150px;border:1px solid var(--g-line);border-radius:12px}
+.wa-table{width:100%;border-collapse:collapse;font-size:12px}
+.wa-table th{position:sticky;top:0;z-index:1;padding:9px 11px;background:var(--g-th);color:var(--g-muted);text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.wa-table td{padding:9px 11px;border-top:1px solid var(--g-line);vertical-align:middle}
+.wa-table tbody tr:hover{background:var(--g-hover)}
+.wa-table .wa-days{text-align:right;font-variant-numeric:tabular-nums}
+.wa-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:750;white-space:nowrap}
+.wa-badge.inactive{background:rgba(244,63,94,.14);color:#e11d48}
+.wa-badge.active{background:rgba(16,185,129,.14);color:#059669}
+.wa-badge.unknown{background:var(--g-hover);color:var(--g-muted)}
+.wa-empty{padding:28px 14px!important;color:var(--g-muted);text-align:center}
+.seg #tab-whatsapp[aria-selected="true"]{background:rgba(13,148,136,.14);color:#0d9488;border-color:#0d9488}
+html[data-glass="dark"] .seg #tab-whatsapp[aria-selected="true"]{color:#2dd4bf;border-color:#2dd4bf}
 #xv-bg::before{content:"";position:absolute;inset:0;opacity:.34;
   background-image:radial-gradient(circle,rgba(79,70,229,.48) 1px,transparent 1.4px);background-size:24px 24px;
   -webkit-mask-image:radial-gradient(ellipse at 50% 45%,transparent 20%,#000 100%);mask-image:radial-gradient(ellipse at 50% 45%,transparent 20%,#000 100%)}
@@ -442,6 +477,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       <button class="tab" role="tab" id="tab-calls" aria-selected="false">📞 Principal Calls CRM</button>
       <a class="tab" role="tab" id="tab-usage" aria-selected="false" href="https://claude.ai/artifact/LiCXZQYGCUvsGhfTDX7YY8" target="_blank" rel="noopener noreferrer" title="Open the Edisapp School Usage Dashboard">📊 Usage Dashboard</a>
       <button class="tab" role="tab" id="tab-sdm" aria-selected="false">🧭 SDM Report</button>
+      <button class="tab" role="tab" id="tab-whatsapp" aria-selected="false">💬 WhatsApp Activity</button>
     </div>
     <a class="bar-btn" id="latestUsageLink" href="https://claude.ai/artifact/LiCXZQYGCUvsGhfTDX7YY8" target="_blank" rel="noopener noreferrer" title="Open the latest Edisapp School Usage Dashboard">↗ Latest Usage</a>
     <span class="spacer"></span>
@@ -454,6 +490,42 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     <div class="loading" id="loading">Loading…</div>
     <div id="xv-bg" aria-hidden="true" hidden></div>
     <div id="view-exec" hidden></div>
+    <section id="view-whatsapp" hidden aria-labelledby="whatsapp-title">
+      <div class="wa-head">
+        <div>
+          <h1 id="whatsapp-title">💬 WhatsApp Group Activity</h1>
+          <p>Review the latest group activity report exported from WhatsApp Web.</p>
+        </div>
+        <div class="wa-toolbar">
+          <input class="wa-file-input" type="file" id="waCsvFile" accept=".csv,text/csv" aria-label="Import WhatsApp activity CSV">
+          <label class="wa-file-label" for="waCsvFile">⬆ Import activity CSV</label>
+          <button class="wa-clear" id="waClearBtn" type="button" hidden>Clear saved report</button>
+        </div>
+      </div>
+      <p class="wa-info">Importing replaces the saved report. Data is stored only in this browser and is not synced to other devices.</p>
+      <p class="wa-status" id="waStatus" role="status" aria-live="polite">Import the CSV downloaded by your WhatsApp script to get started.</p>
+      <div class="wa-kpis" aria-label="WhatsApp activity summary">
+        <div class="wa-kpi"><span>Groups monitored</span><strong id="waTotal">0</strong></div>
+        <div class="wa-kpi"><span>Inactive · 30+ days</span><strong id="waInactive">0</strong></div>
+        <div class="wa-kpi"><span>Active · under 30 days</span><strong id="waActive">0</strong></div>
+        <div class="wa-kpi"><span>Days unavailable</span><strong id="waUnknown">0</strong></div>
+      </div>
+      <div class="wa-controls">
+        <input id="waSearch" type="search" placeholder="Search groups or assigned CSM…" aria-label="Search WhatsApp groups">
+        <select id="waStatusFilter" aria-label="Filter by activity status">
+          <option value="all">All activity</option>
+          <option value="inactive">Inactive · 30+ days</option>
+          <option value="active">Active · under 30 days</option>
+          <option value="unknown">Days unavailable</option>
+        </select>
+      </div>
+      <div class="wa-table-wrap">
+        <table class="wa-table">
+          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th></tr></thead>
+          <tbody id="waRows"><tr><td class="wa-empty" colspan="5">No WhatsApp activity report imported yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
     <iframe id="frame-tasks" title="CSM Task Management Dashboard"></iframe>
     <iframe id="frame-calls" title="Principal Call Intelligence CRM" hidden></iframe>
     <iframe id="frame-usage" title="Usage Dashboard" hidden></iframe>
@@ -561,7 +633,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     $("login").hidden=true; $("app").hidden=false;
     $("uAvatar").textContent=u.initials; $("uAvatar").style.background=u.color; $("uName").textContent=u.name; $("uRole").textContent=u.role;
         startApps();
-    ["tab-exec", "tab-calls", "tab-usage", "tab-sdm", "latestUsageLink"].forEach(function(tid){
+    ["tab-exec", "tab-calls", "tab-usage", "tab-sdm", "tab-whatsapp", "latestUsageLink"].forEach(function(tid){
       var el = document.getElementById(tid);
       if (el) el.hidden = false;
     });
@@ -596,22 +668,25 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   /* ---- Workspace (tabs, theme) ---- */
   function decode(b64){ var bin=atob(b64),u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return new TextDecoder("utf-8").decode(u); }
   var frames={tasks:$("frame-tasks"),calls:$("frame-calls"),usage:$("frame-usage"),sdm:$("frame-sdm")};
-  var tabs={exec:$("tab-exec"),tasks:$("tab-tasks"),calls:$("tab-calls"),usage:$("tab-usage"),sdm:$("tab-sdm")};
+  var tabs={exec:$("tab-exec"),tasks:$("tab-tasks"),calls:$("tab-calls"),usage:$("tab-usage"),sdm:$("tab-sdm"),whatsapp:$("tab-whatsapp")};
   var themeBtn=$("themeBtn");
   function show(name){
     
     if(name==="usage") name="exec";
-    var isExec=name==="exec", ev=$("view-exec");
+    var isExec=name==="exec", isWhatsapp=name==="whatsapp", ev=$("view-exec"), wv=$("view-whatsapp");
     if(active==="exec"&&!ev.hidden) window.__execScroll=ev.scrollTop;
+    if(active==="whatsapp"&&!wv.hidden) window.__whatsappScroll=wv.scrollTop;
     Object.keys(frames).forEach(function(k){ var on=k===name; frames[k].hidden=!on; tabs[k].setAttribute("aria-selected",on?"true":"false"); });
-    tabs.exec.setAttribute("aria-selected",isExec?"true":"false"); ev.hidden=!isExec; var xbg=$("xv-bg"); if(xbg) xbg.hidden=!isExec;
+    tabs.exec.setAttribute("aria-selected",isExec?"true":"false"); tabs.whatsapp.setAttribute("aria-selected",isWhatsapp?"true":"false");
+    ev.hidden=!isExec; wv.hidden=!isWhatsapp; var xbg=$("xv-bg"); if(xbg) xbg.hidden=!isExec;
     if(isExec&&window.__execScroll) ev.scrollTop=window.__execScroll;
-    if(!isExec){ (function(f){ f.classList.remove("frame-in"); void f.offsetWidth; f.classList.add("frame-in"); })(frames[name]); }
+    if(isWhatsapp&&window.__whatsappScroll) wv.scrollTop=window.__whatsappScroll;
+    if(!isExec&&!isWhatsapp){ (function(f){ f.classList.remove("frame-in"); void f.offsetWidth; f.classList.add("frame-in"); })(frames[name]); }
     active=name; themeBtn.hidden=(name==="usage"||name==="sdm"); if(typeof paintShell==="function") paintShell(readTheme(name));
     try{localStorage.setItem("csm-workspace-last-tab",name);}catch(e){}
     try{history.replaceState(null,"","#"+name);}catch(e){}
     if(isExec){ requestAnimationFrame(function(){ setTimeout(function(){ if(active==="exec"&&window.__execRefresh) window.__execRefresh(false); if(active==="exec"&&window.__execReplay) window.__execReplay(); },0); }); }
-    else { try{frames[name].contentWindow.dispatchEvent(new Event("resize"));}catch(e){} }
+    else if(!isWhatsapp){ try{frames[name].contentWindow.dispatchEvent(new Event("resize"));}catch(e){} }
   }
   Object.keys(tabs).forEach(function(k){ tabs[k].addEventListener("click",function(){if(k==="usage")return;show(k);}); });
 
@@ -620,7 +695,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function storedTheme(name){
     try{ return localStorage.getItem("csm_sheet_theme_"+name) || (name==="calls"?"dark":"light"); }catch(e){ return name==="calls"?"dark":"light"; }
   }
-  function readTheme(name){ if(name==="usage"||name==="sdm"||name==="exec") return storedTheme(name);
+  function readTheme(name){ if(name==="usage"||name==="sdm"||name==="exec"||name==="whatsapp") return storedTheme(name);
     try{
       if(name==="calls"){ var a=frames.calls.contentDocument.documentElement.getAttribute("data-theme"); if(a) return a==="dark"?"dark":"light"; }
       else { var b=frames.tasks.contentDocument.documentElement.getAttribute("data-glass"); if(b) return b==="dark"?"dark":"light"; }
@@ -630,12 +705,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function paintShell(theme){
     document.documentElement.setAttribute("data-glass",theme);
     themeBtn.textContent = theme==="dark" ? "☀️ Light" : "🌙 Dark";
-    var tabLabel = active==="exec" ? "Executive Overview" : (active==="tasks" ? "Task Management" : "Principal Calls CRM");
+    var tabLabel = active==="exec" ? "Executive Overview" : (active==="tasks" ? "Task Management" : active==="whatsapp" ? "WhatsApp Activity" : "Principal Calls CRM");
     themeBtn.title = "Switch "+tabLabel+" to "+(theme==="dark"?"light":"dark")+" mode";
   }
   function setTheme(name,theme){
     try{localStorage.setItem("csm_sheet_theme_"+name,theme);}catch(e){}
-    if(name==="exec"){
+    if(name==="exec"||name==="whatsapp"){
       document.documentElement.setAttribute("data-glass",theme);
     } else if(name==="tasks"){
       try{frames.tasks.contentDocument.documentElement.setAttribute("data-glass",theme);}catch(e){}
@@ -682,10 +757,10 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     });
     setTimeout(function(){ var ld=$("loading"); if(ld) ld.style.display="none"; },2500);
     var start=(location.hash||"").replace("#","");
-    if(!frames[start]&&start!=="exec"){ try{start=localStorage.getItem("csm-workspace-last-tab");}catch(e){} }
-    show((frames[start]||start==="exec")?start:"tasks");
+    if(!frames[start]&&start!=="exec"&&start!=="whatsapp"){ try{start=localStorage.getItem("csm-workspace-last-tab");}catch(e){} }
+    show((frames[start]||start==="exec"||start==="whatsapp")?start:"tasks");
   }
-  window.addEventListener("hashchange",function(){ var h=location.hash.replace("#",""); if((frames[h]||h==="exec")&&started) show(h); });
+  window.addEventListener("hashchange",function(){ var h=location.hash.replace("#",""); if((frames[h]||h==="exec"||h==="whatsapp")&&started) show(h); });
 
   /* ---- Boot: resume session or show login ---- */
   var saved=null; try{ saved=localStorage.getItem("csm-ws-session")||sessionStorage.getItem("csm-ws-session"); }catch(e){}
@@ -696,10 +771,182 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
 </script>
 <script>
 (function(){
+  var STORE_KEY="eloit_whatsapp_activity_report_v1";
+  var fileInput=document.getElementById("waCsvFile");
+  var statusEl=document.getElementById("waStatus");
+  var rowsEl=document.getElementById("waRows");
+  var data={groups:[],importedAt:"",fileName:""};
+
+  function escapeHtml(value){
+    return String(value==null?"":value).replace(/[&<>"']/g,function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function setStatus(message,kind){
+    statusEl.textContent=message;
+    statusEl.dataset.kind=kind||"";
+  }
+  function parseCsv(text){
+    var rows=[],row=[],field="",quoted=false;
+    text=String(text||"").replace(/^\uFEFF/,"");
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(quoted){
+        if(ch==='"'&&text[i+1]==='"'){ field+='"'; i++; }
+        else if(ch==='"') quoted=false;
+        else field+=ch;
+      }else if(ch==='"'&&field===""){
+        quoted=true;
+      }else if(ch===","){
+        row.push(field); field="";
+      }else if(ch==="\n"||ch==="\r"){
+        row.push(field); field="";
+        if(row.some(function(cell){return cell.trim()!=="";})) rows.push(row);
+        row=[];
+        if(ch==="\r"&&text[i+1]==="\n") i++;
+      }else{
+        field+=ch;
+      }
+    }
+    if(quoted) throw new Error("The CSV contains an unclosed quoted field.");
+    row.push(field);
+    if(row.some(function(cell){return cell.trim()!=="";})) rows.push(row);
+    if(rows.length<2) throw new Error("The CSV has no group rows to import.");
+    var headers=rows[0].map(function(header){return header.trim().toLowerCase();});
+    var required=["group name","last active","status","days inactive","assigned csm"];
+    var missing=required.filter(function(header){return headers.indexOf(header)<0;});
+    if(missing.length) throw new Error("Missing required CSV column"+(missing.length===1?"":"s")+": "+missing.join(", ")+".");
+    var indexes={};
+    required.forEach(function(header){indexes[header]=headers.indexOf(header);});
+    var seen=new Set(),groups=[];
+    rows.slice(1).forEach(function(cells,index){
+      var line=index+2;
+      var name=(cells[indexes["group name"]]||"").trim();
+      if(!name) throw new Error("Group name is empty on CSV row "+line+".");
+      var key=name.toLocaleLowerCase();
+      if(seen.has(key)) throw new Error("Duplicate group name on CSV row "+line+": "+name+".");
+      seen.add(key);
+      var daysText=(cells[indexes["days inactive"]]||"").trim();
+      var days=null;
+      if(daysText!==""){
+        if(!/^-?\d+$/.test(daysText)||!Number.isSafeInteger(Number(daysText))){
+          throw new Error("Days Inactive must be a whole number or blank on CSV row "+line+".");
+        }
+        days=Number(daysText);
+      }
+      groups.push({
+        name:name,
+        lastActive:(cells[indexes["last active"]]||"").trim(),
+        daysInactive:days,
+        assignedCsm:(cells[indexes["assigned csm"]]||"").trim()
+      });
+    });
+    if(!groups.length) throw new Error("The CSV has no group rows to import.");
+    return groups;
+  }
+  function statusOf(group){
+    return group.daysInactive===null?"unknown":group.daysInactive>=30?"inactive":"active";
+  }
+  function render(){
+    var groups=data.groups.slice();
+    var counts={inactive:0,active:0,unknown:0};
+    groups.forEach(function(group){counts[statusOf(group)]++;});
+    document.getElementById("waTotal").textContent=groups.length.toLocaleString();
+    document.getElementById("waInactive").textContent=counts.inactive.toLocaleString();
+    document.getElementById("waActive").textContent=counts.active.toLocaleString();
+    document.getElementById("waUnknown").textContent=counts.unknown.toLocaleString();
+    document.getElementById("waClearBtn").hidden=!groups.length;
+
+    var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
+    var filter=document.getElementById("waStatusFilter").value;
+    groups=groups.filter(function(group){
+      return (!query||(group.name+" "+group.assignedCsm).toLocaleLowerCase().includes(query))&&
+        (filter==="all"||statusOf(group)===filter);
+    });
+    groups.sort(function(a,b){
+      var aDays=a.daysInactive===null?-Infinity:a.daysInactive;
+      var bDays=b.daysInactive===null?-Infinity:b.daysInactive;
+      return bDays-aDays||a.name.localeCompare(b.name);
+    });
+    if(!groups.length){
+      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+(data.groups.length?"No groups match the current search and filter.":"No WhatsApp activity report imported yet.")+"</td></tr>";
+      return;
+    }
+    rowsEl.innerHTML=groups.map(function(group){
+      var status=statusOf(group);
+      var statusLabel=status==="inactive"?"Inactive · 30+ days":status==="active"?"Active":"Unknown";
+      var days=group.daysInactive===null?"—":group.daysInactive+" day"+(group.daysInactive===1?"":"s");
+      return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(group.lastActive||"—")+
+        '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
+        statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+"</td></tr>";
+    }).join("");
+  }
+  function updateImportStatus(){
+    if(!data.groups.length){
+      setStatus("Import the CSV downloaded by your WhatsApp script to get started.");
+      return;
+    }
+    var imported=data.importedAt?new Date(data.importedAt).toLocaleString():"";
+    setStatus("Showing "+data.groups.length.toLocaleString()+" groups from "+(data.fileName||"the saved report")+
+      (imported?" · imported "+imported:"")+". Stored only in this browser.");
+  }
+  fileInput.addEventListener("change",function(){
+    var file=fileInput.files&&fileInput.files[0];
+    if(!file) return;
+    file.text().then(function(text){
+      var groups=parseCsv(text);
+      var next={groups:groups,importedAt:new Date().toISOString(),fileName:file.name};
+      try{
+        localStorage.setItem(STORE_KEY,JSON.stringify(next));
+      }catch(error){
+        throw new Error("Could not save this report in the browser. Free some browser storage and try again.");
+      }
+      data=next;
+      updateImportStatus();
+      render();
+      setStatus("Imported "+groups.length.toLocaleString()+" groups from "+file.name+" · "+new Date(next.importedAt).toLocaleString()+". Stored only in this browser.","success");
+    }).catch(function(error){
+      setStatus("Import failed: "+(error&&error.message?error.message:"Could not read the CSV file."),"error");
+    }).finally(function(){fileInput.value="";});
+  });
+  document.getElementById("waSearch").addEventListener("input",render);
+  document.getElementById("waStatusFilter").addEventListener("change",render);
+  document.getElementById("waClearBtn").addEventListener("click",function(){
+    if(!window.confirm("Clear the saved WhatsApp activity report from this browser?")) return;
+    try{
+      localStorage.removeItem(STORE_KEY);
+      data={groups:[],importedAt:"",fileName:""};
+      updateImportStatus();
+      render();
+    }catch(error){
+      setStatus("Could not clear the saved report from this browser.","error");
+    }
+  });
+  try{
+    var saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+    if(saved&&Array.isArray(saved.groups)){
+      data={
+        groups:saved.groups.filter(function(group){
+          return group&&typeof group.name==="string"&&
+            (group.daysInactive===null||Number.isSafeInteger(group.daysInactive));
+        }),
+        importedAt:typeof saved.importedAt==="string"?saved.importedAt:"",
+        fileName:typeof saved.fileName==="string"?saved.fileName:""
+      };
+    }
+  }catch(error){
+    setStatus("The saved WhatsApp report could not be read. Import a new CSV to replace it.","error");
+  }
+  updateImportStatus();
+  render();
+})();
+</script>
+<script>
+(function(){
   var seg=document.querySelector(".seg"); if(!seg) return;
   var ind=document.createElement("span"); ind.className="ind";
   seg.insertBefore(ind, seg.firstChild);
-  var C={"tab-exec":"99,102,241","tab-tasks":"37,99,235","tab-calls":"225,29,72","tab-usage":"13,148,136","tab-sdm":"180,83,9"};
+  var C={"tab-exec":"99,102,241","tab-tasks":"37,99,235","tab-calls":"225,29,72","tab-usage":"13,148,136","tab-sdm":"180,83,9","tab-whatsapp":"13,148,136"};
   function place(){
     var a=seg.querySelector('.tab[aria-selected="true"]'); if(!a) return;
     var c=C[a.id]||"37,99,235";
