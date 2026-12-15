@@ -395,7 +395,7 @@ html[data-glass="dark"] #xv-bg{background:
 .wa-head p{margin:3px 0 0;color:var(--g-muted);font-size:12.5px}
 .wa-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wa-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
-.wa-file-label{display:inline-flex;align-items:center;min-height:34px;padding:7px 14px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-text);font-weight:650;cursor:pointer}
+.wa-file-label{display:inline-flex;align-items:center;min-height:34px;padding:7px 14px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-text);font-weight:650;cursor:pointer;text-decoration:none}
 .wa-file-label:hover,.wa-clear:hover{background:var(--g-hover)}
 .wa-file-input:focus-visible+.wa-file-label{outline:2px solid var(--g-accent);outline-offset:2px}
 .wa-clear{padding:7px 12px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-muted);font-weight:650;cursor:pointer}
@@ -494,19 +494,19 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       <div class="wa-head">
         <div>
           <h1 id="whatsapp-title">💬 WhatsApp Group Activity</h1>
-          <p>Review the latest group activity report exported from WhatsApp Web.</p>
+          <p>Track school-group activity and automatically reflect new messages.</p>
         </div>
         <div class="wa-toolbar">
           <input class="wa-file-input" type="file" id="waCsvFile" accept=".csv,text/csv" aria-label="Import WhatsApp activity CSV">
           <label class="wa-file-label" for="waCsvFile">⬆ Import activity CSV</label>
+          <a class="wa-file-label" href="https://github.com/dibinabku/Eloit-csm-workspace/tree/main/whatsapp-monitor-extension" target="_blank" rel="noopener noreferrer">⚙ Install live monitor</a>
           <button class="wa-clear" id="waClearBtn" type="button" hidden>Clear saved report</button>
         </div>
       </div>
-      <p class="wa-info">Importing replaces the saved report. Data is stored only in this browser and is not synced to other devices.</p>
+      <p class="wa-info">Import your CSV once to seed group assignments; the monitor updates activity, not the assigned CSM. Keep WhatsApp Web and this dashboard open in the same Chrome or Edge profile for automatic updates. Message text is not stored. Groups inactive for 30+ days are hidden and excluded from counts; new activity makes them reappear. Data stays in this browser.</p>
       <p class="wa-status" id="waStatus" role="status" aria-live="polite">Import the CSV downloaded by your WhatsApp script to get started.</p>
       <div class="wa-kpis" aria-label="WhatsApp activity summary">
         <div class="wa-kpi"><span>Groups monitored</span><strong id="waTotal">0</strong></div>
-        <div class="wa-kpi"><span>Inactive · 30+ days</span><strong id="waInactive">0</strong></div>
         <div class="wa-kpi"><span>Active · under 30 days</span><strong id="waActive">0</strong></div>
         <div class="wa-kpi"><span>Days unavailable</span><strong id="waUnknown">0</strong></div>
       </div>
@@ -514,7 +514,6 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         <input id="waSearch" type="search" placeholder="Search groups or assigned CSM…" aria-label="Search WhatsApp groups">
         <select id="waStatusFilter" aria-label="Filter by activity status">
           <option value="all">All activity</option>
-          <option value="inactive">Inactive · 30+ days</option>
           <option value="active">Active · under 30 days</option>
           <option value="unknown">Days unavailable</option>
         </select>
@@ -772,10 +771,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
 <script>
 (function(){
   var STORE_KEY="eloit_whatsapp_activity_report_v1";
+  var DAY_MS=86400000;
   var fileInput=document.getElementById("waCsvFile");
   var statusEl=document.getElementById("waStatus");
   var rowsEl=document.getElementById("waRows");
-  var data={groups:[],importedAt:"",fileName:""};
+  var extensionAvailable=false;
+  var data={groups:[],importedAt:"",fileName:"",updatedAt:"",monitorLastSeenAt:""};
 
   function escapeHtml(value){
     return String(value==null?"":value).replace(/[&<>"']/g,function(ch){
@@ -785,6 +786,14 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function setStatus(message,kind){
     statusEl.textContent=message;
     statusEl.dataset.kind=kind||"";
+  }
+  function decodeCsvFile(buffer){
+    var bytes=new Uint8Array(buffer);
+    try{
+      return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+    }catch(error){
+      return new TextDecoder("windows-1252").decode(bytes);
+    }
   }
   function parseCsv(text){
     var rows=[],row=[],field="",quoted=false;
@@ -813,7 +822,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     if(row.some(function(cell){return cell.trim()!=="";})) rows.push(row);
     if(rows.length<2) throw new Error("The CSV has no group rows to import.");
     var headers=rows[0].map(function(header){return header.trim().toLowerCase();});
-    var required=["group name","last active","status","days inactive","assigned csm"];
+    var required=["group name","last active","days inactive","assigned csm"];
     var missing=required.filter(function(header){return headers.indexOf(header)<0;});
     if(missing.length) throw new Error("Missing required CSV column"+(missing.length===1?"":"s")+": "+missing.join(", ")+".");
     var indexes={};
@@ -832,30 +841,61 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         if(!/^-?\d+$/.test(daysText)||!Number.isSafeInteger(Number(daysText))){
           throw new Error("Days Inactive must be a whole number or blank on CSV row "+line+".");
         }
-        days=Number(daysText);
+        days=Math.max(0,Number(daysText));
       }
       groups.push({
         name:name,
         lastActive:(cells[indexes["last active"]]||"").trim(),
         daysInactive:days,
-        assignedCsm:(cells[indexes["assigned csm"]]||"").trim()
+        assignedCsm:(cells[indexes["assigned csm"]]||"").trim(),
+        lastActiveAt:days===null?null:Date.now()-days*DAY_MS
       });
     });
     if(!groups.length) throw new Error("The CSV has no group rows to import.");
     return groups;
   }
+  function daysInactive(group){
+    if(Number.isFinite(group.lastActiveAt)) return Math.max(0,Math.floor((Date.now()-group.lastActiveAt)/DAY_MS));
+    return Number.isSafeInteger(group.daysInactive)?Math.max(0,group.daysInactive):null;
+  }
   function statusOf(group){
-    return group.daysInactive===null?"unknown":group.daysInactive>=30?"inactive":"active";
+    var days=daysInactive(group);
+    return days===null?"unknown":days>=30?"inactive":"active";
+  }
+  function visibleGroups(){
+    return data.groups.filter(function(group){return statusOf(group)!=="inactive";});
+  }
+  function normalizedReport(report){
+    var reportTime=Date.parse(report.importedAt||"")||Date.now();
+    return {
+      groups:report.groups.filter(function(group){
+        return group&&typeof group.name==="string"&&
+          (group.daysInactive===null||Number.isSafeInteger(group.daysInactive));
+      }).map(function(group){
+        var days=Number.isSafeInteger(group.daysInactive)?Math.max(0,group.daysInactive):null;
+        return {
+          name:group.name,
+          lastActive:typeof group.lastActive==="string"?group.lastActive:"",
+          daysInactive:days,
+          lastActiveAt:Number.isFinite(group.lastActiveAt)?group.lastActiveAt:
+            days===null?null:reportTime-days*DAY_MS,
+          assignedCsm:typeof group.assignedCsm==="string"?group.assignedCsm:""
+        };
+      }),
+      importedAt:typeof report.importedAt==="string"?report.importedAt:"",
+      fileName:typeof report.fileName==="string"?report.fileName:"",
+      updatedAt:typeof report.updatedAt==="string"?report.updatedAt:"",
+      monitorLastSeenAt:typeof report.monitorLastSeenAt==="string"?report.monitorLastSeenAt:""
+    };
   }
   function render(){
-    var groups=data.groups.slice();
-    var counts={inactive:0,active:0,unknown:0};
+    var groups=visibleGroups();
+    var counts={active:0,unknown:0};
     groups.forEach(function(group){counts[statusOf(group)]++;});
     document.getElementById("waTotal").textContent=groups.length.toLocaleString();
-    document.getElementById("waInactive").textContent=counts.inactive.toLocaleString();
     document.getElementById("waActive").textContent=counts.active.toLocaleString();
     document.getElementById("waUnknown").textContent=counts.unknown.toLocaleString();
-    document.getElementById("waClearBtn").hidden=!groups.length;
+    document.getElementById("waClearBtn").hidden=!data.groups.length;
 
     var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
     var filter=document.getElementById("waStatusFilter").value;
@@ -864,47 +904,69 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         (filter==="all"||statusOf(group)===filter);
     });
     groups.sort(function(a,b){
-      var aDays=a.daysInactive===null?-Infinity:a.daysInactive;
-      var bDays=b.daysInactive===null?-Infinity:b.daysInactive;
+      var aDays=daysInactive(a);
+      var bDays=daysInactive(b);
+      aDays=aDays===null?-Infinity:aDays;
+      bDays=bDays===null?-Infinity:bDays;
       return bDays-aDays||a.name.localeCompare(b.name);
     });
     if(!groups.length){
-      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+(data.groups.length?"No groups match the current search and filter.":"No WhatsApp activity report imported yet.")+"</td></tr>";
+      var emptyMessage=!data.groups.length?"No WhatsApp activity report imported yet.":
+        !visibleGroups().length?"All groups have been inactive for 30+ days and are hidden. New activity will restore them.":
+        "No groups match the current search and filter.";
+      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+emptyMessage+"</td></tr>";
       return;
     }
     rowsEl.innerHTML=groups.map(function(group){
       var status=statusOf(group);
-      var statusLabel=status==="inactive"?"Inactive · 30+ days":status==="active"?"Active":"Unknown";
-      var days=group.daysInactive===null?"—":group.daysInactive+" day"+(group.daysInactive===1?"":"s");
-      return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(group.lastActive||"—")+
+      var daysInactiveValue=daysInactive(group);
+      var statusLabel=status==="active"?"Active":"Unknown";
+      var days=daysInactiveValue===null?"—":daysInactiveValue+" day"+(daysInactiveValue===1?"":"s");
+      var lastActive=group.lastActive||(Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt).toLocaleString():"");
+      return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
         '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
         statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+"</td></tr>";
     }).join("");
   }
   function updateImportStatus(){
+    if(extensionAvailable){
+      var lastSeen=Date.parse(data.monitorLastSeenAt||"");
+      var monitorOnline=lastSeen&&Date.now()-lastSeen<90000;
+      if(monitorOnline){
+        setStatus("Live WhatsApp monitor connected · last check "+new Date(lastSeen).toLocaleTimeString()+". 30+ day inactive groups are hidden.");
+      }else{
+        setStatus("Local monitor installed. Open WhatsApp Web and keep it connected to resume automatic updates.");
+      }
+      return;
+    }
     if(!data.groups.length){
-      setStatus("Import the CSV downloaded by your WhatsApp script to get started.");
+      setStatus("Import a CSV snapshot. For automatic updates, install the local monitor and keep WhatsApp Web open.");
       return;
     }
     var imported=data.importedAt?new Date(data.importedAt).toLocaleString():"";
-    setStatus("Showing "+data.groups.length.toLocaleString()+" groups from "+(data.fileName||"the saved report")+
-      (imported?" · imported "+imported:"")+". Stored only in this browser.");
+    setStatus("Showing the saved local report"+(data.fileName?" from "+data.fileName:"")+
+      (imported?" · imported "+imported:"")+". Install the monitor for automatic updates.");
+  }
+  function persistLocalReport(report){
+    try{
+      localStorage.setItem(STORE_KEY,JSON.stringify(report));
+    }catch(error){
+      setStatus("Could not save the report in this browser.","error");
+    }
   }
   fileInput.addEventListener("change",function(){
     var file=fileInput.files&&fileInput.files[0];
     if(!file) return;
-    file.text().then(function(text){
+    file.arrayBuffer().then(function(buffer){
+      var text=decodeCsvFile(buffer);
       var groups=parseCsv(text);
-      var next={groups:groups,importedAt:new Date().toISOString(),fileName:file.name};
-      try{
-        localStorage.setItem(STORE_KEY,JSON.stringify(next));
-      }catch(error){
-        throw new Error("Could not save this report in the browser. Free some browser storage and try again.");
-      }
+      var next={groups:groups,importedAt:new Date().toISOString(),fileName:file.name,updatedAt:"",monitorLastSeenAt:""};
       data=next;
+      persistLocalReport(next);
       updateImportStatus();
       render();
-      setStatus("Imported "+groups.length.toLocaleString()+" groups from "+file.name+" · "+new Date(next.importedAt).toLocaleString()+". Stored only in this browser.","success");
+      window.postMessage({source:"eloit-wa-dashboard",type:"IMPORT_REPORT",report:next},location.origin);
+      if(!extensionAvailable) setStatus("Imported "+groups.length.toLocaleString()+" groups from "+file.name+". Install the local monitor for automatic updates.","success");
     }).catch(function(error){
       setStatus("Import failed: "+(error&&error.message?error.message:"Could not read the CSV file."),"error");
     }).finally(function(){fileInput.value="";});
@@ -915,30 +977,48 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     if(!window.confirm("Clear the saved WhatsApp activity report from this browser?")) return;
     try{
       localStorage.removeItem(STORE_KEY);
-      data={groups:[],importedAt:"",fileName:""};
+      data={groups:[],importedAt:"",fileName:"",updatedAt:"",monitorLastSeenAt:""};
+      window.postMessage({source:"eloit-wa-dashboard",type:"CLEAR_REPORT"},location.origin);
       updateImportStatus();
       render();
     }catch(error){
       setStatus("Could not clear the saved report from this browser.","error");
     }
   });
+  window.addEventListener("message",function(event){
+    if(event.source!==window||event.origin!==location.origin||!event.data||
+       event.data.source!=="eloit-wa-extension") return;
+    if(event.data.type==="ERROR"){
+      setStatus(event.data.message||"The local monitor could not be reached.","error");
+      return;
+    }
+    if(event.data.type!=="REPORT"||!event.data.report) return;
+    extensionAvailable=true;
+    var report=event.data.report;
+    if(!Array.isArray(report.groups)) return;
+    if(!report.groups.length&&data.groups.length){
+      window.postMessage({source:"eloit-wa-dashboard",type:"IMPORT_REPORT",report:data},location.origin);
+      return;
+    }
+    data=normalizedReport(report);
+    updateImportStatus();
+    render();
+  });
   try{
     var saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
     if(saved&&Array.isArray(saved.groups)){
-      data={
-        groups:saved.groups.filter(function(group){
-          return group&&typeof group.name==="string"&&
-            (group.daysInactive===null||Number.isSafeInteger(group.daysInactive));
-        }),
-        importedAt:typeof saved.importedAt==="string"?saved.importedAt:"",
-        fileName:typeof saved.fileName==="string"?saved.fileName:""
-      };
+      data=normalizedReport(saved);
     }
   }catch(error){
     setStatus("The saved WhatsApp report could not be read. Import a new CSV to replace it.","error");
   }
+  window.postMessage({source:"eloit-wa-dashboard",type:"GET_REPORT"},location.origin);
   updateImportStatus();
   render();
+  setInterval(function(){
+    render();
+    updateImportStatus();
+  },60000);
 })();
 </script>
 <script>
