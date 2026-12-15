@@ -291,15 +291,9 @@ html[data-glass="dark"] .xv-alert-table th{background:var(--g-input)}
 .xv-tbl th{position:sticky;top:0;background:var(--g-th);color:var(--g-muted);text-align:left;padding:8px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--g-border);z-index:1}
 .xv-tbl td{padding:7px 10px;border-bottom:1px solid var(--g-line);vertical-align:middle}
 .xv-tbl tr:hover td{background:var(--g-hover)}
-.xv-insights-analytics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:12px}
-.xv-analytics-card{min-width:0;padding:13px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input)}
-.xv-analytics-card h4{margin:0 0 5px;font-size:13px}
-.xv-analytics-card .xv-sub{min-height:32px;margin:0 0 9px}
-.xv-analytics-stats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
-.xv-analytics-stat{display:flex;align-items:baseline;gap:5px;padding:5px 8px;border:1px solid var(--g-line);border-radius:8px;background:var(--g-card);font-size:11px}
-.xv-analytics-stat small{color:var(--g-muted)}.xv-analytics-stat b{font-size:13px}
-.xv-analytics-card .xv-tbl-wrap{max-height:240px;border-radius:8px}
-.xv-analytics-card .xv-tbl{min-width:500px}
+.xv-analytics-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--g-line)}
+.xv-analytics-section h4{margin:0 0 4px;font-size:13px}
+.xv-analytics-section .xv-tbl{min-width:500px}
 .xv-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:750}
 .xv-b-crit{background:rgba(244,63,94,.15);color:#e11d48}
 .xv-b-warn{background:rgba(245,158,11,.17);color:#b45309}
@@ -369,7 +363,6 @@ html[data-glass="dark"] .xv-alert-table th{background:var(--g-input)}
   .xv-print-hdr small{color:#475569;font-size:11px}
   .xv-head{display:none!important}
   .xv-card{background:#fff!important;border:1px solid #cbd5e1!important;box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;margin-bottom:12px!important;transform:none!important}
-  .xv-analytics-card{background:#fff!important;border-color:#cbd5e1!important;break-inside:avoid;page-break-inside:avoid}
   .xv-tbl-wrap{max-height:none!important;overflow:visible!important}
   .xv-k,.xv-ai,.xv-ci{background:#f8fafc!important;border:1px solid #e2e8f0!important}
   .xv-pulse{grid-template-columns:repeat(4,1fr)!important;gap:10px!important}
@@ -1814,30 +1807,26 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     },{open:0,overdue:0,late8plus:0});
     var adoptionCallsTotal=adoptionRows.reduce(function(total,row){return total+row.calls},0);
     function tbl(head,rows){return rows.length?'<div class="xv-tbl-wrap"><table class="xv-tbl"><thead><tr>'+head.map(function(h){return"<th>"+h+"</th>"}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return"<tr>"+r.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+'</tbody></table></div>':'<p class="xv-sub">Nothing to show.</p>'}
-    var h='<div class="xv-card xv-reveal" id="xvInsightsPack"><h3>📈 Executive Insights Pack</h3><p class="xv-sub">Whole team · last 7 days vs previous 7 days · independent of the date filter</p>';
+    var h='<div class="xv-card xv-reveal" id="xvInsightsPack"><h3>📈 Executive Insights Pack</h3><p class="xv-sub">Team-wide insights; each section shows its comparison period.</p>';
     h+='<h4>Week-on-week movement</h4>'+tbl(["Measure","Last 7 days","Previous 7","Change"],wow.map(function(r){return[r[0],r[1],r[2],dl(r[1],r[2])]}));
     h+='<h4 style="margin-top:12px">At-risk accounts: movement</h4>'+(prevKey?'<p class="xv-sub">Compared with '+esc(prevKey)+' · '+nw.length+' newly at-risk, '+rc.length+' recovered</p>'+tbl(["Newly at-risk","Recovered"],[[esc(nw.slice(0,8).join(", ")||"—"),esc(rc.slice(0,8).join(", ")||"—")]]):'<p class="xv-sub">Baseline saved today. The comparison appears once a snapshot at least 6 days old exists in this browser'+(execFilter.csm?' (clear the CSM filter to save snapshots)':'')+'.</p>');
     h+='<h4 style="margin-top:12px">Call follow-through (calls 7–30 days ago)</h4><p class="xv-sub">'+(calls?Math.round(hit/calls*100)+'% of '+calls+' calls were followed by a task within 7 days'+(hit?' · average '+(Math.round(dsum/hit*10)/10)+' days':''):'No calls in this window.')+'</p>'+tbl(["School","Call date","CSM"],gaps.slice(0,8).map(function(g){return[esc(g.s),esc(g.d),esc(g.c)]}));
     h+='<h4 style="margin-top:12px">Upcoming roster and assignment changes</h4>'+tbl(["Effective","Change","Status"],up.slice(0,10).map(function(u){return[esc(u.d),esc(u.t),esc(u.s)]}));
     h+='<h4 style="margin-top:12px">Implementation funnel</h4>'+tbl(["Status","Schools"],Object.keys(st).sort().map(function(k){return[esc(k),st[k]]}))+(Object.keys(impl).length?'<p class="xv-sub">Still in implementation by CSM: '+esc(Object.keys(impl).sort(function(a,b){return impl[b]-impl[a]}).slice(0,6).map(function(c){return c+" ("+impl[c]+")"}).join(", "))+'</p>':'');
     h+='<h4 style="margin-top:12px">Data quality</h4><p class="xv-sub">Task-to-school match rate: <b>'+rate+'%</b> ('+bad+' of '+T.length+' tasks use a school name that matches no known school) · '+(intel.silentList||[]).length+' silent active schools (30 days)</p>';
-    h+='<div class="xv-insights-analytics">';
-    h+='<section class="xv-analytics-card" aria-label="Task aging by CSM"><h4>Task aging</h4><p class="xv-sub">Open follow-ups split by overdue age using the task follow-up date.</p>'+
-      '<div class="xv-analytics-stats"><span class="xv-analytics-stat"><small>Open, not overdue</small><b>'+taskAgeTotals.open+'</b></span><span class="xv-analytics-stat"><small>Overdue</small><b>'+taskAgeTotals.overdue+'</b></span><span class="xv-analytics-stat"><small>8+ days late</small><b>'+taskAgeTotals.late8plus+'</b></span></div>'+
-      tbl(["CSM","Open, not overdue","Overdue","1–3d","4–7d","8+d"],taskAgeRows)+'</section>';
-    h+='<section class="xv-analytics-card" aria-label="Principal call conversion by CSM"><h4>Call conversion</h4><p class="xv-sub">Matured 30-day cohort (calls 8–37 days ago); tasks match by school within 7 days.</p>'+
-      '<div class="xv-analytics-stats"><span class="xv-analytics-stat"><small>Calls</small><b>'+conversionTotal.calls+'</b></span><span class="xv-analytics-stat"><small>Connected</small><b>'+conversionTotal.connected+'</b></span><span class="xv-analytics-stat"><small>Follow-ups</small><b>'+conversionTotal.followup+'</b></span><span class="xv-analytics-stat"><small>Closed</small><b>'+conversionTotal.closed+'</b></span></div>'+
+    h+='<div class="xv-analytics-section"><h4>Task aging by CSM</h4><p class="xv-sub">Open, not overdue: '+taskAgeTotals.open+' · overdue: '+taskAgeTotals.overdue+' · 8+ days late: '+taskAgeTotals.late8plus+'. Aging uses each task follow-up date.</p>'+
+      tbl(["CSM","Open, not overdue","Overdue","1–3d","4–7d","8+d"],taskAgeRows)+'</div>';
+    h+='<div class="xv-analytics-section"><h4>Call conversion by CSM</h4><p class="xv-sub">Matured 30-day cohort: '+conversionTotal.calls+' calls → '+conversionTotal.connected+' connected → '+conversionTotal.followup+' with a task within 7 days → '+conversionTotal.closed+' closed follow-ups. Calls are 8–37 days old.</p>'+
       (conversionTotal.calls?tbl(["CSM","Calls","Connected","Task ≤7d","Closed follow-up"],conversionRows):'<p class="xv-sub">No call records in this matured cohort.</p>')+
-      '<p class="xv-sub" style="margin:8px 0 0">Closed means the call record is marked closed and has a matching follow-up task.</p></section>';
-    h+='<section class="xv-analytics-card" aria-label="Low-usage school recovery"><h4>Adoption recovery</h4>'+
-      (lowUsageBaseline?'<p class="xv-sub">Active schools below 40% in '+esc(adoptionFrom)+'; compare usage in '+esc(adoptionTo)+'. Calls are activity context, not proof of cause.</p>'+
-        '<div class="xv-analytics-stats"><span class="xv-analytics-stat"><small>Low baseline</small><b>'+lowUsageBaseline+'</b></span><span class="xv-analytics-stat"><small>Recovered</small><b>'+recoveredSchools+'</b></span><span class="xv-analytics-stat"><small>Up 5+ pts</small><b>'+improvingSchools+'</b></span><span class="xv-analytics-stat"><small>Calls</small><b>'+adoptionCallsTotal+'</b></span></div>'+
+      '<p class="xv-sub" style="margin:8px 0 0">Tasks match by school and date. Closed means the call record is marked closed.</p></div>';
+    h+='<div class="xv-analytics-section"><h4>Adoption recovery</h4>'+
+      (lowUsageBaseline?'<p class="xv-sub">'+lowUsageBaseline+' active schools below 40% in '+esc(adoptionFrom)+' · '+recoveredSchools+' recovered to 40% in '+esc(adoptionTo)+' · '+improvingSchools+' improved by at least 5 points · '+adoptionCallsTotal+' calls to these schools in '+esc(adoptionTo)+'. Calls are activity context, not proof of cause.</p>'+
         tbl(["School","CSM","Previous","Current","Change","Calls · "+esc(adoptionTo),"Status"],adoptionRows.slice(0,12).map(function(row){
           return[esc(row.name),esc(row.csm),row.from.toFixed(1)+"%",row.to.toFixed(1)+"%",(row.delta>0?"+":"")+row.delta.toFixed(1)+" pts",
             row.calls,row.recovered?"Recovered":row.delta>=5?"Improving":"No improvement"];
         })):
-        '<p class="xv-sub">No paired monthly usage data for active low-usage schools. Select two usage report months with comparable scores to see recovery and outreach context.</p>')+'</section>';
-    h+='</div></div>';
+        '<p class="xv-sub">No paired monthly usage data for active low-usage schools. Select two usage report months with comparable scores to see recovery and outreach context.</p>')+'</div>';
+    h+='</div>';
     return h;
   }
 
