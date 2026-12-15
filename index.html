@@ -84,54 +84,50 @@ iframe[hidden]{display:none}
 #app{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 
 /* ---------- Login ---------- */
-#login{--g-text:#242424;--g-muted:#616161;--g-border:#e1e1e1;--g-line:#e8e8e8;--g-input:#fff;--g-th:#f5f5f5;--g-accent:#6264a7;--g-accent-soft:#f0effa;
-  font-family:"Segoe UI",Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
-  position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:auto;background:#f5f6fa}
-.lg-card{display:grid;grid-template-columns:1fr 1fr;width:min(940px,100%);border-radius:16px;overflow:hidden;position:relative;
-  background:#fff;border:1px solid #e1e1e1;box-shadow:0 18px 55px rgba(23,32,55,.14)}
-.lg-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#6264a7}
-.lg-left{padding:36px 40px 30px;border-right:1px solid #e8e8e8;display:flex;flex-direction:column;background:linear-gradient(145deg,#f3f4fc,#f8f9fc)}
+#login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:auto;background:transparent}
+.lg-card{display:grid;grid-template-columns:1fr 1fr;width:min(940px,100%);border-radius:22px;overflow:hidden;position:relative;
+  background:var(--g-card-strong);border:1px solid var(--g-border);box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.lg-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#d4af37,#6366f1,transparent)}
+.lg-left{padding:30px 36px 26px;border-right:1px solid var(--g-line);display:flex;flex-direction:column;background:var(--g-th)}
 .lg-brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
 .lg-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-size:20px;background:linear-gradient(135deg,#e5c158,#b8901f);color:#1a1405}
 .lg-brand b{display:block;font-size:17px}
 .lg-brand small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--g-accent)}
-.lg-left h1{font-size:27px;line-height:1.22;margin:0 0 14px;letter-spacing:-.02em;color:#242424}
+.lg-left h1{font-size:27px;line-height:1.22;margin:0 0 14px;letter-spacing:-.02em}
 .lg-left p{margin:0 0 22px;color:var(--g-muted);font-size:14.5px;line-height:1.55}
 .lg-points{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .lg-points li{display:flex;gap:11px;align-items:flex-start;color:var(--g-muted);font-size:14px}
-.lg-points li::before{content:"";flex:0 0 auto;width:7px;height:7px;margin-top:7px;border-radius:50%;background:#6264a7}
+.lg-points li::before{content:"";flex:0 0 auto;width:7px;height:7px;margin-top:7px;border-radius:50%;background:#d4af37}
 .lg-foot{margin-top:auto;padding-top:16px;font-size:12px;color:var(--g-muted);border-top:1px solid var(--g-line)}
-.lg-right{padding:42px 40px}
-.lg-right h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.lg-right{padding:38px 36px}
+.lg-right h2{margin:0 0 6px;font-size:21px}
 .lg-sub{margin:0 0 20px;color:var(--g-muted);font-size:13.5px}
 .profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;max-height:240px;overflow-y:auto;padding-right:4px;margin-bottom:18px}
-.profile{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px;text-align:left;border-radius:8px;cursor:pointer;color:var(--g-text);
+.profile{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px;text-align:left;border-radius:12px;cursor:pointer;color:var(--g-text);
   background:var(--g-input);border:1px solid var(--g-border);transition:.15s}
-.profile:hover{border-color:#8b8cc7;background:#f9f9fd}
-.profile[aria-checked="true"]{border-color:#6264a7;background:#f0effa;box-shadow:0 0 0 1px #6264a7}
+.profile:hover{border-color:var(--g-muted)}
+.profile[aria-checked="true"]{border-color:var(--g-accent);background:var(--g-accent-soft);box-shadow:0 0 0 1px var(--g-accent)}
 .profile b{display:block;font-size:15px}
 .profile small{display:block;font-size:12.5px;color:var(--g-muted)}
 .lg-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--g-muted)}
 .pin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.pin{min-width:0;width:100%;height:52px;text-align:center;font-size:24px;font-weight:700;border-radius:8px;color:var(--g-text);background:var(--g-input);border:1px solid var(--g-border);outline:none}
-.pin:focus{border-color:#6264a7;box-shadow:0 0 0 3px rgba(98,100,167,.16)}
+.pin{min-width:0;width:100%;height:52px;text-align:center;font-size:24px;font-weight:700;border-radius:12px;color:var(--g-text);background:var(--g-input);border:1px solid var(--g-border);outline:none}
+.pin:focus{border-color:var(--g-accent);box-shadow:0 0 0 3px var(--g-accent-soft)}
 .shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .lg-msg{min-height:20px;margin:10px 0 2px;font-size:13px;color:#f87171}
 .lg-remember{display:flex;align-items:center;gap:9px;margin:8px 0 18px;color:var(--g-muted);font-size:13.5px;cursor:pointer}
-.lg-remember input{width:16px;height:16px;accent-color:#6264a7}
-.lg-go{width:100%;padding:13px;border:0;border-radius:6px;cursor:pointer;font-weight:700;font-size:15px;color:#fff;
-  background:#6264a7;box-shadow:0 3px 8px rgba(40,42,90,.16);transition:background .15s,box-shadow .15s}
-.lg-go:hover{background:#5052a0;box-shadow:0 5px 12px rgba(40,42,90,.2)}
+.lg-remember input{width:16px;height:16px;accent-color:#d4af37}
+.lg-go{width:100%;padding:14px;border:0;border-radius:12px;cursor:pointer;font-weight:800;font-size:15px;color:#1a1405;
+  background:linear-gradient(135deg,#e5c158,#c9a227);box-shadow:0 10px 26px rgba(212,175,55,.28)}
 .lg-go:disabled{opacity:.55;cursor:not-allowed}
-.lg-auth-note{margin:14px 0 0;color:#616161;font-size:12px;line-height:1.45}
 
 
 .lg-logo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:20px}
 .lg-logo .lg-symbol{height:92px;width:auto;display:block}
 .lg-logo .lg-wordmark{height:34px;width:auto;display:block;margin-top:2px}
-.lg-logo small{display:block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#6264a7}
-#login .lg-wordmark{filter:none}
+.lg-logo small{display:block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--g-accent)}
+html[data-glass="dark"] .lg-wordmark{filter:brightness(0) invert(1)}
 .lg-mobile-logo{display:none;align-items:center;gap:12px;margin-bottom:18px}
 .lg-mobile-logo .lg-symbol{height:46px;width:auto}
 .lg-mobile-logo .lg-wordmark{height:20px;width:auto}
@@ -152,7 +148,7 @@ dialog::backdrop{background:rgba(4,6,12,.62)}
 .btn-gold{padding:10px 18px;border:0;border-radius:10px;cursor:pointer;font-weight:800;color:#1a1405;background:linear-gradient(135deg,#e5c158,#c9a227)}
 
 @media(max-width:760px){
-  .lg-card{grid-template-columns:1fr;width:min(500px,100%)}.lg-left{display:none}.lg-right{padding:32px 24px}
+  .lg-card{grid-template-columns:1fr}.lg-left{display:none}.lg-right{padding:28px 22px}
   .logo{display:none}.tab{padding:8px 11px}.switcher{margin:6px 6px 0;flex-wrap:wrap}.user-chip small{display:none}
 }
 
@@ -422,21 +418,21 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
   <div class="lg-card">
     <div class="lg-left">
       <div class="lg-logo"><img class="lg-symbol" data-logo="symbol" alt="Eloit logo symbol"><img class="lg-wordmark" data-logo="word" alt="Eloit"><small>CSM EXECUTIVE WORKSPACE</small></div>
-      <h1>Your work, all in one place</h1>
+      <h1>Task Management &amp; Principal Call Intelligence</h1>
       <p>One workspace for CSM workload tracking and calls to school principals.</p>
       <ul class="lg-points">
-        <li>Task Management and Principal Calls CRM in one workspace</li>
+        <li>Task Management and Principal Calls CRM in a single sign-in</li>
         <li>Calls you log are automatically recorded under your name</li>
-        <li>Quick access to your team's daily tools and reports</li>
+        <li>Cloud Excel and Google Sheets synchronisation, as before</li>
       </ul>
-      <div class="lg-foot">Eloit CSM Workspace</div>
+      <div class="lg-foot">Authorised access only</div>
     </div>
     <div class="lg-right">
       <div class="lg-mobile-logo"><img class="lg-symbol" data-logo="symbol" alt="Eloit"><img class="lg-wordmark" data-logo="word" alt=""></div>
-      <h2>Welcome back</h2>
-      <p class="lg-sub">Select your profile and enter your workspace passcode.</p>
+      <h2>Sign in</h2>
+      <p class="lg-sub">Select your profile and enter your 4-digit passcode.</p>
       <div class="profiles" id="profiles" role="radiogroup" aria-label="Profile"></div>
-      <div class="lg-label"><span>4-DIGIT PASSCODE</span></div>
+      <div class="lg-label"><span>SECURITY PASSCODE</span></div>
       <div class="pin-row" id="pinRow">
         <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 1">
         <input class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 2">
@@ -445,8 +441,7 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
       </div>
       <div class="lg-msg" id="lgMsg" role="alert"></div>
       <label class="lg-remember"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
-      <button class="lg-go" id="lgGo" type="button">Sign in</button>
-      <p class="lg-auth-note">This is the workspace's local passcode sign-in, not Microsoft account authentication.</p>
+      <button class="lg-go" id="lgGo" type="button">🔒 Enter workspace</button>
     </div>
   </div>
 </section>
