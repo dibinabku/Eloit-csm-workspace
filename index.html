@@ -291,6 +291,15 @@ html[data-glass="dark"] .xv-alert-table th{background:var(--g-input)}
 .xv-tbl th{position:sticky;top:0;background:var(--g-th);color:var(--g-muted);text-align:left;padding:8px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--g-border);z-index:1}
 .xv-tbl td{padding:7px 10px;border-bottom:1px solid var(--g-line);vertical-align:middle}
 .xv-tbl tr:hover td{background:var(--g-hover)}
+.xv-insights-analytics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:12px}
+.xv-analytics-card{min-width:0;padding:13px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input)}
+.xv-analytics-card h4{margin:0 0 5px;font-size:13px}
+.xv-analytics-card .xv-sub{min-height:32px;margin:0 0 9px}
+.xv-analytics-stats{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+.xv-analytics-stat{display:flex;align-items:baseline;gap:5px;padding:5px 8px;border:1px solid var(--g-line);border-radius:8px;background:var(--g-card);font-size:11px}
+.xv-analytics-stat small{color:var(--g-muted)}.xv-analytics-stat b{font-size:13px}
+.xv-analytics-card .xv-tbl-wrap{max-height:240px;border-radius:8px}
+.xv-analytics-card .xv-tbl{min-width:500px}
 .xv-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:750}
 .xv-b-crit{background:rgba(244,63,94,.15);color:#e11d48}
 .xv-b-warn{background:rgba(245,158,11,.17);color:#b45309}
@@ -360,6 +369,7 @@ html[data-glass="dark"] .xv-alert-table th{background:var(--g-input)}
   .xv-print-hdr small{color:#475569;font-size:11px}
   .xv-head{display:none!important}
   .xv-card{background:#fff!important;border:1px solid #cbd5e1!important;box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;margin-bottom:12px!important;transform:none!important}
+  .xv-analytics-card{background:#fff!important;border-color:#cbd5e1!important;break-inside:avoid;page-break-inside:avoid}
   .xv-tbl-wrap{max-height:none!important;overflow:visible!important}
   .xv-k,.xv-ai,.xv-ci{background:#f8fafc!important;border:1px solid #e2e8f0!important}
   .xv-pulse{grid-template-columns:repeat(4,1fr)!important;gap:10px!important}
@@ -1710,6 +1720,99 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     var st={},impl={};U.forEach(function(x){var k=x.status||"Unknown";st[k]=(st[k]||0)+1;if(/implement/i.test(k)){var c=x.csm||"Unassigned";impl[c]=(impl[c]||0)+1}});
     // task-to-school match rate
     var bad=(intel.unmatchedTaskSchools||[]).reduce(function(n,x){return n+x.count},0),rate=T.length?Math.round((1-bad/T.length)*1000)/10:100;
+    function daysBetween(end,start){return Math.floor((Date.parse(end+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000)}
+    var taskAgeByCsm={};
+    T.forEach(function(task){
+      if(task.status==="Completed")return;
+      var csm=task.csm||task.csmName||"Unassigned";
+      if(!taskAgeByCsm[csm])taskAgeByCsm[csm]={open:0,overdue:0,late1to3:0,late4to7:0,late8plus:0};
+      var row=taskAgeByCsm[csm],due=d10(task.followUp);
+      if(due&&due<today){
+        var late=Math.max(1,daysBetween(today,due));
+        row.overdue++;
+        if(late<=3)row.late1to3++;
+        else if(late<=7)row.late4to7++;
+        else row.late8plus++;
+      }else row.open++;
+    });
+    var taskAgeRows=Object.keys(taskAgeByCsm).map(function(csm){
+      var row=taskAgeByCsm[csm];
+      return{csm:csm,open:row.open,overdue:row.overdue,late1to3:row.late1to3,late4to7:row.late4to7,late8plus:row.late8plus};
+    }).sort(function(a,b){return b.overdue-a.overdue||b.open-a.open||a.csm.localeCompare(b.csm)})
+      .map(function(row){return[esc(row.csm),row.open,row.overdue,row.late1to3,row.late4to7,row.late8plus]});
+
+    // Matured 30-day call cohort; match each follow-up task to the closest preceding connected call.
+    var callStart=addDays(today,-37),callEnd=addDays(today,-8),conversionCalls=[],connectedBySchool={};
+    L.forEach(function(log){
+      var date=d10(log.date);
+      if(!date||date<callStart||date>callEnd)return;
+      var rec={csm:log.csm||log.csmName||"Unassigned",school:log.school||log.schoolName||"",date:date,
+        connected:log.outcome==="Connected",closed:String(log.closed).toLowerCase()==="true",hasFollowup:false};
+      conversionCalls.push(rec);
+      var key=rec.connected?mapKeyFor(rec.school):"";
+      if(key)(connectedBySchool[key]=connectedBySchool[key]||[]).push(rec);
+    });
+    T.forEach(function(task){
+      var date=d10(task.date),key=mapKeyFor(task.school||task.schoolName||"");
+      if(!date||!key||!connectedBySchool[key])return;
+      var best=null;
+      connectedBySchool[key].forEach(function(call){
+        if(date>=call.date&&date<=addDays(call.date,7)&&(!best||call.date>best.date))best=call;
+      });
+      if(best)best.hasFollowup=true;
+    });
+    var conversionByCsm={};
+    conversionCalls.forEach(function(call){
+      var row=conversionByCsm[call.csm]||(conversionByCsm[call.csm]={calls:0,connected:0,followup:0,closed:0});
+      row.calls++;
+      if(call.connected)row.connected++;
+      if(call.hasFollowup){row.followup++;if(call.closed)row.closed++}
+    });
+    function rateCell(value,total){return value+(total?" ("+Math.round(value/total*100)+"%)":"")}
+    var conversionRows=Object.keys(conversionByCsm).map(function(csm){
+      return{csm:csm,row:conversionByCsm[csm]};
+    }).sort(function(a,b){return b.row.calls-a.row.calls||a.csm.localeCompare(b.csm)})
+      .map(function(item){var r=item.row;return[esc(item.csm),r.calls,rateCell(r.connected,r.calls),rateCell(r.followup,r.connected),rateCell(r.closed,r.followup)]});
+    var conversionTotal=conversionCalls.reduce(function(total,call){
+      total.calls++;if(call.connected)total.connected++;if(call.hasFollowup){total.followup++;if(call.closed)total.closed++}return total;
+    },{calls:0,connected:0,followup:0,closed:0});
+    if(conversionTotal.calls)conversionRows.push(["All CSMs",conversionTotal.calls,rateCell(conversionTotal.connected,conversionTotal.calls),
+      rateCell(conversionTotal.followup,conversionTotal.connected),rateCell(conversionTotal.closed,conversionTotal.followup)]);
+
+    var adoptionState=S.usage.raw||{},monthNames={JANUARY:0,FEBRUARY:1,MARCH:2,APRIL:3,MAY:4,JUNE:5,JULY:6,AUGUST:7,SEPTEMBER:8,OCTOBER:9,NOVEMBER:10,DECEMBER:11};
+    var adoptionFrom=adoptionState.periodA||"",adoptionTo=adoptionState.periodB||"",year=new Date().getFullYear(),adoptionMonthCalls={};
+    function usageScore(value){
+      var text=String(value||""),work=(text.match(/W/g)||[]).length,total=(text.match(/[WXP]/g)||[]).length;
+      return total?work/total*100:null;
+    }
+    if(monthNames[adoptionTo]!==undefined){
+      var monthStart=year+"-"+String(monthNames[adoptionTo]+1).padStart(2,"0")+"-01";
+      var monthEnd=year+"-"+String(monthNames[adoptionTo]+1).padStart(2,"0")+"-"+String(new Date(year,monthNames[adoptionTo]+1,0).getDate()).padStart(2,"0");
+      L.forEach(function(log){
+        var date=d10(log.date),key=mapKeyFor(log.school||log.schoolName||"");
+        if(key&&date>=monthStart&&date<=monthEnd)adoptionMonthCalls[key]=(adoptionMonthCalls[key]||0)+1;
+      });
+    }
+    var lowUsageBaseline=0,recoveredSchools=0,improvingSchools=0,adoptionRows=[];
+    if(monthNames[adoptionFrom]!==undefined&&monthNames[adoptionTo]!==undefined){
+      U.forEach(function(school){
+        if(school.status!=="Active")return;
+        var from=usageScore(school.p&&school.p[adoptionFrom]),to=usageScore(school.p&&school.p[adoptionTo]);
+        if(from===null||to===null||from>=40)return;
+        lowUsageBaseline++;
+        var delta=to-from,recovered=to>=40;
+        if(recovered)recoveredSchools++;
+        if(delta>=5)improvingSchools++;
+        adoptionRows.push({name:school.name||"Unknown school",csm:school.csm||"Unassigned",from:from,to:to,delta:delta,
+          calls:adoptionMonthCalls[mapKeyFor(school.name)]||0,recovered:recovered});
+      });
+      adoptionRows.sort(function(a,b){return b.recovered-a.recovered||b.delta-a.delta||b.calls-a.calls||a.name.localeCompare(b.name)});
+    }
+    var taskAgeTotals=Object.keys(taskAgeByCsm).reduce(function(total,csm){
+      var row=taskAgeByCsm[csm];
+      total.open+=row.open;total.overdue+=row.overdue;total.late8plus+=row.late8plus;return total;
+    },{open:0,overdue:0,late8plus:0});
+    var adoptionCallsTotal=adoptionRows.reduce(function(total,row){return total+row.calls},0);
     function tbl(head,rows){return rows.length?'<div class="xv-tbl-wrap"><table class="xv-tbl"><thead><tr>'+head.map(function(h){return"<th>"+h+"</th>"}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return"<tr>"+r.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+'</tbody></table></div>':'<p class="xv-sub">Nothing to show.</p>'}
     var h='<div class="xv-card xv-reveal" id="xvInsightsPack"><h3>📈 Executive Insights Pack</h3><p class="xv-sub">Whole team · last 7 days vs previous 7 days · independent of the date filter</p>';
     h+='<h4>Week-on-week movement</h4>'+tbl(["Measure","Last 7 days","Previous 7","Change"],wow.map(function(r){return[r[0],r[1],r[2],dl(r[1],r[2])]}));
@@ -1717,7 +1820,24 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     h+='<h4 style="margin-top:12px">Call follow-through (calls 7–30 days ago)</h4><p class="xv-sub">'+(calls?Math.round(hit/calls*100)+'% of '+calls+' calls were followed by a task within 7 days'+(hit?' · average '+(Math.round(dsum/hit*10)/10)+' days':''):'No calls in this window.')+'</p>'+tbl(["School","Call date","CSM"],gaps.slice(0,8).map(function(g){return[esc(g.s),esc(g.d),esc(g.c)]}));
     h+='<h4 style="margin-top:12px">Upcoming roster and assignment changes</h4>'+tbl(["Effective","Change","Status"],up.slice(0,10).map(function(u){return[esc(u.d),esc(u.t),esc(u.s)]}));
     h+='<h4 style="margin-top:12px">Implementation funnel</h4>'+tbl(["Status","Schools"],Object.keys(st).sort().map(function(k){return[esc(k),st[k]]}))+(Object.keys(impl).length?'<p class="xv-sub">Still in implementation by CSM: '+esc(Object.keys(impl).sort(function(a,b){return impl[b]-impl[a]}).slice(0,6).map(function(c){return c+" ("+impl[c]+")"}).join(", "))+'</p>':'');
-    h+='<h4 style="margin-top:12px">Data quality</h4><p class="xv-sub">Task-to-school match rate: <b>'+rate+'%</b> ('+bad+' of '+T.length+' tasks use a school name that matches no known school) · '+(intel.silentList||[]).length+' silent active schools (30 days)</p></div>';
+    h+='<h4 style="margin-top:12px">Data quality</h4><p class="xv-sub">Task-to-school match rate: <b>'+rate+'%</b> ('+bad+' of '+T.length+' tasks use a school name that matches no known school) · '+(intel.silentList||[]).length+' silent active schools (30 days)</p>';
+    h+='<div class="xv-insights-analytics">';
+    h+='<section class="xv-analytics-card" aria-label="Task aging by CSM"><h4>Task aging</h4><p class="xv-sub">Open follow-ups split by overdue age using the task follow-up date.</p>'+
+      '<div class="xv-analytics-stats"><span class="xv-analytics-stat"><small>Open, not overdue</small><b>'+taskAgeTotals.open+'</b></span><span class="xv-analytics-stat"><small>Overdue</small><b>'+taskAgeTotals.overdue+'</b></span><span class="xv-analytics-stat"><small>8+ days late</small><b>'+taskAgeTotals.late8plus+'</b></span></div>'+
+      tbl(["CSM","Open, not overdue","Overdue","1–3d","4–7d","8+d"],taskAgeRows)+'</section>';
+    h+='<section class="xv-analytics-card" aria-label="Principal call conversion by CSM"><h4>Call conversion</h4><p class="xv-sub">Matured 30-day cohort (calls 8–37 days ago); tasks match by school within 7 days.</p>'+
+      '<div class="xv-analytics-stats"><span class="xv-analytics-stat"><small>Calls</small><b>'+conversionTotal.calls+'</b></span><span class="xv-analytics-stat"><small>Connected</small><b>'+conversionTotal.connected+'</b></span><span class="xv-analytics-stat"><small>Follow-ups</small><b>'+conversionTotal.followup+'</b></span><span class="xv-analytics-stat"><small>Closed</small><b>'+conversionTotal.closed+'</b></span></div>'+
+      (conversionTotal.calls?tbl(["CSM","Calls","Connected","Task ≤7d","Closed follow-up"],conversionRows):'<p class="xv-sub">No call records in this matured cohort.</p>')+
+      '<p class="xv-sub" style="margin:8px 0 0">Closed means the call record is marked closed and has a matching follow-up task.</p></section>';
+    h+='<section class="xv-analytics-card" aria-label="Low-usage school recovery"><h4>Adoption recovery</h4>'+
+      (lowUsageBaseline?'<p class="xv-sub">Active schools below 40% in '+esc(adoptionFrom)+'; compare usage in '+esc(adoptionTo)+'. Calls are activity context, not proof of cause.</p>'+
+        '<div class="xv-analytics-stats"><span class="xv-analytics-stat"><small>Low baseline</small><b>'+lowUsageBaseline+'</b></span><span class="xv-analytics-stat"><small>Recovered</small><b>'+recoveredSchools+'</b></span><span class="xv-analytics-stat"><small>Up 5+ pts</small><b>'+improvingSchools+'</b></span><span class="xv-analytics-stat"><small>Calls</small><b>'+adoptionCallsTotal+'</b></span></div>'+
+        tbl(["School","CSM","Previous","Current","Change","Calls · "+esc(adoptionTo),"Status"],adoptionRows.slice(0,12).map(function(row){
+          return[esc(row.name),esc(row.csm),row.from.toFixed(1)+"%",row.to.toFixed(1)+"%",(row.delta>0?"+":"")+row.delta.toFixed(1)+" pts",
+            row.calls,row.recovered?"Recovered":row.delta>=5?"Improving":"No improvement"];
+        })):
+        '<p class="xv-sub">No paired monthly usage data for active low-usage schools. Select two usage report months with comparable scores to see recovery and outreach context.</p>')+'</section>';
+    h+='</div></div>';
     return h;
   }
 
