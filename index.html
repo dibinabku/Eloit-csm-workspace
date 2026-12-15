@@ -1178,6 +1178,25 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     var total=Math.round(minutes);
     return Math.round((Math.floor(total/60)+(total%60)/100)*100)/100;
   }
+  function historyDate(value){
+    if(value instanceof Date&&!isNaN(value.getTime())){
+      return value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0");
+    }
+    var raw=String(value||"").trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+    if(/^\d{4}-\d{2}-\d{2}T/.test(raw)){var dt=new Date(raw);if(!isNaN(dt.getTime()))return historyDate(dt);}
+    // History rows may arrive as DD-MM-YYYY (legacy) or M/D/YYYY (Google Sheets display).
+    var dmy=raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+    if(dmy)return dmy[3]+"-"+String(dmy[2]).padStart(2,"0")+"-"+String(dmy[1]).padStart(2,"0");
+    // Slash-formatted dates in the Status_History sheet are interpreted as MM/DD/YYYY.
+    var slash=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(slash){var first=Number(slash[1]),second=Number(slash[2]),year=Number(slash[3]);
+      var month=first>12?second:first,day=first>12?first:second;
+      if(month>=1&&month<=12&&day>=1&&day<=31){var check=new Date(Date.UTC(year,month-1,day));
+        if(check.getUTCFullYear()===year&&check.getUTCMonth()===month-1&&check.getUTCDate()===day)return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");}
+    }
+    return "";
+  }
   function filterExecutiveData(R){
     var scoped=Object.assign({},R);
     var taskState=R.tasks.raw||{},currentRoster=Array.isArray(taskState.officialCsms)?taskState.officialCsms.slice():[];
@@ -1186,25 +1205,6 @@ html[data-glass="dark"] #xv-bg{--xb-a:#818cf8;--xb-b:#2dd4bf;--xb-c:#fbbf24;--xb
     function csmKey(value){
       var key=String(value||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
       return key==="michael"?"micheal":key;
-    }
-    function historyDate(value){
-      if(value instanceof Date&&!isNaN(value.getTime())){
-        return value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0");
-      }
-      var raw=String(value||"").trim();
-      if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
-      if(/^\d{4}-\d{2}-\d{2}T/.test(raw)){var dt=new Date(raw);if(!isNaN(dt.getTime()))return historyDate(dt);}
-      // History rows may arrive as DD-MM-YYYY (legacy) or M/D/YYYY (Google Sheets display).
-      var dmy=raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-      if(dmy)return dmy[3]+"-"+String(dmy[2]).padStart(2,"0")+"-"+String(dmy[1]).padStart(2,"0");
-      // Slash-formatted dates in the Status_History sheet are interpreted as MM/DD/YYYY.
-      var slash=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if(slash){var first=Number(slash[1]),second=Number(slash[2]),year=Number(slash[3]);
-        var month=first>12?second:first,day=first>12?first:second;
-        if(month>=1&&month<=12&&day>=1&&day<=31){var check=new Date(Date.UTC(year,month-1,day));
-          if(check.getUTCFullYear()===year&&check.getUTCMonth()===month-1&&check.getUTCDate()===day)return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");}
-      }
-      return "";
     }
     function activeCsmsAsOf(date){
       var latest={}, knownNames={}, knownKeys={}, first={};
