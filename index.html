@@ -395,7 +395,7 @@ html[data-glass="dark"] #xv-bg{background:
 .wa-head p{margin:3px 0 0;color:var(--g-muted);font-size:12.5px}
 .wa-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wa-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
-.wa-file-label{display:inline-flex;align-items:center;min-height:34px;padding:7px 14px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-text);font-weight:650;cursor:pointer;text-decoration:none}
+.wa-file-label{display:inline-flex;align-items:center;min-height:34px;padding:7px 14px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-text);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
 .wa-file-label:hover,.wa-clear:hover{background:var(--g-hover)}
 .wa-file-input:focus-visible+.wa-file-label{outline:2px solid var(--g-accent);outline-offset:2px}
 .wa-clear{padding:7px 12px;border:1px solid var(--g-border);border-radius:12px;background:var(--g-input);color:var(--g-muted);font-weight:650;cursor:pointer}
@@ -500,6 +500,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
           <input class="wa-file-input" type="file" id="waCsvFile" accept=".csv,text/csv" aria-label="Import WhatsApp activity CSV">
           <label class="wa-file-label" for="waCsvFile">⬆ Import activity CSV</label>
           <a class="wa-file-label" href="https://github.com/dibinabku/Eloit-csm-workspace/tree/main/whatsapp-monitor-extension" target="_blank" rel="noopener noreferrer">⚙ Install live monitor</a>
+          <button class="wa-file-label" id="waReportBtn" type="button">📄 Print / Save PDF</button>
           <button class="wa-clear" id="waClearBtn" type="button" hidden>Clear saved report</button>
         </div>
       </div>
@@ -919,6 +920,27 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var days=daysInactive(group);
     return days===null?"unknown":days>=30?"inactive":"active";
   }
+  function filteredGroups(){
+    var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
+    var filter=document.getElementById("waStatusFilter").value;
+    return data.groups.filter(function(group){
+      return (!query||(group.name+" "+group.assignedCsm).toLocaleLowerCase().includes(query))&&
+        (filter==="all"||statusOf(group)===filter);
+    }).sort(function(a,b){
+      var aDays=daysInactive(a);
+      var bDays=daysInactive(b);
+      aDays=aDays===null?-Infinity:aDays;
+      bDays=bDays===null?-Infinity:bDays;
+      return bDays-aDays||a.name.localeCompare(b.name);
+    });
+  }
+  function formattedLastActive(group){
+    var date=Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt):null;
+    if(!date) return group.lastActive||"";
+    return /\d{1,2}:\d{2}/.test(group.lastActive||"")?
+      date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):
+      date.toLocaleDateString(undefined,{dateStyle:"medium"});
+  }
   function normalizedReport(report){
     var reportTime=Date.parse(report.importedAt||"")||Date.now();
     return {
@@ -943,28 +965,15 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     };
   }
   function render(){
-    var groups=data.groups.slice();
     var counts={active:0,inactive:0,unknown:0};
-    groups.forEach(function(group){counts[statusOf(group)]++;});
+    data.groups.forEach(function(group){counts[statusOf(group)]++;});
     document.getElementById("waTotal").textContent=data.groups.length.toLocaleString();
     document.getElementById("waActive").textContent=counts.active.toLocaleString();
     document.getElementById("waInactive").textContent=counts.inactive.toLocaleString();
     document.getElementById("waUnknown").textContent=counts.unknown.toLocaleString();
     document.getElementById("waClearBtn").hidden=!data.groups.length;
 
-    var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
-    var filter=document.getElementById("waStatusFilter").value;
-    groups=groups.filter(function(group){
-      return (!query||(group.name+" "+group.assignedCsm).toLocaleLowerCase().includes(query))&&
-        (filter==="all"||statusOf(group)===filter);
-    });
-    groups.sort(function(a,b){
-      var aDays=daysInactive(a);
-      var bDays=daysInactive(b);
-      aDays=aDays===null?-Infinity:aDays;
-      bDays=bDays===null?-Infinity:bDays;
-      return bDays-aDays||a.name.localeCompare(b.name);
-    });
+    var groups=filteredGroups();
     if(!groups.length){
       var emptyMessage=!data.groups.length?"No WhatsApp activity report imported yet.":
         "No groups match the current search and filter.";
@@ -976,12 +985,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var daysInactiveValue=daysInactive(group);
       var statusLabel=status==="active"?"Active":status==="inactive"?"Inactive":"Unknown";
       var days=daysInactiveValue===null?"—":daysInactiveValue+" day"+(daysInactiveValue===1?"":"s");
-      var lastActiveDate=Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt):null;
-      var lastActive=lastActiveDate?
-        /\d{1,2}:\d{2}/.test(group.lastActive||"")?
-          lastActiveDate.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):
-          lastActiveDate.toLocaleDateString(undefined,{dateStyle:"medium"}):
-        group.lastActive||"";
+      var lastActive=formattedLastActive(group);
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
         '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
         statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+"</td></tr>";
@@ -1034,6 +1038,39 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   });
   document.getElementById("waSearch").addEventListener("input",render);
   document.getElementById("waStatusFilter").addEventListener("change",render);
+  document.getElementById("waReportBtn").addEventListener("click",function(){
+    var groups=filteredGroups();
+    if(!groups.length){
+      setStatus("There are no groups matching the current search and activity filter to include in a report.","error");
+      return;
+    }
+    var reportWindow=window.open("","_blank");
+    if(!reportWindow){
+      setStatus("The report window was blocked. Allow pop-ups for this dashboard, then try again.","error");
+      return;
+    }
+    var filterSelect=document.getElementById("waStatusFilter");
+    var filterLabel=filterSelect.options[filterSelect.selectedIndex].text;
+    var search=document.getElementById("waSearch").value.trim();
+    var rows=groups.map(function(group){
+      var status=statusOf(group);
+      var days=daysInactive(group);
+      return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(formattedLastActive(group)||"—")+
+        "</td><td>"+escapeHtml(days===null?"—":days+" day"+(days===1?"":"s"))+"</td><td>"+
+        (status==="active"?"Active":status==="inactive"?"Inactive":"Unknown")+"</td><td>"+
+        escapeHtml(group.assignedCsm||"—")+"</td></tr>";
+    }).join("");
+    reportWindow.document.open();
+    reportWindow.document.write("<!doctype html><html><head><meta charset=\"utf-8\"><title>WhatsApp Group Activity Report</title>"+
+      "<style>@page{size:A4 landscape;margin:14mm}body{font:12px Arial,sans-serif;color:#172033}h1{font-size:20px;margin:0 0 6px}p{color:#475569;margin:4px 0 14px}table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border:1px solid #cbd5e1;text-align:left;vertical-align:top}th{background:#f1f5f9;font-size:10px;text-transform:uppercase}tr{break-inside:avoid} .count{font-weight:bold}</style>"+
+      "</head><body><h1>WhatsApp Group Activity Report</h1><p>Generated "+escapeHtml(new Date().toLocaleString())+
+      " · Activity filter: "+escapeHtml(filterLabel)+(search?" · Search: "+escapeHtml(search):"")+
+      " · "+groups.length.toLocaleString()+" group"+(groups.length===1?"":"s")+"</p>"+
+      "<table><thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th></tr></thead><tbody>"+
+      rows+"</tbody></table><script>window.addEventListener('load',function(){setTimeout(function(){window.print();},150);});<\/script></body></html>");
+    reportWindow.document.close();
+    setStatus("Report opened. In the print window, choose “Save as PDF” to download it.","success");
+  });
   document.getElementById("waClearBtn").addEventListener("click",function(){
     if(!window.confirm("Clear the saved WhatsApp activity report from this browser?")) return;
     try{
