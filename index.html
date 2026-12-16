@@ -976,7 +976,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var daysInactiveValue=daysInactive(group);
       var statusLabel=status==="active"?"Active":status==="inactive"?"Inactive":"Unknown";
       var days=daysInactiveValue===null?"—":daysInactiveValue+" day"+(daysInactiveValue===1?"":"s");
-      var lastActive=group.lastActive||(Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt).toLocaleString():"");
+      var lastActiveDate=Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt):null;
+      var lastActive=lastActiveDate?
+        /\d{1,2}:\d{2}/.test(group.lastActive||"")?
+          lastActiveDate.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):
+          lastActiveDate.toLocaleDateString(undefined,{dateStyle:"medium"}):
+        group.lastActive||"";
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
         '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
         statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+"</td></tr>";
