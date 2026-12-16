@@ -66,7 +66,10 @@
     if (dateMatch) {
       let year = Number(dateMatch[3]);
       if (year < 100) year += 2000;
-      date = new Date(year, Number(dateMatch[2]) - 1, Number(dateMatch[1]));
+      const month = Number(dateMatch[2]) - 1;
+      const day = Number(dateMatch[1]);
+      date = new Date(year, month, day);
+      if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) date = null;
     } else if (dayLabel === "yesterday") {
       date = new Date(today.getTime() - 86400000);
     } else if (dayLabel === "today" || /\d{1,2}:\d{2}/.test(text)) {
@@ -81,7 +84,14 @@
     }
     if (!date || Number.isNaN(date.getTime())) return null;
     const timeMatch = text.match(/(\d{1,2}):(\d{2})/);
-    if (timeMatch) date.setHours(Number(timeMatch[1]), Number(timeMatch[2]), 0, 0);
+    if (timeMatch) {
+      let hours = Number(timeMatch[1]);
+      const minutes = Number(timeMatch[2]);
+      const meridiem = text.match(/\b(am|pm)\b/)?.[1];
+      if (meridiem === "am" && hours === 12) hours = 0;
+      if (meridiem === "pm" && hours < 12) hours += 12;
+      date.setHours(hours, minutes, 0, 0);
+    }
     return date.getTime();
   }
 
