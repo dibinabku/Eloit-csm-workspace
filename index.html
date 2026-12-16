@@ -503,11 +503,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
           <button class="wa-clear" id="waClearBtn" type="button" hidden>Clear saved report</button>
         </div>
       </div>
-      <p class="wa-info">Import your CSV once to seed group assignments; the monitor updates activity, not the assigned CSM. Keep WhatsApp Web and this dashboard open in the same Chrome or Edge profile for automatic updates. Message text is not stored. Groups inactive for 30+ days are hidden and excluded from counts; new activity makes them reappear. Data stays in this browser.</p>
+      <p class="wa-info">Import your CSV once to seed group assignments; the monitor updates activity, not the assigned CSM. Keep WhatsApp Web and this dashboard open in the same Chrome or Edge profile for automatic updates. Message text is not stored. All groups remain listed; groups inactive for 30+ days are marked inactive and become active again when new activity is detected. Data stays in this browser.</p>
       <p class="wa-status" id="waStatus" role="status" aria-live="polite">Import the CSV downloaded by your WhatsApp script to get started.</p>
       <div class="wa-kpis" aria-label="WhatsApp activity summary">
         <div class="wa-kpi"><span>Groups monitored</span><strong id="waTotal">0</strong></div>
         <div class="wa-kpi"><span>Active · under 30 days</span><strong id="waActive">0</strong></div>
+        <div class="wa-kpi"><span>Inactive · 30+ days</span><strong id="waInactive">0</strong></div>
         <div class="wa-kpi"><span>Days unavailable</span><strong id="waUnknown">0</strong></div>
       </div>
       <div class="wa-controls">
@@ -515,6 +516,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         <select id="waStatusFilter" aria-label="Filter by activity status">
           <option value="all">All activity</option>
           <option value="active">Active · under 30 days</option>
+          <option value="inactive">Inactive · 30+ days</option>
           <option value="unknown">Days unavailable</option>
         </select>
       </div>
@@ -917,9 +919,6 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var days=daysInactive(group);
     return days===null?"unknown":days>=30?"inactive":"active";
   }
-  function visibleGroups(){
-    return data.groups.filter(function(group){return statusOf(group)!=="inactive";});
-  }
   function normalizedReport(report){
     var reportTime=Date.parse(report.importedAt||"")||Date.now();
     return {
@@ -944,11 +943,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     };
   }
   function render(){
-    var groups=visibleGroups();
-    var counts={active:0,unknown:0};
+    var groups=data.groups.slice();
+    var counts={active:0,inactive:0,unknown:0};
     groups.forEach(function(group){counts[statusOf(group)]++;});
-    document.getElementById("waTotal").textContent=groups.length.toLocaleString();
+    document.getElementById("waTotal").textContent=data.groups.length.toLocaleString();
     document.getElementById("waActive").textContent=counts.active.toLocaleString();
+    document.getElementById("waInactive").textContent=counts.inactive.toLocaleString();
     document.getElementById("waUnknown").textContent=counts.unknown.toLocaleString();
     document.getElementById("waClearBtn").hidden=!data.groups.length;
 
@@ -967,7 +967,6 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     });
     if(!groups.length){
       var emptyMessage=!data.groups.length?"No WhatsApp activity report imported yet.":
-        !visibleGroups().length?"All groups have been inactive for 30+ days and are hidden. New activity will restore them.":
         "No groups match the current search and filter.";
       rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+emptyMessage+"</td></tr>";
       return;
@@ -975,7 +974,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     rowsEl.innerHTML=groups.map(function(group){
       var status=statusOf(group);
       var daysInactiveValue=daysInactive(group);
-      var statusLabel=status==="active"?"Active":"Unknown";
+      var statusLabel=status==="active"?"Active":status==="inactive"?"Inactive":"Unknown";
       var days=daysInactiveValue===null?"—":daysInactiveValue+" day"+(daysInactiveValue===1?"":"s");
       var lastActive=group.lastActive||(Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt).toLocaleString():"");
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
@@ -988,7 +987,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var lastSeen=Date.parse(data.monitorLastSeenAt||"");
       var monitorOnline=lastSeen&&Date.now()-lastSeen<90000;
       if(monitorOnline){
-        setStatus("Live WhatsApp monitor connected · last check "+new Date(lastSeen).toLocaleTimeString()+". 30+ day inactive groups are hidden.");
+        setStatus("Live WhatsApp monitor connected · last check "+new Date(lastSeen).toLocaleTimeString()+". Groups inactive for 30+ days are marked inactive.");
       }else{
         setStatus("Local monitor installed. Open WhatsApp Web and keep it connected to resume automatic updates.");
       }
