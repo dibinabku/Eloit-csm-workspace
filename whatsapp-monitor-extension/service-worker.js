@@ -66,7 +66,7 @@ function normalizeImport(report, current) {
   };
 }
 
-function applyActivity(report, item, isNewMessage) {
+function applyActivity(report, item) {
   const name = cleanName(item && item.name);
   if (!name || !isMonitoredGroup(name)) return;
   let group = report.groups.find(entry => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase());
@@ -74,9 +74,9 @@ function applyActivity(report, item, isNewMessage) {
     group = {name, lastActive: "", daysInactive: null, lastActiveAt: null, assignedCsm: ""};
     report.groups.push(group);
   }
-  const activityAt = isNewMessage ? Date.now() : Number(item.activityAt);
+  const activityAt = Number(item.activityAt);
   if (Number.isFinite(activityAt) && activityAt > 0 &&
-      (group.lastActiveAt === null || !Number.isFinite(group.lastActiveAt) || activityAt > group.lastActiveAt)) {
+      (group.lastActiveAt === null || !Number.isFinite(group.lastActiveAt) || activityAt !== group.lastActiveAt)) {
     group.lastActiveAt = activityAt;
     group.daysInactive = Math.max(0, Math.floor((Date.now() - activityAt) / DAY_MS));
     group.lastActive = typeof item.lastActive === "string" && item.lastActive.trim()
@@ -147,7 +147,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return updateReport(current => {
       const next = {...current, groups: Array.isArray(current.groups) ? current.groups : []};
       (Array.isArray(message.groups) ? message.groups.slice(0, 500) : [])
-        .forEach(item => applyActivity(next, item, false));
+        .forEach(item => applyActivity(next, item));
       next.monitorLastSeenAt = timestampNow();
       next.updatedAt = next.monitorLastSeenAt;
       return next;
@@ -157,7 +157,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "WA_NEW_ACTIVITY" && isWhatsAppSender(sender)) {
     return updateReport(current => {
       const next = {...current, groups: Array.isArray(current.groups) ? current.groups : []};
-      applyActivity(next, message.group, true);
+      applyActivity(next, message.group);
       next.monitorLastSeenAt = timestampNow();
       next.updatedAt = next.monitorLastSeenAt;
       return next;

@@ -170,7 +170,12 @@
           groups: [{name: item.name, activityAt: item.activityAt, lastActive: item.timeText}]
         });
       } else if (previous !== item.signature) {
-        send({type: "WA_NEW_ACTIVITY", group: {name: item.name}});
+        if (item.activityAt) {
+          send({
+            type: "WA_NEW_ACTIVITY",
+            group: {name: item.name, activityAt: item.activityAt, lastActive: item.timeText}
+          });
+        }
       }
     });
   }
