@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Eloit WhatsApp Activity Monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Locally tracks activity timestamps for Eloit school groups in WhatsApp Web.",
   "permissions": ["storage"],
   "host_permissions": [
