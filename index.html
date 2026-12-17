@@ -197,7 +197,7 @@ dialog::backdrop{background:rgba(4,6,12,.62)}
 .xv-two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
 #dashboard-kpi-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
 #dashboard-kpi-cards>.xv-card:not(#csm-usage-status):not(#dashboard-usage-card){grid-column:span 2}
-#csm-usage-status,#dashboard-usage-card{grid-column:span 3}
+#csm-usage-status,#dashboard-usage-card{grid-column:span 2}
 @media(max-width:1360px){
   #dashboard-kpi-cards{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
   #dashboard-kpi-cards>.xv-card:not(#csm-usage-status):not(#dashboard-usage-card){grid-column:auto}
@@ -415,7 +415,14 @@ html[data-glass="dark"] #xv-bg{background:
 .wa-table th{position:sticky;top:0;z-index:1;padding:9px 11px;background:var(--g-th);color:var(--g-muted);text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
 .wa-table td{padding:9px 11px;border-top:1px solid var(--g-line);vertical-align:middle}
 .wa-table tbody tr:hover{background:var(--g-hover)}
-.wa-table .wa-days{text-align:right;font-variant-numeric:tabular-nums}
+.wa-table .wa-days,.wa-table th:nth-child(3){text-align:center;font-variant-numeric:tabular-nums}
+.wa-pill{display:inline-block;min-width:76px;padding:3px 10px;border-radius:99px;font-weight:750}
+.wa-d0{background:rgba(16,185,129,.18);color:#047857}.wa-d1{background:rgba(245,158,11,.2);color:#b45309}
+.wa-d2{background:rgba(249,115,22,.2);color:#c2410c}.wa-d3{background:rgba(244,63,94,.2);color:#be123c}
+.wa-kpis .wa-kpi{border-top:4px solid #2563eb;background:linear-gradient(rgba(37,99,235,.10),rgba(37,99,235,.10)),var(--g-card)}
+.wa-kpis .wa-kpi:nth-child(2){border-top-color:#10b981;background:linear-gradient(rgba(16,185,129,.12),rgba(16,185,129,.12)),var(--g-card)}
+.wa-kpis .wa-kpi:nth-child(3){border-top-color:#f43f5e;background:linear-gradient(rgba(244,63,94,.12),rgba(244,63,94,.12)),var(--g-card)}
+.wa-kpis .wa-kpi:nth-child(4){border-top-color:#8b5cf6;background:linear-gradient(rgba(139,92,246,.12),rgba(139,92,246,.12)),var(--g-card)}
 .wa-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:750;white-space:nowrap}
 .wa-badge.inactive{background:rgba(244,63,94,.14);color:#e11d48}
 .wa-badge.active{background:rgba(16,185,129,.14);color:#059669}
@@ -978,6 +985,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   }
   function render(){
     var counts={active:0,inactive:0,unknown:0};
+    updateExecCard();
     var shown=visibleGroups();
     shown.forEach(function(group){counts[statusOf(group)]++;});
     document.getElementById("waTotal").textContent=shown.length.toLocaleString();
@@ -1003,11 +1011,44 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var days=daysInactiveValue===null?"—":daysInactiveValue+" day"+(daysInactiveValue===1?"":"s");
       var lastActive=formattedLastActive(group);
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
-        '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
+        '</td><td class="wa-days">'+(daysInactiveValue===null?"—":'<span class="wa-pill wa-d'+(daysInactiveValue>=60?3:daysInactiveValue>=30?2:daysInactiveValue>=8?1:0)+'">'+escapeHtml(days)+"</span>")+"</td><td><span class=\"wa-badge "+status+"\">"+
         statusLabel+"</span>"+
         '</td><td><button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
     }).join("");
   }
+  function updateExecCard(){
+    var view=document.getElementById("view-exec");
+    var anchor=view&&view.querySelector("#dashboard-kpi-cards");
+    if(!anchor) return;
+    var card=view.querySelector("#wa-exec-card");
+    if(!card){
+      card=document.createElement("div");
+      card.id="wa-exec-card";
+      card.className="xv-card";
+      card.addEventListener("click",function(event){
+        if(!event.target.closest(".xv-go")) return;
+        var tab=document.querySelector('[aria-controls="view-whatsapp"],#tab-whatsapp');
+        if(tab) tab.click();
+      });
+    }
+    var next=anchor.querySelector("#csm-usage-status")||anchor.querySelector("#dashboard-usage-card");
+    if(card.parentNode!==anchor) anchor.insertBefore(card,next);
+    var groups=visibleGroups(),c={active:0,inactive:0,unknown:0};
+    groups.forEach(function(group){c[statusOf(group)]++;});
+    var total=groups.length;
+    var tiles=[["Groups monitored",total,"School groups"],["Active",c.active,"Under 30 days"],
+      ["Inactive",c.inactive,"30+ days"],["Days unavailable",c.unknown,"No activity date"]];
+    var colours=["#10b981","#ef4444","#94a3b8"],parts=[["Active",c.active],["Inactive",c.inactive],["Unavailable",c.unknown]];
+    card.innerHTML='<h3>💬 WhatsApp Group Activity<button type="button" class="xv-go">Open →</button></h3>'+
+      '<p class="xv-sub">'+(data.groups.length?"Current status · date and CSM filters do not apply":"No WhatsApp report in this browser yet")+'</p>'+
+      '<div class="xv-kpis">'+tiles.map(function(t){return '<div class="xv-k"><div class="l">'+t[0]+'</div><div class="v">'+t[1].toLocaleString()+'</div><div class="f">'+t[2]+"</div></div>";}).join("")+"</div>"+
+      '<div class="xv-mix">'+parts.map(function(p,n){return '<i style="background:'+colours[n]+';width:'+(total?p[1]/total*100:0)+'%"></i>';}).join("")+"</div>"+
+      '<div class="xv-leg">'+parts.map(function(p,n){return '<span><b style="background:'+colours[n]+'"></b>'+p[0]+" "+p[1]+"</span>";}).join("")+"</div>";
+  }
+  var execView=document.getElementById("view-exec");
+  if(execView) new MutationObserver(function(){
+    if(!execView.querySelector("#wa-exec-card")) updateExecCard();
+  }).observe(execView,{childList:true,subtree:true});
   function updateImportStatus(){
     if(extensionAvailable){
       var lastSeen=Date.parse(data.monitorLastSeenAt||"");
