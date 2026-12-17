@@ -506,7 +506,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
           <button class="wa-clear" id="waClearBtn" type="button" hidden>Clear saved report</button>
         </div>
       </div>
-      <p class="wa-info">Import your CSV once to seed group assignments; the monitor updates activity, not the assigned CSM. Keep WhatsApp Web and this dashboard open in the same Chrome or Edge profile for automatic updates. Message text is not stored. All groups remain listed; groups inactive for 30+ days are marked inactive and become active again when new activity is detected. Data stays in this browser.</p>
+      <p class="wa-info">Import your CSV once to seed the group list; the monitor updates activity. Keep WhatsApp Web and this dashboard open in the same Chrome or Edge profile for automatic updates. Message text is not stored. All groups remain listed; groups inactive for 30+ days are marked inactive and become active again when new activity is detected. Data stays in this browser.</p>
       <p class="wa-status" id="waStatus" role="status" aria-live="polite">Import the CSV downloaded by your WhatsApp script to get started.</p>
       <div class="wa-kpis" aria-label="WhatsApp activity summary">
         <div class="wa-kpi"><span>Groups monitored</span><strong id="waTotal">0</strong></div>
@@ -515,7 +515,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         <div class="wa-kpi"><span>Days unavailable</span><strong id="waUnknown">0</strong></div>
       </div>
       <div class="wa-controls">
-        <input id="waSearch" type="search" placeholder="Search groups or assigned CSM…" aria-label="Search WhatsApp groups">
+        <input id="waSearch" type="search" placeholder="Search groups…" aria-label="Search WhatsApp groups">
         <select id="waStatusFilter" aria-label="Filter by activity status">
           <option value="all">All activity</option>
           <option value="active">Active · under 30 days</option>
@@ -525,8 +525,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       </div>
       <div class="wa-table-wrap">
         <table class="wa-table">
-          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th><th>Action</th></tr></thead>
-          <tbody id="waRows"><tr><td class="wa-empty" colspan="6">No WhatsApp activity report imported yet.</td></tr></tbody>
+          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="waRows"><tr><td class="wa-empty" colspan="5">No WhatsApp activity report imported yet.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -936,7 +936,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
     var filter=document.getElementById("waStatusFilter").value;
     return visibleGroups().filter(function(group){
-      return (!query||(group.name+" "+group.assignedCsm).toLocaleLowerCase().includes(query))&&
+      return (!query||group.name.toLocaleLowerCase().includes(query))&&
         (filter==="all"||statusOf(group)===filter);
     }).sort(function(a,b){
       var aDays=daysInactive(a);
@@ -993,7 +993,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     if(!groups.length){
       var emptyMessage=!data.groups.length?"No WhatsApp activity report imported yet.":
         "No groups match the current search and filter.";
-      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="6">'+emptyMessage+"</td></tr>";
+      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+emptyMessage+"</td></tr>";
       return;
     }
     rowsEl.innerHTML=groups.map(function(group){
@@ -1004,7 +1004,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var lastActive=formattedLastActive(group);
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
         '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
-        statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+
+        statusLabel+"</span>"+
         '</td><td><button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
     }).join("");
   }
@@ -1047,7 +1047,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       updateImportStatus();
       render();
       window.postMessage({source:"eloit-wa-dashboard",type:"IMPORT_REPORT",report:next},location.origin);
-      if(parsed.activityExport) setStatus("Imported "+groups.length.toLocaleString()+" groups from "+file.name+". Assigned CSMs are blank because this CSV has no CSM column.","success");
+      if(parsed.activityExport) setStatus("Imported "+groups.length.toLocaleString()+" groups from "+file.name+".","success");
       else if(!extensionAvailable) setStatus("Imported "+groups.length.toLocaleString()+" groups from "+file.name+". Install the local monitor for automatic updates.","success");
     }).catch(function(error){
       setStatus("Import failed: "+(error&&error.message?error.message:"Could not read the CSV file."),"error");
@@ -1074,8 +1074,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var days=daysInactive(group);
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(formattedLastActive(group)||"—")+
         "</td><td>"+escapeHtml(days===null?"—":days+" day"+(days===1?"":"s"))+"</td><td>"+
-        (status==="active"?"Active":status==="inactive"?"Inactive":"Unknown")+"</td><td>"+
-        escapeHtml(group.assignedCsm||"—")+"</td></tr>";
+        (status==="active"?"Active":status==="inactive"?"Inactive":"Unknown")+"</td></tr>";
     }).join("");
     reportWindow.document.open();
     reportWindow.document.write("<!doctype html><html><head><meta charset=\"utf-8\"><title>WhatsApp Group Activity Report</title>"+
@@ -1083,7 +1082,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       "</head><body><h1>WhatsApp Group Activity Report</h1><p>Generated "+escapeHtml(new Date().toLocaleString())+
       " · Activity filter: "+escapeHtml(filterLabel)+(search?" · Search: "+escapeHtml(search):"")+
       " · "+groups.length.toLocaleString()+" group"+(groups.length===1?"":"s")+"</p>"+
-      "<table><thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th></tr></thead><tbody>"+
+      "<table><thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th></tr></thead><tbody>"+
       rows+"</tbody></table><script>window.addEventListener('load',function(){setTimeout(function(){window.print();},150);});<\/script></body></html>");
     reportWindow.document.close();
     setStatus("Report opened. In the print window, choose “Save as PDF” to download it.","success");
@@ -1121,14 +1120,14 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       return;
     }
     loadExcelLibrary().then(function(){
-      var rows=[["Group name","Last active","Days inactive","Status","Assigned CSM"]];
+      var rows=[["Group name","Last active","Days inactive","Status"]];
       groups.forEach(function(group){
         var status=statusOf(group),days=daysInactive(group);
         rows.push([group.name,formattedLastActive(group),days===null?"":days,
-          status==="active"?"Active":status==="inactive"?"Inactive":"Unknown",group.assignedCsm||""]);
+          status==="active"?"Active":status==="inactive"?"Inactive":"Unknown"]);
       });
       var sheet=XLSX.utils.aoa_to_sheet(rows);
-      sheet["!cols"]=[{wch:55},{wch:24},{wch:14},{wch:10},{wch:22}];
+      sheet["!cols"]=[{wch:55},{wch:24},{wch:14},{wch:10}];
       var book=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book,sheet,"WhatsApp Activity");
       XLSX.writeFile(book,"WhatsApp_Group_Activity.xlsx");
