@@ -501,6 +501,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
           <label class="wa-file-label" for="waCsvFile">⬆ Import activity CSV</label>
           <a class="wa-file-label" href="https://github.com/dibinabku/Eloit-csm-workspace/tree/main/whatsapp-monitor-extension" target="_blank" rel="noopener noreferrer">⚙ Install live monitor</a>
           <button class="wa-file-label" id="waReportBtn" type="button">📄 Print / Save PDF</button>
+          <button class="wa-file-label" id="waExcelBtn" type="button">📊 Download Excel</button>
+          <button class="wa-file-label" id="waRestoreBtn" type="button" hidden>Restore deleted groups</button>
           <button class="wa-clear" id="waClearBtn" type="button" hidden>Clear saved report</button>
         </div>
       </div>
@@ -523,8 +525,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       </div>
       <div class="wa-table-wrap">
         <table class="wa-table">
-          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th></tr></thead>
-          <tbody id="waRows"><tr><td class="wa-empty" colspan="5">No WhatsApp activity report imported yet.</td></tr></tbody>
+          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th><th>Action</th></tr></thead>
+          <tbody id="waRows"><tr><td class="wa-empty" colspan="6">No WhatsApp activity report imported yet.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -920,10 +922,20 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var days=daysInactive(group);
     return days===null?"unknown":days>=30?"inactive":"active";
   }
+  var HIDDEN_KEY="eloit_wa_deleted_groups_v1";
+  var hidden=new Set();
+  try{ hidden=new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY)||"[]")); }catch(error){}
+  function saveHidden(){
+    try{ localStorage.setItem(HIDDEN_KEY,JSON.stringify(Array.from(hidden))); }
+    catch(error){ setStatus("Could not save this change in the browser.","error"); }
+  }
+  function visibleGroups(){
+    return data.groups.filter(function(group){return !hidden.has(group.name.toLocaleLowerCase());});
+  }
   function filteredGroups(){
     var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
     var filter=document.getElementById("waStatusFilter").value;
-    return data.groups.filter(function(group){
+    return visibleGroups().filter(function(group){
       return (!query||(group.name+" "+group.assignedCsm).toLocaleLowerCase().includes(query))&&
         (filter==="all"||statusOf(group)===filter);
     }).sort(function(a,b){
@@ -966,18 +978,22 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   }
   function render(){
     var counts={active:0,inactive:0,unknown:0};
-    data.groups.forEach(function(group){counts[statusOf(group)]++;});
-    document.getElementById("waTotal").textContent=data.groups.length.toLocaleString();
+    var shown=visibleGroups();
+    shown.forEach(function(group){counts[statusOf(group)]++;});
+    document.getElementById("waTotal").textContent=shown.length.toLocaleString();
     document.getElementById("waActive").textContent=counts.active.toLocaleString();
     document.getElementById("waInactive").textContent=counts.inactive.toLocaleString();
     document.getElementById("waUnknown").textContent=counts.unknown.toLocaleString();
     document.getElementById("waClearBtn").hidden=!data.groups.length;
+    var restore=document.getElementById("waRestoreBtn");
+    restore.hidden=!hidden.size;
+    restore.textContent="Restore deleted groups ("+hidden.size+")";
 
     var groups=filteredGroups();
     if(!groups.length){
       var emptyMessage=!data.groups.length?"No WhatsApp activity report imported yet.":
         "No groups match the current search and filter.";
-      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+emptyMessage+"</td></tr>";
+      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="6">'+emptyMessage+"</td></tr>";
       return;
     }
     rowsEl.innerHTML=groups.map(function(group){
@@ -988,7 +1004,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       var lastActive=formattedLastActive(group);
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
         '</td><td class="wa-days">'+escapeHtml(days)+"</td><td><span class=\"wa-badge "+status+"\">"+
-        statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+"</td></tr>";
+        statusLabel+"</span></td><td>"+escapeHtml(group.assignedCsm||"—")+
+        '</td><td><button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
     }).join("");
   }
   function updateImportStatus(){
@@ -1070,6 +1087,55 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       rows+"</tbody></table><script>window.addEventListener('load',function(){setTimeout(function(){window.print();},150);});<\/script></body></html>");
     reportWindow.document.close();
     setStatus("Report opened. In the print window, choose “Save as PDF” to download it.","success");
+  });
+  rowsEl.addEventListener("click",function(event){
+    var button=event.target.closest(".wa-del");
+    if(!button) return;
+    var name=button.getAttribute("data-name");
+    if(!window.confirm('Delete "'+name+'" from this dashboard? You can restore it later.')) return;
+    hidden.add(name.toLocaleLowerCase());
+    saveHidden();
+    render();
+    setStatus('Deleted "'+name+'" from the list.',"success");
+  });
+  document.getElementById("waRestoreBtn").addEventListener("click",function(){
+    hidden.clear();
+    saveHidden();
+    render();
+    setStatus("All deleted groups are restored.","success");
+  });
+  function loadExcelLibrary(){
+    if(window.XLSX) return Promise.resolve();
+    return new Promise(function(resolve,reject){
+      var script=document.createElement("script");
+      script.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+      script.onload=resolve;
+      script.onerror=function(){script.remove();reject();};
+      document.head.appendChild(script);
+    });
+  }
+  document.getElementById("waExcelBtn").addEventListener("click",function(){
+    var groups=filteredGroups();
+    if(!groups.length){
+      setStatus("There are no groups matching the current search and activity filter to download.","error");
+      return;
+    }
+    loadExcelLibrary().then(function(){
+      var rows=[["Group name","Last active","Days inactive","Status","Assigned CSM"]];
+      groups.forEach(function(group){
+        var status=statusOf(group),days=daysInactive(group);
+        rows.push([group.name,formattedLastActive(group),days===null?"":days,
+          status==="active"?"Active":status==="inactive"?"Inactive":"Unknown",group.assignedCsm||""]);
+      });
+      var sheet=XLSX.utils.aoa_to_sheet(rows);
+      sheet["!cols"]=[{wch:55},{wch:24},{wch:14},{wch:10},{wch:22}];
+      var book=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book,sheet,"WhatsApp Activity");
+      XLSX.writeFile(book,"WhatsApp_Group_Activity.xlsx");
+      setStatus("Excel file downloaded.","success");
+    }).catch(function(){
+      setStatus("Could not create the Excel file. Check the internet connection and try again.","error");
+    });
   });
   document.getElementById("waClearBtn").addEventListener("click",function(){
     if(!window.confirm("Clear the saved WhatsApp activity report from this browser?")) return;
