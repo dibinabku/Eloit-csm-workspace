@@ -409,6 +409,30 @@ html[data-glass="dark"] #xv-bg{background:
 .wa-kpi:hover{transform:translateY(-2px);transition:transform .2s ease}
 @keyframes waRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.wa-kpi{animation:none}}
+@media (max-width:760px){
+  #view-whatsapp{padding:12px 10px 24px}
+  .wa-head{flex-direction:column;align-items:stretch;gap:10px}
+  .wa-head h1{font-size:19px}
+  .wa-head .wa-file-label,.wa-head button{flex:1 1 auto;justify-content:center;text-align:center}
+  .wa-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .wa-kpi{padding:12px}
+  .wa-kpi strong{font-size:20px}
+  .wa-insights{grid-template-columns:minmax(0,1fr)}
+  .wa-controls{flex-direction:column;align-items:stretch}
+  .wa-controls input,.wa-controls select{width:100%;min-width:0;box-sizing:border-box}
+  .wa-table-wrap{max-height:none;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .wa-table{min-width:640px}
+  .wa-table th,.wa-table td{padding:8px;white-space:nowrap}
+  .wa-table td:first-child{white-space:normal;min-width:170px}
+  #waDeletedList .wa-top{flex-wrap:wrap;gap:6px}
+}
+@media (max-width:760px){
+  #view-exec .xv-grid{grid-template-columns:minmax(0,1fr)!important}
+  #view-exec #dashboard-kpi-cards>*{grid-column:auto!important;min-width:0;max-width:100%}
+  #view-exec .xv-card{min-width:0;max-width:100%;box-sizing:border-box}
+  #view-exec .xv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-exec table{display:block;overflow-x:auto;max-width:100%}
+}
 .wa-kpi span{display:block;color:var(--g-muted);font-size:10.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
 .wa-kpi strong{display:block;margin-top:3px;font-size:23px}
 .wa-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
