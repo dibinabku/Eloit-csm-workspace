@@ -536,6 +536,13 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         <select id="waCsmFilter" aria-label="Filter by CSM">
           <option value="all">All CSMs</option>
         </select>
+        <select id="waAgeFilter" aria-label="Filter by days inactive">
+          <option value="all">All ages</option>
+          <option value="0">0–7 days</option>
+          <option value="8">8–29 days</option>
+          <option value="30">30–59 days</option>
+          <option value="60">60+ days</option>
+        </select>
       </div>
       <div class="wa-table-wrap">
         <table class="wa-table">
@@ -964,11 +971,17 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
     var filter=document.getElementById("waStatusFilter").value;
     var csm=document.getElementById("waCsmFilter").value;
+    var age=document.getElementById("waAgeFilter").value;
     return visibleGroups().filter(function(group){
       var names=csmNames(group);
       var csmOk=csm==="all"||(csm==="__none__"?names.length===0:names.indexOf(csm)>=0);
+      var ageOk=true;
+      if(age!=="all"){
+        var dd=daysInactive(group);
+        ageOk=dd!==null&&(dd>=60?"60":dd>=30?"30":dd>=8?"8":"0")===age;
+      }
       return (!query||group.name.toLocaleLowerCase().includes(query))&&
-        (filter==="all"||statusOf(group)===filter)&&csmOk;
+        (filter==="all"||statusOf(group)===filter)&&csmOk&&ageOk;
     }).sort(function(a,b){
       var aDays=daysInactive(a);
       var bDays=daysInactive(b);
@@ -1084,7 +1097,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         '<div class="xv-leg">'+parts.map(function(p,n){return '<span><b style="background:'+colours[n]+'"></b>'+p[0]+" "+p[1]+"</span>";}).join("")+"</div>"+
         '<div class="xv-k" style="margin-top:12px"><div class="l">Active rate</div><div class="v">'+(total?Math.round(c.active/total*100):0)+'%</div><div class="f">Active in the last 30 days</div></div>')+
       card("⏳ Inactivity Age","Groups by days since last activity",
-        '<div class="xv-kpis">'+["0–7 days","8–29 days","30–59 days","60+ days"].map(function(label,n){return '<div class="xv-k"><div class="l">'+label+'</div><div class="v"><span class="wa-pill wa-d'+n+'">'+bands[n]+"</span></div></div>";}).join("")+"</div>")+
+        '<div class="xv-kpis">'+["0–7 days","8–29 days","30–59 days","60+ days"].map(function(label,n){return '<div class="xv-k wa-band" data-band="'+["0","8","30","60"][n]+'" style="cursor:pointer"><div class="l">'+label+'</div><div class="v"><span class="wa-pill wa-d'+n+'">'+bands[n]+"</span></div></div>";}).join("")+"</div>")+
       card("🚨 Needs Attention","Longest inactive groups",
         aged.filter(function(g){return g.days>=30;}).slice(0,5).map(function(g){return '<div class="wa-top"><span>'+escapeHtml(g.name)+"</span><strong>"+g.days+" days</strong></div>";}).join("")||'<p class="xv-sub">No group is inactive for 30 days or more.</p>');
   }
@@ -1122,7 +1135,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       '<div class="xv-leg">'+parts.map(function(p,n){return '<span><b style="background:'+colours[n]+'"></b>'+p[0]+" "+p[1]+"</span>";}).join("")+"</div>"+
       '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--g-line)"><h3 style="font-size:14px;margin:0 0 4px">⏳ Inactivity Age</h3>'+
       '<p class="xv-sub">Groups by days since last activity</p>'+
-      '<div class="xv-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+["0–7 days","8–29 days","30–59 days","60+ days"].map(function(label,n){return '<div class="xv-k"><div class="l">'+label+'</div><div class="v"><span class="wa-pill wa-d'+n+'">'+bands[n]+"</span></div></div>";}).join("")+"</div></div>";
+      '<div class="xv-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+["0–7 days","8–29 days","30–59 days","60+ days"].map(function(label,n){return '<div class="xv-k wa-band" data-band="'+["0","8","30","60"][n]+'" style="cursor:pointer"><div class="l">'+label+'</div><div class="v"><span class="wa-pill wa-d'+n+'">'+bands[n]+"</span></div></div>";}).join("")+"</div></div>";
   }
   var execView=document.getElementById("view-exec");
   if(execView) new MutationObserver(function(){
@@ -1235,6 +1248,16 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   document.getElementById("waSearch").addEventListener("input",render);
   document.getElementById("waStatusFilter").addEventListener("change",render);
   document.getElementById("waCsmFilter").addEventListener("change",render);
+  document.getElementById("waAgeFilter").addEventListener("change",render);
+  document.addEventListener("click",function(event){
+    var tile=event.target.closest&&event.target.closest(".wa-band");
+    if(!tile) return;
+    var select=document.getElementById("waAgeFilter");
+    select.value=tile.getAttribute("data-band");
+    var tab=document.getElementById("tab-whatsapp");
+    if(tab) tab.click();
+    render();
+  });
   document.getElementById("waReportBtn").addEventListener("click",function(){
     var groups=filteredGroups();
     if(!groups.length){
