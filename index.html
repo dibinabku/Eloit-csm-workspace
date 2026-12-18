@@ -1922,7 +1922,13 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var logs=(Array.isArray(callState.logs)?callState.logs:[]).filter(function(log){return inExecutiveRange(log.date)&&csmMatches(log.csm)});
     var lastBySchool={};
     logs.forEach(function(log){var key=String(log.school||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(key&&(!lastBySchool[key]||String(log.date)>=String(lastBySchool[key].date)))lastBySchool[key]=log});
-    var connected=logs.filter(function(log){return log.outcome==="Connected"}).length;
+    var connectedKeys=Object.create(null);
+    logs.forEach(function(log){
+      if(log.outcome!=="Connected") return;
+      var key=String(log.school||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      if(key) connectedKeys[key]=true;
+    });
+    var connected=Object.keys(connectedKeys).length;
     var callBack=logs.filter(function(log){return log.outcome==="Call Back Later"}).length;
     var notReachable=logs.filter(function(log){return log.outcome==="Not Reachable"}).length;
     var notCalled=schools.filter(function(school){return !lastBySchool[String(school.name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()]}).length;
@@ -1931,7 +1937,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var callsK=[
       {l:"Schools",v:schools.length,f:"Assigned portfolio"},
       {l:"Calls Logged",v:logs.length,f:executiveRangeLabel()},
-      {l:"Connected",v:connected,f:"Discussions held"},
+      {l:"Connected",v:connected,f:"Distinct schools"},
       {l:"Call Back",v:callBack,f:"Pending recall"},
       {l:"Not Reachable",v:notReachable,f:"Retry list"},
       {l:"Not Called",v:notCalled,f:"Never dialed in selected range"},
@@ -3205,14 +3211,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var connected=find(ck,/^connected/i),logged=find(ck,/calls logged/i),cOver=find(ck,/overdue/i),cNR=find(ck,/not reachable/i),cNC=find(ck,/not called/i),cCB=find(ck,/call back/i);
     var avgU=find(uk,/avg usab/i),low=find(uk,/below 40/i),drop=find(uk,/dropped/i),act=find(uk,/active schools/i);
     var schoolsCard=find(ck,/^schools/i),activeSchoolCount=schoolsCard?N(schoolsCard.v):0;
-    var connectedSchoolKeys=Object.create(null),scopeCsm=execFilter.csm||"";
-    ((sourceR.calls.raw&&sourceR.calls.raw.logs)||[]).forEach(function(log){
-      if(log.outcome!=="Connected"||!inExecutiveRange(log.date)) return;
-      if(scopeCsm&&!namesMatch(log.csm,scopeCsm)) return;
-      var key=mapKeyFor(log.school);
-      if(key) connectedSchoolKeys[key]=true;
-    });
-    var connectedSchools=Object.keys(connectedSchoolKeys).length;
+    var connectedSchools=connected?N(connected.v):0;
     var connRate=activeSchoolCount?Math.min(100,Math.round(connectedSchools/activeSchoolCount*100)):0;
     var nowStr=new Date().toLocaleString();
     var h='';
