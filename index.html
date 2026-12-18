@@ -404,7 +404,11 @@ html[data-glass="dark"] #xv-bg{background:
 .wa-status[data-kind="error"]{color:#e11d48}
 .wa-status[data-kind="success"]{color:#059669}
 .wa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.wa-kpi{padding:14px 16px;border:1px solid var(--g-border);border-radius:14px;background:var(--g-card);box-shadow:var(--g-shadow)}
+.wa-kpi{padding:14px 16px;border:1px solid var(--g-border);border-radius:14px;background:var(--g-card);box-shadow:var(--g-shadow);animation:waRise .5s cubic-bezier(.22,1,.36,1) both}
+.wa-kpi:nth-child(2){animation-delay:.07s}.wa-kpi:nth-child(3){animation-delay:.14s}.wa-kpi:nth-child(4){animation-delay:.21s}
+.wa-kpi:hover{transform:translateY(-2px);transition:transform .2s ease}
+@keyframes waRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.wa-kpi{animation:none}}
 .wa-kpi span{display:block;color:var(--g-muted);font-size:10.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
 .wa-kpi strong{display:block;margin-top:3px;font-size:23px}
 .wa-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -1029,10 +1033,10 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     renderDeleted();
     var shown=visibleGroups();
     shown.forEach(function(group){counts[statusOf(group)]++;});
-    document.getElementById("waTotal").textContent=shown.length.toLocaleString();
-    document.getElementById("waActive").textContent=counts.active.toLocaleString();
-    document.getElementById("waInactive").textContent=counts.inactive.toLocaleString();
-    document.getElementById("waUnknown").textContent=counts.unknown.toLocaleString();
+    countUpTile("waTotal",shown.length);
+    countUpTile("waActive",counts.active);
+    countUpTile("waInactive",counts.inactive);
+    countUpTile("waUnknown",counts.unknown);
     document.getElementById("waClearBtn").hidden=!data.groups.length;
     var restore=document.getElementById("waRestoreBtn");
     restore.hidden=!hidden.size;
@@ -1056,6 +1060,21 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         statusLabel+"</span>"+
         '</td><td>'+escapeHtml(group.assignedCsm||"—")+'</td><td><button type="button" class="wa-clear wa-csm" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Set CSM</button> <button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
     }).join("");
+  }
+  function countUpTile(id,value){
+    var el=document.getElementById(id);
+    if(!el) return;
+    var target=Number(value)||0;
+    if(el.getAttribute("data-value")===String(target)) return;
+    el.setAttribute("data-value",String(target));
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=target.toLocaleString();return;}
+    var start=performance.now(),dur=800,from=Number(el.getAttribute("data-shown"))||0;
+    (function tick(now){
+      var k=Math.min(1,(now-start)/dur),v=Math.round(from+(target-from)*(1-Math.pow(1-k,3)));
+      el.textContent=v.toLocaleString();
+      el.setAttribute("data-shown",String(v));
+      if(k<1) requestAnimationFrame(tick);
+    })(start);
   }
   function renderDeleted(){
     var box=document.getElementById("waDeletedList");
