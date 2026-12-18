@@ -1942,16 +1942,13 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       return matches.length?String(matches[0]["CSM Name"]||school.csm):school.csm;
     }
     var schools=(Array.isArray(callState.schools)?callState.schools:[]).map(function(school){return Object.assign({},school,{csm:ownerForExecutiveDate(school)});}).filter(function(school){return csmMatches(school.csm)});
-    var logs=(Array.isArray(callState.logs)?callState.logs:[]).filter(function(log){return inExecutiveRange(log.date)&&csmMatches(log.csm)});
+    var normKey=function(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();};
+    var schoolKeys=Object.create(null);
+    schools.forEach(function(school){schoolKeys[normKey(school.name)]=true;});
+    var logs=(Array.isArray(callState.logs)?callState.logs:[]).filter(function(log){return inExecutiveRange(log.date)&&csmMatches(log.csm)&&schoolKeys[normKey(log.school)]});
     var lastBySchool={};
     logs.forEach(function(log){var key=String(log.school||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(key&&(!lastBySchool[key]||String(log.date)>=String(lastBySchool[key].date)))lastBySchool[key]=log});
-    var connectedKeys=Object.create(null);
-    logs.forEach(function(log){
-      if(log.outcome!=="Connected") return;
-      var key=String(log.school||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      if(key) connectedKeys[key]=true;
-    });
-    var connected=Object.keys(connectedKeys).length;
+    var connected=schools.filter(function(school){var last=lastBySchool[normKey(school.name)];return !!last&&last.outcome==="Connected";}).length;
     var callBack=logs.filter(function(log){return log.outcome==="Call Back Later"}).length;
     var notReachable=logs.filter(function(log){return log.outcome==="Not Reachable"}).length;
     var notCalled=schools.filter(function(school){return !lastBySchool[String(school.name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()]}).length;
@@ -1960,7 +1957,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var callsK=[
       {l:"Schools",v:schools.length,f:"Assigned portfolio"},
       {l:"Calls Logged",v:logs.length,f:executiveRangeLabel()},
-      {l:"Connected",v:connected,f:"Distinct schools"},
+      {l:"Connected",v:connected,f:"Latest call per school"},
       {l:"Call Back",v:callBack,f:"Pending recall"},
       {l:"Not Reachable",v:notReachable,f:"Retry list"},
       {l:"Not Called",v:notCalled,f:"Never dialed in selected range"},
