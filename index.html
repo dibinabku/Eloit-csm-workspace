@@ -3204,7 +3204,16 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var compRate=find(tk,/completion/i),overdueT=find(tk,/overdue/i),totT=find(tk,/total tasks/i),hrsT=find(tk,/time spent/i);
     var connected=find(ck,/^connected/i),logged=find(ck,/calls logged/i),cOver=find(ck,/overdue/i),cNR=find(ck,/not reachable/i),cNC=find(ck,/not called/i),cCB=find(ck,/call back/i);
     var avgU=find(uk,/avg usab/i),low=find(uk,/below 40/i),drop=find(uk,/dropped/i),act=find(uk,/active schools/i);
-    var connRate=(connected&&logged&&N(logged.v))?Math.round(N(connected.v)/N(logged.v)*100):0;
+    var schoolsCard=find(ck,/^schools/i),activeSchoolCount=schoolsCard?N(schoolsCard.v):0;
+    var connectedSchoolKeys=Object.create(null),scopeCsm=execFilter.csm||"";
+    ((sourceR.calls.raw&&sourceR.calls.raw.logs)||[]).forEach(function(log){
+      if(log.outcome!=="Connected"||!inExecutiveRange(log.date)) return;
+      if(scopeCsm&&!namesMatch(log.csm,scopeCsm)) return;
+      var key=mapKeyFor(log.school);
+      if(key) connectedSchoolKeys[key]=true;
+    });
+    var connectedSchools=Object.keys(connectedSchoolKeys).length;
+    var connRate=activeSchoolCount?Math.min(100,Math.round(connectedSchools/activeSchoolCount*100)):0;
     var nowStr=new Date().toLocaleString();
     var h='';
 
@@ -3236,7 +3245,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     // 4 Pulse Rings
     h+='<div class="xv-grid xv-pulse">'+
       pulse("tasks","#2563eb","Task completion",N(compRate&&compRate.v),compRate?compRate.v:"—",(totT?totT.v+" tasks · ":"")+(hrsT?hrsT.v+" logged":"Task Management"))+
-      pulse("calls","#e11d48","Principal call connect rate",connRate,logged?connRate+"%":"—",(logged?logged.v+" calls · ":"")+(connected?connected.v+" connected":"Principal Calls"))+
+      pulse("calls","#e11d48","Principal call connect rate",connRate,activeSchoolCount?connRate+"%":"—",connectedSchools+" of "+activeSchoolCount+" active schools connected")+
       usageDashboardLinkCard()+
       pulse("sdm","#b45309","SDM task closure",N(S.closure),S.closure||"—",S.closureS||"SDM Report")+'</div>';
 
@@ -3453,7 +3462,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     window.__latestCeoDigest = [
       "EDISAPP CUSTOMER EXPERIENCE — EXECUTIVE BRIEF ("+new Date().toLocaleDateString()+")",
       "• Task Completion: "+(compRate?compRate.v:"—")+" ("+(totT?totT.v:"0")+" tasks, "+(hrsT?hrsT.v:"0h")+" logged, "+(overdueT?overdueT.v:"0")+" overdue)",
-      "• Principal Outreach: "+connRate+"% connect rate ("+(logged?logged.v:"0")+" calls, "+(cNC?cNC.v:"0")+" schools uncalled)",
+      "• Principal Outreach: "+connRate+"% of active schools connected ("+(cNC?cNC.v:"0")+" schools uncalled)",
       "• Product Usability: "+(avgU?avgU.v:"—")+" avg across "+(act?act.v:"0")+" active schools ("+(low?low.v:"0")+" below 40%)",
       "• SDM Delivery: "+(S.closure||"—")+" closure · "+(S.sla||"—")+" on-time SLA",
       "• Risk Radar: "+intel.atRisk.length+" at-risk schools (<65 health score) · "+intel.silentList.length+" silent accounts (30d) · "+intel.workload.filter(function(w){return w.loggedToday>0}).length+"/"+intel.workload.length+" CSMs logged today"
