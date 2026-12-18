@@ -3557,6 +3557,10 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     fg.forEach(function(c){c.style.transition="none";c.setAttribute("stroke-dashoffset",c.getAttribute("stroke-dasharray"))});
     fl.forEach(function(b){if(!b.hasAttribute("data-w"))return;b.style.transition="none";b.style.width="0"});
     void view.offsetWidth;
+    setTimeout(function(){
+      fg.forEach(function(c){c.style.transition="";c.setAttribute("stroke-dashoffset",c.getAttribute("data-off"))});
+      fl.forEach(function(b){if(b.hasAttribute("data-w"))b.style.width=b.getAttribute("data-w")+"%"});
+    },1600);
     requestAnimationFrame(function(){requestAnimationFrame(function(){
       fg.forEach(function(c){c.style.transition="";c.setAttribute("stroke-dashoffset",c.getAttribute("data-off"))});
       fl.forEach(function(b){if(!b.hasAttribute("data-w"))return;b.style.transition="";b.style.width=b.getAttribute("data-w")+"%"});
@@ -3570,6 +3574,11 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     })});
   }
   window.__execReplay=replayExecAnimations;
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden||!window.__execReplay) return;
+    var execView=document.getElementById("view-exec");
+    if(execView&&!execView.hidden) window.__execReplay();
+  });
   var execRefreshTimers=[];
   function clearExecRefreshTimers(){
     while(execRefreshTimers.length){ clearTimeout(execRefreshTimers.pop()); }
