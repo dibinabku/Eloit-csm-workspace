@@ -387,7 +387,7 @@ html[data-glass="dark"] #xv-bg{background:
   radial-gradient(ellipse at 8% 92%,rgba(45,212,191,.12),transparent 36%),
   linear-gradient(135deg,rgba(129,140,248,.055),transparent 52%,rgba(45,212,191,.035))}
 #xv-bg[hidden]{display:none}
-#view-exec{z-index:1}
+#view-exec,#view-whatsapp{z-index:1}
 #view-whatsapp{position:absolute;inset:0;overflow:auto;padding:14px 18px 28px;color:var(--g-text)}
 #view-whatsapp[hidden]{display:none}
 .wa-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -416,6 +416,8 @@ html[data-glass="dark"] #xv-bg{background:
 .wa-table td{padding:9px 11px;border-top:1px solid var(--g-line);vertical-align:middle}
 .wa-table tbody tr:hover{background:var(--g-hover)}
 .wa-table .wa-days,.wa-table th:nth-child(3){text-align:center;font-variant-numeric:tabular-nums}
+.wa-insights{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:14px}
+.wa-top{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--g-line);font-size:12px}
 .wa-pill{display:inline-block;min-width:76px;padding:3px 10px;border-radius:99px;font-weight:750}
 .wa-d0{background:rgba(16,185,129,.18);color:#047857}.wa-d1{background:rgba(245,158,11,.2);color:#b45309}
 .wa-d2{background:rgba(249,115,22,.2);color:#c2410c}.wa-d3{background:rgba(244,63,94,.2);color:#be123c}
@@ -521,6 +523,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         <div class="wa-kpi"><span>Inactive · 30+ days</span><strong id="waInactive">0</strong></div>
         <div class="wa-kpi"><span>Days unavailable</span><strong id="waUnknown">0</strong></div>
       </div>
+      <div id="waInsights" class="xv-grid wa-insights"></div>
+      <div id="waDeletedList" class="xv-card" hidden style="margin-top:12px;padding:12px 14px"></div>
       <div class="wa-controls">
         <input id="waSearch" type="search" placeholder="Search groups…" aria-label="Search WhatsApp groups">
         <select id="waStatusFilter" aria-label="Filter by activity status">
@@ -689,7 +693,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     if(active==="whatsapp"&&!wv.hidden) window.__whatsappScroll=wv.scrollTop;
     Object.keys(frames).forEach(function(k){ var on=k===name; frames[k].hidden=!on; tabs[k].setAttribute("aria-selected",on?"true":"false"); });
     tabs.exec.setAttribute("aria-selected",isExec?"true":"false"); tabs.whatsapp.setAttribute("aria-selected",isWhatsapp?"true":"false");
-    ev.hidden=!isExec; wv.hidden=!isWhatsapp; var xbg=$("xv-bg"); if(xbg) xbg.hidden=!isExec;
+    ev.hidden=!isExec; wv.hidden=!isWhatsapp; var xbg=$("xv-bg"); if(xbg) xbg.hidden=!(isExec||isWhatsapp);
     if(isExec&&window.__execScroll) ev.scrollTop=window.__execScroll;
     if(isWhatsapp&&window.__whatsappScroll) wv.scrollTop=window.__whatsappScroll;
     if(!isExec&&!isWhatsapp){ (function(f){ f.classList.remove("frame-in"); void f.offsetWidth; f.classList.add("frame-in"); })(frames[name]); }
@@ -986,6 +990,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function render(){
     var counts={active:0,inactive:0,unknown:0};
     updateExecCard();
+    updateInsights();
+    renderDeleted();
     var shown=visibleGroups();
     shown.forEach(function(group){counts[statusOf(group)]++;});
     document.getElementById("waTotal").textContent=shown.length.toLocaleString();
@@ -1015,6 +1021,46 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         statusLabel+"</span>"+
         '</td><td><button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
     }).join("");
+  }
+  function renderDeleted(){
+    var box=document.getElementById("waDeletedList");
+    if(!box) return;
+    var names=data.groups.filter(function(group){return hidden.has(group.name.toLocaleLowerCase());}).map(function(group){return group.name;});
+    box.hidden=!names.length;
+    box.innerHTML='<h3 style="margin:0 0 8px">Deleted schools ('+names.length+')</h3>'+names.map(function(name){
+      return '<div class="wa-top"><span>'+escapeHtml(name)+'</span><button type="button" class="wa-clear wa-restore" data-name="'+escapeHtml(name).replace(/"/g,"&quot;")+'">Restore</button></div>';
+    }).join("");
+  }
+  document.getElementById("waDeletedList").addEventListener("click",function(event){
+    var button=event.target.closest(".wa-restore");
+    if(!button) return;
+    hidden.delete(button.getAttribute("data-name").toLocaleLowerCase());
+    saveHidden();
+    render();
+    setStatus('Restored "'+button.getAttribute("data-name")+'".',"success");
+  });
+  function updateInsights(){
+    var box=document.getElementById("waInsights");
+    var groups=visibleGroups(),total=groups.length,c={active:0,inactive:0,unknown:0},bands=[0,0,0,0],aged=[];
+    groups.forEach(function(group){
+      c[statusOf(group)]++;
+      var days=daysInactive(group);
+      if(days===null) return;
+      bands[days>=60?3:days>=30?2:days>=8?1:0]++;
+      aged.push({name:group.name,days:days});
+    });
+    aged.sort(function(a,b){return b.days-a.days;});
+    var colours=["#10b981","#ef4444","#94a3b8"],parts=[["Active",c.active],["Inactive",c.inactive],["Unavailable",c.unknown]];
+    function card(title,sub,body){return '<div class="xv-card"><h3>'+title+'</h3><p class="xv-sub">'+sub+"</p>"+body+"</div>";}
+    box.innerHTML=
+      card("📊 Activity Mix",total+" groups monitored",
+        '<div class="xv-mix">'+parts.map(function(p,n){return '<i style="background:'+colours[n]+';width:'+(total?p[1]/total*100:0)+'%"></i>';}).join("")+"</div>"+
+        '<div class="xv-leg">'+parts.map(function(p,n){return '<span><b style="background:'+colours[n]+'"></b>'+p[0]+" "+p[1]+"</span>";}).join("")+"</div>"+
+        '<div class="xv-k" style="margin-top:12px"><div class="l">Active rate</div><div class="v">'+(total?Math.round(c.active/total*100):0)+'%</div><div class="f">Active in the last 30 days</div></div>')+
+      card("⏳ Inactivity Age","Groups by days since last activity",
+        '<div class="xv-kpis">'+["0–7 days","8–29 days","30–59 days","60+ days"].map(function(label,n){return '<div class="xv-k"><div class="l">'+label+'</div><div class="v"><span class="wa-pill wa-d'+n+'">'+bands[n]+"</span></div></div>";}).join("")+"</div>")+
+      card("🚨 Needs Attention","Longest inactive groups",
+        aged.filter(function(g){return g.days>=30;}).slice(0,5).map(function(g){return '<div class="wa-top"><span>'+escapeHtml(g.name)+"</span><strong>"+g.days+" days</strong></div>";}).join("")||'<p class="xv-sub">No group is inactive for 30 days or more.</p>');
   }
   function updateExecCard(){
     var view=document.getElementById("view-exec");
