@@ -1079,8 +1079,15 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
         if(tab) tab.click();
       });
     }
+    var stack=view.querySelector("#wa-exec-stack");
+    if(!stack){
+      stack=document.createElement("div");
+      stack.id="wa-exec-stack";
+      stack.style.cssText="display:grid;gap:14px;align-content:start;min-width:0";
+    }
     var next=anchor.querySelector("#csm-usage-status")||anchor.querySelector("#dashboard-usage-card");
-    if(card.parentNode!==anchor) anchor.insertBefore(card,next);
+    if(stack.parentNode!==anchor) anchor.insertBefore(stack,next);
+    if(card.parentNode!==stack) stack.appendChild(card);
     var groups=visibleGroups(),c={active:0,inactive:0,unknown:0};
     groups.forEach(function(group){c[statusOf(group)]++;});
     var total=groups.length;
@@ -1092,6 +1099,16 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       '<div class="xv-kpis">'+tiles.map(function(t){return '<div class="xv-k"><div class="l">'+t[0]+'</div><div class="v">'+t[1].toLocaleString()+'</div><div class="f">'+t[2]+"</div></div>";}).join("")+"</div>"+
       '<div class="xv-mix">'+parts.map(function(p,n){return '<i style="background:'+colours[n]+';width:'+(total?p[1]/total*100:0)+'%"></i>';}).join("")+"</div>"+
       '<div class="xv-leg">'+parts.map(function(p,n){return '<span><b style="background:'+colours[n]+'"></b>'+p[0]+" "+p[1]+"</span>";}).join("")+"</div>";
+    var age=view.querySelector("#wa-exec-age");
+    if(!age){ age=document.createElement("div"); age.id="wa-exec-age"; age.className="xv-card"; }
+    if(age.parentNode!==stack) stack.appendChild(age);
+    var bands=[0,0,0,0];
+    groups.forEach(function(group){
+      var days=daysInactive(group);
+      if(days!==null) bands[days>=60?3:days>=30?2:days>=8?1:0]++;
+    });
+    age.innerHTML='<h3>⏳ Inactivity Age</h3><p class="xv-sub">Groups by days since last activity</p>'+
+      '<div class="xv-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+["0–7 days","8–29 days","30–59 days","60+ days"].map(function(label,n){return '<div class="xv-k"><div class="l">'+label+'</div><div class="v"><span class="wa-pill wa-d'+n+'">'+bands[n]+"</span></div></div>";}).join("")+"</div>";
   }
   var execView=document.getElementById("view-exec");
   if(execView) new MutationObserver(function(){
