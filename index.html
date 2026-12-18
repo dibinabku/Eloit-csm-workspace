@@ -939,6 +939,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function saveHidden(){
     try{ localStorage.setItem(HIDDEN_KEY,JSON.stringify(Array.from(hidden))); }
     catch(error){ setStatus("Could not save this change in the browser.","error"); }
+    scheduleRemoteSave();
   }
   function visibleGroups(){
     return data.groups.filter(function(group){return !hidden.has(group.name.toLocaleLowerCase());});
@@ -989,6 +990,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   }
   function render(){
     var counts={active:0,inactive:0,unknown:0};
+    scheduleRemoteSave();
     updateExecCard();
     updateInsights();
     renderDeleted();
@@ -1114,9 +1116,64 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     setStatus("Showing the saved local report"+(data.fileName?" from "+data.fileName:"")+
       (imported?" · imported "+imported:"")+". Install the monitor for automatic updates.");
   }
+  var REMOTE_URL="https://script.google.com/macros/s/AKfycbweNHDHtK1XivqGUYIW7mkaweUQN9oo_xUQY6WH8bMp9WMrmaadN_Sy0gM_3E82i3JrhA/exec";
+  var remoteReady=false,remoteSaveTimer=null,lastRemotePayload=null;
+  function remoteCall(params,timeoutMs){
+    return new Promise(function(resolve,reject){
+      var cb="waSheet"+Date.now()+Math.floor(Math.random()*100000);
+      var script=document.createElement("script");
+      var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},timeoutMs||90000);
+      function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
+      window[cb]=function(value){cleanup();resolve(value);};
+      script.onerror=function(){cleanup();reject(new Error("network"));};
+      script.src=REMOTE_URL+"?callback="+cb+(params?"&"+params:"")+"&_="+Date.now();
+      document.head.appendChild(script);
+    });
+  }
+  function remotePayload(){
+    return JSON.stringify({groups:data.groups.map(function(g){return {
+      name:g.name,lastActive:g.lastActive||"",daysInactive:g.daysInactive==null?null:g.daysInactive,
+      assignedCsm:g.assignedCsm||"",deleted:hidden.has(String(g.name).toLocaleLowerCase())};})});
+  }
+  function scheduleRemoteSave(){
+    if(!remoteReady) return;
+    clearTimeout(remoteSaveTimer);
+    remoteSaveTimer=setTimeout(saveRemote,1500);
+  }
+  function saveRemote(){
+    remoteSaveTimer=null;
+    var payload=remotePayload();
+    if(payload===lastRemotePayload) return;
+    fetch(REMOTE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:payload}).then(function(){
+      lastRemotePayload=payload;
+    }).catch(function(){
+      setStatus("Could not save to the shared sheet. Changes are kept in this browser and will retry on the next change.","error");
+    });
+  }
+  function applyRemote(remoteGroups){
+    var groups=remoteGroups.map(function(g){return {name:String(g.name),lastActive:g.lastActive||"",
+      daysInactive:g.daysInactive,assignedCsm:g.assignedCsm||"",deleted:!!g.deleted};});
+    hidden=new Set(groups.filter(function(g){return g.deleted;}).map(function(g){return g.name.toLocaleLowerCase();}));
+    try{ localStorage.setItem(HIDDEN_KEY,JSON.stringify(Array.from(hidden))); }catch(error){}
+    data=normalizedReport(Object.assign({},data,{groups:groups}));
+    persistLocalReport(data);
+    lastRemotePayload=remotePayload();
+  }
+  function loadRemote(){
+    return remoteCall("").then(function(result){
+      if(!result||!Array.isArray(result.groups)) throw new Error("unexpected reply");
+      if(result.groups.length) applyRemote(result.groups);
+      remoteReady=true;
+      if(!result.groups.length&&data.groups.length){ lastRemotePayload=null; scheduleRemoteSave(); }
+      render();
+    }).catch(function(){
+      setStatus("Could not reach the shared sheet. Showing the report saved in this browser.","error");
+    });
+  }
   function persistLocalReport(report){
     try{
       localStorage.setItem(STORE_KEY,JSON.stringify(report));
+      scheduleRemoteSave();
     }catch(error){
       setStatus("Could not save the report in this browser.","error");
     }
@@ -1265,6 +1322,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   window.postMessage({source:"eloit-wa-dashboard",type:"GET_REPORT"},location.origin);
   updateImportStatus();
   render();
+  loadRemote();
+  setInterval(function(){ if(!remoteSaveTimer) loadRemote(); },5*60*1000);
   setInterval(function(){
     render();
     updateImportStatus();
