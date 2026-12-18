@@ -1133,6 +1133,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function remotePayload(){
     return JSON.stringify({groups:data.groups.map(function(g){return {
       name:g.name,lastActive:g.lastActive||"",daysInactive:g.daysInactive==null?null:g.daysInactive,
+      lastActiveAt:Number.isFinite(g.lastActiveAt)?g.lastActiveAt:null,
       assignedCsm:g.assignedCsm||"",deleted:hidden.has(String(g.name).toLocaleLowerCase())};})});
   }
   function scheduleRemoteSave(){
@@ -1151,8 +1152,11 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     });
   }
   function applyRemote(remoteGroups){
-    var groups=remoteGroups.map(function(g){return {name:String(g.name),lastActive:g.lastActive||"",
-      daysInactive:g.daysInactive,assignedCsm:g.assignedCsm||"",deleted:!!g.deleted};});
+    var groups=remoteGroups.map(function(g){
+      var at=Number(g.lastActiveAt);
+      return {name:String(g.name),lastActive:g.lastActive||"",daysInactive:g.daysInactive,
+        lastActiveAt:(g.lastActiveAt===null||g.lastActiveAt===""||!Number.isFinite(at))?undefined:at,
+        assignedCsm:g.assignedCsm||"",deleted:!!g.deleted};});
     hidden=new Set(groups.filter(function(g){return g.deleted;}).map(function(g){return g.name.toLocaleLowerCase();}));
     try{ localStorage.setItem(HIDDEN_KEY,JSON.stringify(Array.from(hidden))); }catch(error){}
     data=normalizedReport(Object.assign({},data,{groups:groups}));
