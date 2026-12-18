@@ -536,8 +536,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       </div>
       <div class="wa-table-wrap">
         <table class="wa-table">
-          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="waRows"><tr><td class="wa-empty" colspan="5">No WhatsApp activity report imported yet.</td></tr></tbody>
+          <thead><tr><th>Group name</th><th>Last active</th><th>Days inactive</th><th>Status</th><th>Assigned CSM</th><th>Action</th></tr></thead>
+          <tbody id="waRows"><tr><td class="wa-empty" colspan="6">No WhatsApp activity report imported yet.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -1009,7 +1009,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     if(!groups.length){
       var emptyMessage=!data.groups.length?"No WhatsApp activity report imported yet.":
         "No groups match the current search and filter.";
-      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="5">'+emptyMessage+"</td></tr>";
+      rowsEl.innerHTML='<tr><td class="wa-empty" colspan="6">'+emptyMessage+"</td></tr>";
       return;
     }
     rowsEl.innerHTML=groups.map(function(group){
@@ -1021,7 +1021,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       return "<tr><td>"+escapeHtml(group.name)+"</td><td>"+escapeHtml(lastActive||"—")+
         '</td><td class="wa-days">'+(daysInactiveValue===null?"—":'<span class="wa-pill wa-d'+(daysInactiveValue>=60?3:daysInactiveValue>=30?2:daysInactiveValue>=8?1:0)+'">'+escapeHtml(days)+"</span>")+"</td><td><span class=\"wa-badge "+status+"\">"+
         statusLabel+"</span>"+
-        '</td><td><button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
+        '</td><td>'+escapeHtml(group.assignedCsm||"—")+'</td><td><button type="button" class="wa-clear wa-csm" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Set CSM</button> <button type="button" class="wa-clear wa-del" data-name="'+escapeHtml(group.name).replace(/"/g,"&quot;")+'">Delete</button></td></tr>';
     }).join("");
   }
   function renderDeleted(){
@@ -1236,6 +1236,19 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     setStatus("Report opened. In the print window, choose “Save as PDF” to download it.","success");
   });
   rowsEl.addEventListener("click",function(event){
+    var csmButton=event.target.closest(".wa-csm");
+    if(csmButton){
+      var schoolName=csmButton.getAttribute("data-name");
+      var school=data.groups.filter(function(group){return group.name===schoolName;})[0];
+      if(!school) return;
+      var entered=window.prompt('CSM for "'+schoolName+'" (separate several names with a semicolon, leave empty to clear):',school.assignedCsm||"");
+      if(entered===null) return;
+      school.assignedCsm=entered.trim();
+      persistLocalReport(data);
+      render();
+      setStatus('CSM saved for "'+schoolName+'".',"success");
+      return;
+    }
     var button=event.target.closest(".wa-del");
     if(!button) return;
     var name=button.getAttribute("data-name");
@@ -1268,14 +1281,14 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       return;
     }
     loadExcelLibrary().then(function(){
-      var rows=[["Group name","Last active","Days inactive","Status"]];
+      var rows=[["Group name","Last active","Days inactive","Status","Assigned CSM"]];
       groups.forEach(function(group){
         var status=statusOf(group),days=daysInactive(group);
         rows.push([group.name,formattedLastActive(group),days===null?"":days,
-          status==="active"?"Active":status==="inactive"?"Inactive":"Unknown"]);
+          status==="active"?"Active":status==="inactive"?"Inactive":"Unknown",group.assignedCsm||""]);
       });
       var sheet=XLSX.utils.aoa_to_sheet(rows);
-      sheet["!cols"]=[{wch:55},{wch:24},{wch:14},{wch:10}];
+      sheet["!cols"]=[{wch:55},{wch:24},{wch:14},{wch:10},{wch:26}];
       var book=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book,sheet,"WhatsApp Activity");
       XLSX.writeFile(book,"WhatsApp_Group_Activity.xlsx");
