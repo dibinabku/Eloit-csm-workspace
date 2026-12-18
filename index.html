@@ -533,6 +533,9 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
           <option value="inactive">Inactive · 30+ days</option>
           <option value="unknown">Days unavailable</option>
         </select>
+        <select id="waCsmFilter" aria-label="Filter by CSM">
+          <option value="all">All CSMs</option>
+        </select>
       </div>
       <div class="wa-table-wrap">
         <table class="wa-table">
@@ -944,12 +947,28 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function visibleGroups(){
     return data.groups.filter(function(group){return !hidden.has(group.name.toLocaleLowerCase());});
   }
+  function csmNames(group){
+    return String(group.assignedCsm||"").split(";").map(function(n){return n.trim();}).filter(Boolean);
+  }
+  function refreshCsmOptions(){
+    var sel=document.getElementById("waCsmFilter");
+    var previous=sel.value;
+    var names={};
+    visibleGroups().forEach(function(group){ csmNames(group).forEach(function(n){ names[n]=true; }); });
+    var list=Object.keys(names).sort(function(a,b){return a.localeCompare(b);});
+    sel.innerHTML='<option value="all">All CSMs</option><option value="__none__">Unassigned</option>'+
+      list.map(function(n){return '<option value="'+escapeHtml(n).replace(/"/g,"&quot;")+'">'+escapeHtml(n)+"</option>";}).join("");
+    if(previous==="all"||previous==="__none__"||names[previous]) sel.value=previous;
+  }
   function filteredGroups(){
     var query=document.getElementById("waSearch").value.trim().toLocaleLowerCase();
     var filter=document.getElementById("waStatusFilter").value;
+    var csm=document.getElementById("waCsmFilter").value;
     return visibleGroups().filter(function(group){
+      var names=csmNames(group);
+      var csmOk=csm==="all"||(csm==="__none__"?names.length===0:names.indexOf(csm)>=0);
       return (!query||group.name.toLocaleLowerCase().includes(query))&&
-        (filter==="all"||statusOf(group)===filter);
+        (filter==="all"||statusOf(group)===filter)&&csmOk;
     }).sort(function(a,b){
       var aDays=daysInactive(a);
       var bDays=daysInactive(b);
@@ -990,6 +1009,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   }
   function render(){
     var counts={active:0,inactive:0,unknown:0};
+    refreshCsmOptions();
     scheduleRemoteSave();
     updateExecCard();
     updateInsights();
@@ -1210,6 +1230,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   });
   document.getElementById("waSearch").addEventListener("input",render);
   document.getElementById("waStatusFilter").addEventListener("change",render);
+  document.getElementById("waCsmFilter").addEventListener("change",render);
   document.getElementById("waReportBtn").addEventListener("click",function(){
     var groups=filteredGroups();
     if(!groups.length){
