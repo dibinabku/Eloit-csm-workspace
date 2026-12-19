@@ -1144,6 +1144,49 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       card("🚨 Needs Attention","Longest inactive groups",
         aged.filter(function(g){return g.days>=30;}).slice(0,5).map(function(g){return '<div class="wa-top"><span>'+escapeHtml(g.name)+"</span><strong>"+g.days+" days</strong></div>";}).join("")||'<p class="xv-sub">No group is inactive for 30 days or more.</p>');
   }
+  window.__onChildDataSynced=function(){ window.__callsSyncAt=Date.now(); };
+  function statusAge(ms){
+    var mins=Math.round((Date.now()-ms)/60000);
+    if(mins<1) return "just now";
+    if(mins<60) return mins+" min ago";
+    var hrs=Math.round(mins/60);
+    return hrs<24?hrs+" h ago":Math.round(hrs/24)+" d ago";
+  }
+  function statusTone(ok,ms){
+    if(!ok) return "#e11d48";
+    var mins=(Date.now()-ms)/60000;
+    return mins<=30?"#059669":(mins<=360?"#d97706":"#e11d48");
+  }
+  function renderStatusStrip(){
+    var view=document.getElementById("view-exec");
+    var anchor=view&&view.querySelector("#dashboard-kpi-cards");
+    if(!anchor) return;
+    var strip=view.querySelector("#status-strip");
+    if(!strip){ strip=document.createElement("div"); strip.id="status-strip"; anchor.parentNode.insertBefore(strip,anchor); }
+    var items=[];
+    var load=window.__waSheetLoad, save=window.__waSheetSave;
+    var last=(load&&(!save||load.at>=save.at))?load:save;
+    if(!last) items.push({label:"WhatsApp sheet",text:"Not synced yet",tone:"#d97706"});
+    else items.push({label:"WhatsApp sheet",text:last.ok?"Synced "+statusAge(last.at):"Not reachable",tone:statusTone(last.ok,last.at)});
+    var taskDoc=null;
+    try{ taskDoc=document.getElementById("frame-tasks").contentDocument; }catch(e){}
+    var taskEl=taskDoc&&taskDoc.getElementById("sheetSyncStatus");
+    var taskText=taskEl?taskEl.textContent.trim():"";
+    items.push({label:"Task Management",text:taskText||"Status unknown",tone:/offline|error|failed/i.test(taskText)?"#e11d48":(taskText?"#059669":"#d97706")});
+    var callsDoc=null;
+    try{ callsDoc=document.getElementById("frame-calls").contentDocument; }catch(e){}
+    var badge=callsDoc&&callsDoc.getElementById("syncText");
+    var badgeText=badge?badge.textContent.trim():"";
+    var callsSynced=/synced/i.test(badgeText);
+    var callsFresh=window.__callsSyncAt&&(Date.now()-window.__callsSyncAt)<=30*60000;
+    var callsText=callsSynced?"Sheets synced"+(window.__callsSyncAt?" "+statusAge(window.__callsSyncAt):""):(badgeText||"Not synced to sheet");
+    items.push({label:"Principal Calls",text:callsText,tone:callsSynced?(callsFresh?"#059669":"#d97706"):"#d97706"});
+    strip.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px";
+    strip.innerHTML=items.map(function(it){
+      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--g-card);border:1px solid var(--g-border);font-size:12px">'+
+        '<span style="width:8px;height:8px;border-radius:50%;background:'+it.tone+'"></span><strong>'+escapeHtml(it.label)+'</strong><span style="color:var(--g-muted)">'+escapeHtml(it.text)+'</span></div>';
+    }).join("");
+  }
   function renderCallbackCard(){
     var view=document.getElementById("view-exec");
     var anchor=view&&view.querySelector("#dashboard-kpi-cards");
@@ -1163,6 +1206,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       '<p class="xv-sub">Schools whose call-back date has passed. Red means more than 7 days late.</p>'+body;
   }
   function updateExecCard(){
+    renderStatusStrip();
     renderCallbackCard();
     var view=document.getElementById("view-exec");
     var anchor=view&&view.querySelector("#dashboard-kpi-cards");
@@ -1253,6 +1297,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     if(payload===lastRemotePayload) return;
     fetch(REMOTE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:payload}).then(function(){
       lastRemotePayload=payload;
+      window.__waSheetSave={ok:true,at:Date.now()};
     }).catch(function(){
       setStatus("Could not save to the shared sheet. Changes are kept in this browser and will retry on the next change.","error");
     });
@@ -1273,10 +1318,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     return remoteCall("").then(function(result){
       if(!result||!Array.isArray(result.groups)) throw new Error("unexpected reply");
       if(result.groups.length) applyRemote(result.groups);
+      window.__waSheetLoad={ok:true,at:Date.now()};
       remoteReady=true;
       if(!result.groups.length&&data.groups.length){ lastRemotePayload=null; scheduleRemoteSave(); }
       render();
     }).catch(function(){
+      window.__waSheetLoad={ok:false,at:Date.now()};
       setStatus("Could not reach the shared sheet. Showing the report saved in this browser.","error");
     });
   }
