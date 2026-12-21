@@ -554,6 +554,9 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       <div id="waInsights" class="xv-grid wa-insights"></div>
       <div id="waDeletedList" class="xv-card" hidden style="margin-top:12px;padding:12px 14px"></div>
       <div class="wa-controls">
+        <input id="waAddName" type="text" placeholder="Add school group name (Edisapp by Eloit @ …)" aria-label="School group name to add">
+        <input id="waAddCsm" type="text" placeholder="CSM (optional)" aria-label="CSM for the new school">
+        <button id="waAddBtn" class="wa-clear" type="button">Add school</button>
         <input id="waSearch" type="search" placeholder="Search groups…" aria-label="Search WhatsApp groups">
         <select id="waStatusFilter" aria-label="Filter by activity status">
           <option value="all">All activity</option>
@@ -1310,6 +1313,20 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   document.getElementById("waSearch").addEventListener("input",render);
   document.getElementById("waStatusFilter").addEventListener("change",render);
   document.getElementById("waCsmFilter").addEventListener("change",render);
+  document.getElementById("waAddBtn").addEventListener("click",function(){
+    var nameEl=document.getElementById("waAddName"),csmEl=document.getElementById("waAddCsm");
+    var name=nameEl.value.replace(/\s+/g," ").trim(),csm=csmEl.value.trim();
+    if(!name){ setStatus("Type the school group name first.","error"); return; }
+    var key=name.toLocaleLowerCase();
+    var existing=data.groups.filter(function(group){return group.name.toLocaleLowerCase()===key;})[0];
+    if(existing){ setStatus('"'+existing.name+'" is already in the list.',"error"); return; }
+    var groups=data.groups.concat([{name:name,lastActive:"",daysInactive:null,assignedCsm:csm}]);
+    data=Object.assign({},data,{groups:groups});
+    persistLocalReport(data);
+    nameEl.value=""; csmEl.value="";
+    render();
+    setStatus('Added "'+name+'". Everyone who opens the dashboard will see it.',"success");
+  });
   document.getElementById("waAgeFilter").addEventListener("change",render);
   document.addEventListener("click",function(event){
     var tile=event.target.closest&&event.target.closest(".wa-band");
