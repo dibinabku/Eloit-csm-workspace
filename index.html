@@ -1461,7 +1461,7 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
       window.postMessage({source:"eloit-wa-dashboard",type:"IMPORT_REPORT",report:data},location.origin);
       return;
     }
-    var savedCsm={};
+    var savedCsm={},previousGroups=data.groups.slice();
     data.groups.forEach(function(group){
       if(group.assignedCsm) savedCsm[group.name.toLocaleLowerCase()]=group.assignedCsm;
     });
@@ -1469,6 +1469,12 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     data.groups.forEach(function(group){
       var kept=savedCsm[group.name.toLocaleLowerCase()];
       if(kept&&!group.assignedCsm) group.assignedCsm=kept;
+    });
+    var listed={};
+    data.groups.forEach(function(group){ listed[group.name.toLocaleLowerCase()]=true; });
+    previousGroups.forEach(function(group){
+      var key=group.name.toLocaleLowerCase();
+      if(!listed[key]){ data.groups.push(group); listed[key]=true; }
     });
     updateImportStatus();
     render();
