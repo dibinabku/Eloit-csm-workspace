@@ -1323,6 +1323,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
     var groups=data.groups.concat([{name:name,lastActive:"",daysInactive:null,assignedCsm:csm}]);
     data=Object.assign({},data,{groups:groups});
     persistLocalReport(data);
+    if(remoteReady){ lastRemotePayload=null; saveRemote(); }
+    else { setStatus("Could not reach the shared sheet, so this school is saved only in this browser. Reload the page and try again.","error"); }
     nameEl.value=""; csmEl.value="";
     render();
     setStatus('Added "'+name+'". Everyone who opens the dashboard will see it.',"success");
