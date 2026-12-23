@@ -1024,7 +1024,8 @@ html[data-glass="dark"] #xv-bg::after{border-color:rgba(165,180,252,.2);box-shad
   function formattedLastActive(group){
     var date=Number.isFinite(group.lastActiveAt)?new Date(group.lastActiveAt):null;
     if(!date) return group.lastActive||"";
-    return /\d{1,2}:\d{2}/.test(group.lastActive||"")?
+    var hasTime=/\d{1,2}:\d{2}/.test(group.lastActive||"")||date.getHours()||date.getMinutes();
+    return hasTime?
       date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):
       date.toLocaleDateString(undefined,{dateStyle:"medium"});
   }
