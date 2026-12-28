@@ -272,11 +272,11 @@
       function patchSdmHtml(rawHtml) {
         const loginUrl = window.location.href.split('#')[0];
         const kpiCardColors = [
-          '.glass-panel:has(#kpiTotalTasks),.glass-panel:has(#dashClosureVal),.glass-panel:has(#execAvgDailyHrs){background:linear-gradient(135deg,#ecfdf5 0%,#ffffff 100%)!important;border-color:#a7f3d0!important;border-top:3px solid #059669!important;}',
-          '.glass-panel:has(#kpiTotalHours),.glass-panel:has(#dashSlaVal),.glass-panel:has(#execAvgMins){background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%)!important;border-color:#bae6fd!important;border-top:3px solid #0284c7!important;}',
-          '.glass-panel:has(#dashHygieneVal),.glass-panel:has(#execTicketRatio){background:linear-gradient(135deg,#f5f3ff 0%,#ffffff 100%)!important;border-color:#ddd6fe!important;border-top:3px solid #7c3aed!important;}',
-          '.glass-panel:has(#kpiOpenTasks),.glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%)!important;border-color:#fde68a!important;border-top:3px solid #f59e0b!important;}',
-          '.glass-panel:has(#kpiIncompleteCount),.glass-panel:has(#dashHighPrioVal){background:linear-gradient(135deg,#fff1f2 0%,#ffffff 100%)!important;border-color:#fecdd3!important;border-top:3px solid #e11d48!important;}'
+          '.glass-panel:has(#kpiTotalTasks),.glass-panel:has(#dashClosureVal),.glass-panel:has(#execAvgDailyHrs),.glass-panel:has(#sumKpiTasks){background:linear-gradient(135deg,#d1fae5 0%,#f0fdf4 100%)!important;border-color:#a7f3d0!important;border-top:3px solid #10b981!important;}',
+          '.glass-panel:has(#kpiTotalHours),.glass-panel:has(#dashSlaVal),.glass-panel:has(#execAvgMins),.glass-panel:has(#sumKpiHours){background:linear-gradient(135deg,#dbeafe 0%,#f0f9ff 100%)!important;border-color:#bfdbfe!important;border-top:3px solid #0ea5e9!important;}',
+          '.glass-panel:has(#dashHygieneVal),.glass-panel:has(#execTicketRatio){background:linear-gradient(135deg,#ede9fe 0%,#f5f3ff 100%)!important;border-color:#ddd6fe!important;border-top:3px solid #8b5cf6!important;}',
+          '.glass-panel:has(#kpiOpenTasks),.glass-panel:has(#execPeakDay),.glass-panel:has(#sumKpiOpen){background:linear-gradient(135deg,#fef3c7 0%,#fffbeb 100%)!important;border-color:#fde68a!important;border-top:3px solid #f59e0b!important;}',
+          '.glass-panel:has(#kpiIncompleteCount),.glass-panel:has(#dashHighPrioVal),.glass-panel:has(#sumKpiAttention){background:linear-gradient(135deg,#ffe4e6 0%,#fff1f2 100%)!important;border-color:#fecdd3!important;border-top:3px solid #f43f5e!important;}'
         ].join('');
         const hideOldGateStyle = '<style>#loginGateOverlay{display:none!important;}' + kpiCardColors + '</style>';
         const logoutOverride = '<script>(function(){window.logoutPortal=function(){try{sessionStorage.removeItem(' + JSON.stringify(SESSION_KEY) + ');}catch(e){}try{localStorage.removeItem(' + JSON.stringify(REMEMBER_KEY) + ');}catch(e){}window.location.replace(' + JSON.stringify(loginUrl) + ');};})();<\/script>';
