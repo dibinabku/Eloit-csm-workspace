@@ -372,5 +372,7 @@
     styleSdmFrame();
     formatExecPulseDecimals();
     formatTasksTabDecimals();
-  }, 1500);
+  }, 1500); // Auto-sync SDM Report from Google Sheets every 2 minutes
+  function triggerSdmAutoSync() { try { if (document.hidden) return; var f = document.getElementById("frame-sdm"); var win = f && f.contentWindow; if (win && typeof win.autoRefreshShared === "function") { win.autoRefreshShared(); } } catch (e) {} }
+  if (!window.__sdmAutoSyncTimer) { window.__sdmAutoSyncTimer = setInterval(triggerSdmAutoSync, 120000); }
 })();
