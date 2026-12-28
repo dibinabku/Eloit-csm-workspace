@@ -1,6 +1,13 @@
 // Remote overrides for Eloit CSM Workspace (editable directly via GitHub MCP)
 (function () {
   var STYLE_ID = "exec-overrides-style";
+  var PINNED_TOP = ["abin", "anoop"];
+  var CORE_CSMS = [
+    "elvi", "jane", "jasmin", "jasmine", "jeril", "jerin",
+    "merin", "micheal", "michael", "nestor", "rajesh",
+    "seethal", "vidhya", "divya", "nibitha", "reshma"
+  ];
+
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
     var style = document.createElement("style");
@@ -11,6 +18,7 @@
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
   }
+
   function fixSyncDots() {
     var dots = document.querySelectorAll(".xv-sdot");
     for (var i = 0; i < dots.length; i++) {
@@ -25,6 +33,7 @@
       dot.style.background = color;
     }
   }
+
   function cleanTasksFrame() {
     var frame = document.getElementById("frame-tasks");
     if (!frame) return;
@@ -51,6 +60,55 @@
       if (panel) panel.style.display = "none";
     });
   }
+
+  function csmSortBucket(name) {
+    var key = (name || "").trim().toLowerCase();
+    var pIdx = PINNED_TOP.indexOf(key);
+    if (pIdx !== -1) return pIdx; // 0: Abin, 1: Anoop
+    if (CORE_CSMS.indexOf(key) !== -1) return 3; // existing CSMs
+    return 2; // newly added CSMs always directly below Anoop
+  }
+
+  function sortCallsCsmList() {
+    var frame = document.getElementById("frame-calls");
+    if (!frame) return;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return;
+    }
+    if (!doc) return;
+    var container = doc.getElementById("bycsm");
+    if (!container) return;
+    var rows = Array.prototype.slice.call(container.querySelectorAll(":scope > .row"));
+    if (rows.length < 2) return;
+
+    var currentNames = rows.map(function (r) {
+      var n = r.querySelector(".n");
+      return n ? n.textContent.trim() : "";
+    });
+
+    var sorted = rows.slice().sort(function (a, b) {
+      var na = (a.querySelector(".n") ? a.querySelector(".n").textContent : "").trim();
+      var nb = (b.querySelector(".n") ? b.querySelector(".n").textContent : "").trim();
+      var ba = csmSortBucket(na);
+      var bb = csmSortBucket(nb);
+      if (ba !== bb) return ba - bb;
+      return na.localeCompare(nb, undefined, { sensitivity: "base" });
+    });
+
+    var changed = sorted.some(function (r, i) {
+      var n = r.querySelector(".n");
+      return (n ? n.textContent.trim() : "") !== currentNames[i];
+    });
+    if (!changed) return;
+
+    sorted.forEach(function (r) {
+      container.appendChild(r);
+    });
+  }
+
   function applyOverrides() {
     injectStyles();
     var card = document.getElementById("callback-exec-card");
@@ -61,7 +119,9 @@
     }
     fixSyncDots();
     cleanTasksFrame();
+    sortCallsCsmList();
   }
+
   injectStyles();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", applyOverrides);
@@ -76,5 +136,12 @@
   if (tasksFrame) {
     tasksFrame.addEventListener("load", cleanTasksFrame);
   }
-  setInterval(cleanTasksFrame, 1500);
+  var callsFrame = document.getElementById("frame-calls");
+  if (callsFrame) {
+    callsFrame.addEventListener("load", sortCallsCsmList);
+  }
+  setInterval(function () {
+    cleanTasksFrame();
+    sortCallsCsmList();
+  }, 1500);
 })();
