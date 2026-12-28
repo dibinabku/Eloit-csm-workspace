@@ -87,9 +87,7 @@
         ".glass-panel:has(#execAvgDailyHrs){background:linear-gradient(135deg,#ccfbf1 0%,#f0fdfa 100%)!important;border-color:#99f6e4!important;border-top:3px solid #0d9488!important;}",
         ".glass-panel:has(#execAvgMins){background:linear-gradient(135deg,#e0e7ff 0%,#eef2ff 100%)!important;border-color:#c7d2fe!important;border-top:3px solid #4f46e5!important;}",
         ".glass-panel:has(#execTicketRatio){background:linear-gradient(135deg,#fce7f3 0%,#fdf2f8 100%)!important;border-color:#fbcfe8!important;border-top:3px solid #db2777!important;}",
-        ".glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#ffedd5 0%,#fff7ed 100%)!important;border-color:#fed7aa!important;border-top:3px solid #ea580c!important;}",
-        ".glass-panel:has(#dashClosureVal),.glass-panel:has(#dashSlaVal),.glass-panel:has(#dashHygieneVal),.glass-panel:has(#dashHighPrioVal){animation:none!important;transition:none!important;transform:none!important;}",
-        ".glass-panel:has(#dashClosureVal) *,.glass-panel:has(#dashSlaVal) *,.glass-panel:has(#dashHygieneVal) *,.glass-panel:has(#dashHighPrioVal) *{animation:none!important;transition:none!important;}"
+        ".glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#ffedd5 0%,#fff7ed 100%)!important;border-color:#fed7aa!important;border-top:3px solid #ea580c!important;}"
       ].join("\n");
       (doc.head || doc.documentElement).appendChild(st);
     }
