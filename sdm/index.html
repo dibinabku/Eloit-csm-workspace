@@ -278,7 +278,7 @@
           '.glass-panel:has(#kpiOpenTasks),.glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%)!important;border-color:#fde68a!important;border-top:3px solid #f59e0b!important;}',
           '.glass-panel:has(#kpiIncompleteCount),.glass-panel:has(#dashHighPrioVal){background:linear-gradient(135deg,#fff1f2 0%,#ffffff 100%)!important;border-color:#fecdd3!important;border-top:3px solid #e11d48!important;}'
         ].join('');
-        const hideOldGateStyle = '<style>#loginGate{display:none!important;}' + kpiCardColors + '</style>';
+        const hideOldGateStyle = '<style>#loginGateOverlay{display:none!important;}' + kpiCardColors + '</style>';
         const logoutOverride = '<script>(function(){window.logoutPortal=function(){try{sessionStorage.removeItem(' + JSON.stringify(SESSION_KEY) + ');}catch(e){}try{localStorage.removeItem(' + JSON.stringify(REMEMBER_KEY) + ');}catch(e){}window.location.replace(' + JSON.stringify(loginUrl) + ');};})();<\/script>';
         let out = rawHtml;
         if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, hideOldGateStyle + '</head>');
@@ -290,20 +290,32 @@
       function launchSdmPortal(userToLaunch) {
         const activeUser = userToLaunch || selectedUser;
         try { sessionStorage.setItem(SESSION_KEY, activeUser); } catch (err) {}
-        const patched = patchSdmHtml(decodedSdmHtml);
-        document.open(); document.write(patched); document.close();
+        setTimeout(function () {
+          try {
+            if (!decodedSdmHtml || decodedSdmHtml.length < 50000) throw new Error('Empty portal HTML');
+            const patched = patchSdmHtml(decodedSdmHtml);
+            document.open();
+            document.write(patched);
+            document.close();
+          } catch (err) {
+            try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+            try { localStorage.removeItem(REMEMBER_KEY); } catch (e) {}
+            signInBtn.disabled = false;
+            setStatus('Could not open portal. Please refresh and try again.', 'err');
+          }
+        }, 0);
       }
       async function preloadWorkspace() {
         // 1. Instant start from cached SDM HTML if available
         try {
           const cached = localStorage.getItem(CACHE_KEY);
-          if (cached && cached.length > 50000) {
+          if (cached && cached.length > 50000 && cached.indexOf('applyLoginSession') !== -1) {
             decodedSdmHtml = cached;
             syncDot.classList.add('ready'); syncText.textContent = 'Portal ready';
             if (rememberedUser) {
               setStatus('Welcome back, ' + rememberedUser + '! Opening portal…', 'ok');
               signInBtn.disabled = true;
-              launchSdmPortal(rememberedUser);
+              setTimeout(function () { launchSdmPortal(rememberedUser); }, 60);
               return;
             }
           }
@@ -311,7 +323,7 @@
 
         // 2. Refresh in background using browser/CDN cache for speed
         try {
-          const res = await fetch('../index.html', { cache: 'default' });
+          const res = await fetch('../index.html', { cache: 'no-cache' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const text = await res.text();
           const sdmMatch = text.match(/var\s+APPS\s*=\s*\{\s*sdm\s*:\s*"([A-Za-z0-9+/=]+)"/);
@@ -325,7 +337,9 @@
         } catch (err) {
           if (!decodedSdmHtml) {
             loadError = err; syncDot.classList.add('error'); syncText.textContent = 'Load failed — refresh page';
-            if (pendingSignIn) { pendingSignIn = false; signInBtn.disabled = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
+            signInBtn.disabled = false;
+            if (pendingSignIn) { pendingSignIn = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
+            else if (rememberedUser) { setStatus('Could not auto-login. Please refresh and try again.', 'err'); }
           }
         }
       }
