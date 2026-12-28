@@ -25,6 +25,32 @@
       dot.style.background = color;
     }
   }
+  function cleanTasksFrame() {
+    var frame = document.getElementById("frame-tasks");
+    if (!frame) return;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return;
+    }
+    if (!doc || !doc.body) return;
+    if (!doc.getElementById("tasks-overrides-style")) {
+      var st = doc.createElement("style");
+      st.id = "tasks-overrides-style";
+      st.textContent = [
+        "article.panel:has(#categorySummary),",
+        "article.panel:has(#followupReliability) { display: none !important; }"
+      ].join("\n");
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+    ["categorySummary", "followupReliability"].forEach(function (id) {
+      var el = doc.getElementById(id);
+      if (!el) return;
+      var panel = el.closest ? el.closest("article.panel") : el.parentElement;
+      if (panel) panel.style.display = "none";
+    });
+  }
   function applyOverrides() {
     injectStyles();
     var card = document.getElementById("callback-exec-card");
@@ -34,6 +60,7 @@
       linkbars[i].remove();
     }
     fixSyncDots();
+    cleanTasksFrame();
   }
   injectStyles();
   if (document.readyState === "loading") {
@@ -45,4 +72,9 @@
   if (exec) {
     new MutationObserver(applyOverrides).observe(exec, { childList: true, subtree: true });
   }
+  var tasksFrame = document.getElementById("frame-tasks");
+  if (tasksFrame) {
+    tasksFrame.addEventListener("load", cleanTasksFrame);
+  }
+  setInterval(cleanTasksFrame, 1500);
 })();
