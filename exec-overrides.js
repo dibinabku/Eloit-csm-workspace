@@ -1,16 +1,33 @@
 // Remote overrides for Eloit CSM Workspace (editable directly via GitHub MCP)
 (function () {
-  function hideOverdueCallbacks() {
+  var STYLE_ID = "exec-overrides-style";
+  function injectStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    var style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = [
+      "#callback-exec-card { display: none !important; }",
+      ".dtc-linkbar { display: none !important; }"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(style);
+  }
+  function applyOverrides() {
+    injectStyles();
     var card = document.getElementById("callback-exec-card");
     if (card) card.remove();
+    var linkbars = document.querySelectorAll(".dtc-linkbar");
+    for (var i = 0; i < linkbars.length; i++) {
+      linkbars[i].remove();
+    }
   }
+  injectStyles();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideOverdueCallbacks);
+    document.addEventListener("DOMContentLoaded", applyOverrides);
   } else {
-    hideOverdueCallbacks();
+    applyOverrides();
   }
   var exec = document.getElementById("view-exec");
   if (exec) {
-    new MutationObserver(hideOverdueCallbacks).observe(exec, { childList: true, subtree: true });
+    new MutationObserver(applyOverrides).observe(exec, { childList: true, subtree: true });
   }
 })();
