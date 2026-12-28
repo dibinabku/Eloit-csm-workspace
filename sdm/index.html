@@ -99,6 +99,8 @@
     .pin-box:focus { border-color: #059669; background: #ffffff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
     .pin-row.shake { animation: shake 0.34s ease; }
     @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+    .remember-row { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 12.5px; color: #475569; font-weight: 500; cursor: pointer; user-select: none; }
+    .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #059669; cursor: pointer; margin: 0; }
     .signin-btn { width: 100%; padding: 12.5px; border-radius: 12px; border: none; background: linear-gradient(135deg, #16a34a, #0284c7); color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24); }
     .signin-btn:hover { filter: brightness(1.06); }
     .signin-btn:disabled { opacity: 0.7; cursor: wait; }
@@ -176,6 +178,10 @@
             <input id="pin2" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 3" />
             <input id="pin3" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 4" />
           </div>
+          <label class="remember-row" for="rememberMe">
+            <input type="checkbox" id="rememberMe" />
+            <span>Remember me on this computer</span>
+          </label>
           <button type="submit" class="signin-btn" id="signInBtn">Sign In to SDM Portal</button>
           <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
         </form>
@@ -189,6 +195,8 @@
   <script>
     (function () {
       const SESSION_KEY = 'eloit_sdm_logged_in_user_v1';
+      const REMEMBER_KEY = 'eloit_sdm_remembered_user_v1';
+      const CACHE_KEY = 'eloit_sdm_cached_html_v1';
       const QUOTE_INTERVAL_MS = 10000;
       const USER_PINS = { 'Nibitha Benny': '1111', 'Reshma K Saju': '2222' };
       const QUOTES = [
@@ -205,7 +213,7 @@
       ];
       let selectedUser = 'Nibitha Benny', quoteIdx = 0, quoteTimer = null, pendingSignIn = false, decodedSdmHtml = null, loadError = null;
       const quoteCard = document.getElementById('quoteCard'), quoteBody = document.getElementById('quoteBody'), quoteText = document.getElementById('quoteText'), quoteAuthor = document.getElementById('quoteAuthor'), quoteDots = document.getElementById('quoteDots'), quoteCount = document.getElementById('quoteCount'), prevQuoteBtn = document.getElementById('prevQuoteBtn'), nextQuoteBtn = document.getElementById('nextQuoteBtn');
-      const profileCards = Array.from(document.querySelectorAll('.profile-card')), pinInputs = Array.from(document.querySelectorAll('.pin-box')), pinRow = document.getElementById('pinRow'), loginForm = document.getElementById('loginForm'), signInBtn = document.getElementById('signInBtn'), statusMsg = document.getElementById('statusMsg'), syncDot = document.getElementById('syncDot'), syncText = document.getElementById('syncText');
+      const profileCards = Array.from(document.querySelectorAll('.profile-card')), pinInputs = Array.from(document.querySelectorAll('.pin-box')), pinRow = document.getElementById('pinRow'), loginForm = document.getElementById('loginForm'), signInBtn = document.getElementById('signInBtn'), statusMsg = document.getElementById('statusMsg'), rememberMe = document.getElementById('rememberMe'), syncDot = document.getElementById('syncDot'), syncText = document.getElementById('syncText');
       QUOTES.forEach(function (_, i) {
         const dot = document.createElement('button');
         dot.type = 'button'; dot.className = 'q-dot' + (i === 0 ? ' active' : '');
@@ -261,23 +269,57 @@
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new TextDecoder('utf-8').decode(bytes);
       }
-      function launchSdmPortal() {
-        try { sessionStorage.setItem(SESSION_KEY, selectedUser); } catch (err) {}
-        document.open(); document.write(decodedSdmHtml); document.close();
+      function patchSdmHtml(rawHtml) {
+        const loginUrl = window.location.href.split('#')[0];
+        const hideOldGateStyle = '<style>#loginGate{display:none!important;}</style>';
+        const logoutOverride = '<script>(function(){window.logoutPortal=function(){try{sessionStorage.removeItem(' + JSON.stringify(SESSION_KEY) + ');}catch(e){}try{localStorage.removeItem(' + JSON.stringify(REMEMBER_KEY) + ');}catch(e){}window.location.replace(' + JSON.stringify(loginUrl) + ');};})();<\/script>';
+        let out = rawHtml;
+        if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, hideOldGateStyle + '</head>');
+        else out = hideOldGateStyle + out;
+        if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, logoutOverride + '</body>');
+        else out += logoutOverride;
+        return out;
+      }
+      function launchSdmPortal(userToLaunch) {
+        const activeUser = userToLaunch || selectedUser;
+        try { sessionStorage.setItem(SESSION_KEY, activeUser); } catch (err) {}
+        const patched = patchSdmHtml(decodedSdmHtml);
+        document.open(); document.write(patched); document.close();
       }
       async function preloadWorkspace() {
+        // 1. Instant start from cached SDM HTML if available
         try {
-          const res = await fetch('../index.html?v=' + Date.now(), { cache: 'no-store' });
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached && cached.length > 50000) {
+            decodedSdmHtml = cached;
+            syncDot.classList.add('ready'); syncText.textContent = 'Portal ready';
+            if (rememberedUser) {
+              setStatus('Welcome back, ' + rememberedUser + '! Opening portal…', 'ok');
+              signInBtn.disabled = true;
+              launchSdmPortal(rememberedUser);
+              return;
+            }
+          }
+        } catch (err) {}
+
+        // 2. Refresh in background using browser/CDN cache for speed
+        try {
+          const res = await fetch('../index.html', { cache: 'default' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const text = await res.text();
           const sdmMatch = text.match(/var\s+APPS\s*=\s*\{\s*sdm\s*:\s*"([A-Za-z0-9+/=]+)"/);
           if (!sdmMatch) throw new Error('SDM module not found');
-          decodedSdmHtml = decodeBase64Utf8(sdmMatch[1]);
+          const freshHtml = decodeBase64Utf8(sdmMatch[1]);
+          decodedSdmHtml = freshHtml;
+          try { localStorage.setItem(CACHE_KEY, freshHtml); } catch (err) {}
           syncDot.classList.add('ready'); syncText.textContent = 'Portal ready';
-          if (pendingSignIn) { setStatus('Opening SDM Portal…', 'ok'); setTimeout(launchSdmPortal, 120); }
+          if (pendingSignIn) { setStatus('Opening SDM Portal…', 'ok'); launchSdmPortal(selectedUser); }
+          else if (rememberedUser) { setStatus('Welcome back, ' + rememberedUser + '! Opening portal…', 'ok'); signInBtn.disabled = true; launchSdmPortal(rememberedUser); }
         } catch (err) {
-          loadError = err; syncDot.classList.add('error'); syncText.textContent = 'Load failed — refresh page';
-          if (pendingSignIn) { pendingSignIn = false; signInBtn.disabled = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
+          if (!decodedSdmHtml) {
+            loadError = err; syncDot.classList.add('error'); syncText.textContent = 'Load failed — refresh page';
+            if (pendingSignIn) { pendingSignIn = false; signInBtn.disabled = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
+          }
         }
       }
       loginForm.addEventListener('submit', function (e) {
@@ -294,12 +336,29 @@
           pinInputs.forEach(function (b) { b.value = ''; }); pinInputs[0].focus();
           return;
         }
+        try {
+          if (rememberMe && rememberMe.checked) localStorage.setItem(REMEMBER_KEY, selectedUser);
+          else localStorage.removeItem(REMEMBER_KEY);
+        } catch (err) {}
         signInBtn.disabled = true;
-        if (decodedSdmHtml) { setStatus('Welcome, ' + selectedUser + '! Opening portal…', 'ok'); setTimeout(launchSdmPortal, 120); }
+        if (decodedSdmHtml) { setStatus('Welcome, ' + selectedUser + '! Opening portal…', 'ok'); launchSdmPortal(selectedUser); }
         else if (loadError) { signInBtn.disabled = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
         else { pendingSignIn = true; setStatus('PIN verified — finishing portal load…', 'ok'); }
       });
-      pinInputs[0].focus(); preloadWorkspace();
+      let rememberedUser = null;
+      try {
+        const saved = localStorage.getItem(REMEMBER_KEY);
+        if (saved && Object.prototype.hasOwnProperty.call(USER_PINS, saved)) {
+          rememberedUser = saved;
+          selectedUser = saved;
+          if (rememberMe) rememberMe.checked = true;
+          profileCards.forEach(function (c) { const a = c.getAttribute('data-user') === saved; c.classList.toggle('selected', a); c.setAttribute('aria-checked', String(a)); });
+          setStatus('Welcome back, ' + saved + '! Loading portal…', 'ok');
+          signInBtn.disabled = true;
+        }
+      } catch (err) {}
+      if (!rememberedUser) pinInputs[0].focus();
+      preloadWorkspace();
     })();
   </script>
 </body>
