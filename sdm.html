@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eloit Innovations | SDM Daily Task &amp; Executive Portal</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: #f4f7fb;
+      color: #0f172a;
+      display: grid;
+      place-items: center;
+    }
+    .loader {
+      text-align: center;
+      padding: 28px 32px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      max-width: 340px;
+    }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #059669;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 16px; margin: 0 0 6px; font-weight: 700; }
+    p { font-size: 13px; margin: 0; color: #64748b; }
+    .err { color: #dc2626; margin-top: 10px; font-size: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="spinner" id="sp"></div>
+    <h1>Eloit SDM Portal</h1>
+    <p id="msg">Loading SDM workspace…</p>
+    <div class="err" id="err"></div>
+  </div>
+  <script>
+    (async function () {
+      try {
+        var res = await fetch("index.html?v=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var html = await res.text();
+        var match = html.match(/sdm\s*:\s*"([A-Za-z0-9+/=]{1000,})"/);
+        if (!match) throw new Error("SDM portal bundle not found.");
+        var bin = atob(match[1]);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var sdmHtml = new TextDecoder("utf-8").decode(bytes);
+        document.open();
+        document.write(sdmHtml);
+        document.close();
+      } catch (e) {
+        document.getElementById("sp").style.display = "none";
+        document.getElementById("msg").textContent = "Unable to load SDM Portal.";
+        var err = document.getElementById("err");
+        err.style.display = "block";
+        err.textContent = e && e.message ? e.message : String(e);
+      }
+    })();
+  </script>
+</body>
+</html>
