@@ -119,6 +119,7 @@
         win.applyLoginSession(currentSession || "EXEC");
       }
     } catch (e) {}
+    formatSdmTabDecimals(doc);
   }
 
   function csmSortBucket(name) {
@@ -285,6 +286,48 @@
     // Avg usability score is intentionally left untouched.
   }
 
+  function formatTasksTabDecimals() {
+    var frame = document.getElementById("frame-tasks");
+    if (!frame) return;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return;
+    }
+    if (!doc) return;
+    var pct = getExactTaskCompletionPct();
+    if (pct === null || !isFinite(pct)) return;
+    var formatted = pct.toFixed(2) + "%";
+    var metrics = doc.querySelectorAll("#metrics .metric");
+    for (var i = 0; i < metrics.length; i++) {
+      var lbl = metrics[i].querySelector(".metric-label");
+      if (lbl && /completion/i.test(lbl.textContent || "")) {
+        var val = metrics[i].querySelector(".metric-value");
+        if (val && val.textContent.trim() !== formatted) {
+          val.textContent = formatted;
+        }
+      }
+    }
+  }
+
+  function formatSdmTabDecimals(doc) {
+    if (!doc) return;
+    var sub = doc.getElementById("dashClosureSub");
+    var pct = parsePairPct(sub ? sub.textContent : "", /([\d,]+)\s+of\s+([\d,]+)/i);
+    if (pct === null || !isFinite(pct)) return;
+    var formatted = pct.toFixed(2) + "%";
+    var dashVal = doc.getElementById("dashClosureVal");
+    if (dashVal && dashVal.textContent.trim() !== formatted) {
+      dashVal.textContent = formatted;
+      dashVal.style.fontSize = "11px";
+    }
+    var kpiPct = doc.getElementById("kpiCompletedPct");
+    if (kpiPct && kpiPct.textContent.trim() !== formatted) {
+      kpiPct.textContent = formatted;
+    }
+  }
+
   function applyOverrides() {
     injectStyles();
     var card = document.getElementById("callback-exec-card");
@@ -298,6 +341,7 @@
     sortCallsCsmList();
     styleSdmFrame();
     formatExecPulseDecimals();
+    formatTasksTabDecimals();
   }
 
   injectStyles();
@@ -327,5 +371,6 @@
     sortCallsCsmList();
     styleSdmFrame();
     formatExecPulseDecimals();
+    formatTasksTabDecimals();
   }, 1500);
 })();
