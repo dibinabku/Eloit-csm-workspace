@@ -14,7 +14,8 @@
     style.id = STYLE_ID;
     style.textContent = [
       "#callback-exec-card { display: none !important; }",
-      ".dtc-linkbar { display: none !important; }"
+      ".dtc-linkbar { display: none !important; }",
+      "#view-exec [data-go=\"tasks\"] .xv-ring text, #view-exec [data-go=\"calls\"] .xv-ring text, #view-exec [data-go=\"sdm\"] .xv-ring text { font-size: 13.5px !important; }"
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
   }
@@ -179,6 +180,111 @@
     });
   }
 
+  function parsePairPct(text, re) {
+    var m = String(text || "").match(re);
+    if (!m) return null;
+    var num = parseFloat(m[1].replace(/,/g, ""));
+    var den = parseFloat(m[2].replace(/,/g, ""));
+    if (!isFinite(num) || !isFinite(den) || den <= 0) return null;
+    return (num / den) * 100;
+  }
+
+  function getExactTaskCompletionPct() {
+    var frame = document.getElementById("frame-tasks");
+    if (!frame) return null;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return null;
+    }
+    if (!doc) return null;
+
+    // 1. Primary: sum exact "X completed, Y open" across #taskStatusChart bars
+    var titles = doc.querySelectorAll("#taskStatusChart g.chart-bar title");
+    var doneSum = 0, totalSum = 0;
+    for (var i = 0; i < titles.length; i++) {
+      var tm = (titles[i].textContent || "").match(/([\d,]+)\s*completed,\s*([\d,]+)\s*open/i);
+      if (tm) {
+        var d = parseFloat(tm[1].replace(/,/g, ""));
+        var o = parseFloat(tm[2].replace(/,/g, ""));
+        if (isFinite(d) && isFinite(o)) {
+          doneSum += d;
+          totalSum += d + o;
+        }
+      }
+    }
+    if (totalSum > 0) return (doneSum / totalSum) * 100;
+
+    // 2. Fallback: parse "X of Y" or "X / Y" from the completion metric card foot
+    var metrics = doc.querySelectorAll("#metrics .metric");
+    for (var j = 0; j < metrics.length; j++) {
+      var lbl = metrics[j].querySelector(".metric-label");
+      if (lbl && /completion/i.test(lbl.textContent || "")) {
+        var foot = metrics[j].querySelector(".metric-foot");
+        var fp = parsePairPct(foot ? foot.textContent : "", /([\d,]+)\s*(?:of|\/)\s*([\d,]+)/i);
+        if (fp !== null) return fp;
+        var val = metrics[j].querySelector(".metric-value");
+        var vm = String(val ? val.textContent : "").match(/(\d+(?:\.\d+)?)/);
+        if (vm) return parseFloat(vm[1]);
+      }
+    }
+    return null;
+  }
+
+  function applyRingPct(card, pct) {
+    if (!card || pct === null || !isFinite(pct)) return;
+    var textEl = card.querySelector(".xv-ring text");
+    if (!textEl) return;
+    var formatted = pct.toFixed(2) + "%";
+    if (textEl.hasAttribute("data-count")) textEl.removeAttribute("data-count");
+    if (textEl.textContent !== formatted) {
+      textEl.textContent = formatted;
+    }
+    var fg = card.querySelector(".xv-ring circle.fg");
+    if (fg) {
+      var r = parseFloat(fg.getAttribute("r")) || 34;
+      var C = 2 * Math.PI * r;
+      var clamped = Math.max(0, Math.min(100, pct));
+      var off = C * (1 - clamped / 100);
+      fg.setAttribute("data-off", String(off));
+    }
+  }
+
+  function formatExecPulseDecimals() {
+    var exec = document.getElementById("view-exec");
+    if (!exec) return;
+
+    // 1. Task completion (exact ratio from #frame-tasks)
+    var taskCard = exec.querySelector('.xv-card[data-go="tasks"]');
+    if (taskCard) {
+      var tPct = getExactTaskCompletionPct();
+      if (tPct === null) {
+        var tEl = taskCard.querySelector(".xv-ring text");
+        var tm = String(tEl ? tEl.textContent : "").match(/(\d+(?:\.\d+)?)/);
+        if (tm) tPct = parseFloat(tm[1]);
+      }
+      applyRingPct(taskCard, tPct);
+    }
+
+    // 2. Principal call connect rate (exact "X of Y active schools connected")
+    var callsCard = exec.querySelector('.xv-card[data-go="calls"]');
+    if (callsCard) {
+      var cSub = callsCard.querySelector("small");
+      var cPct = parsePairPct(cSub ? cSub.textContent : "", /([\d,]+)\s+of\s+([\d,]+)/i);
+      applyRingPct(callsCard, cPct);
+    }
+
+    // 3. SDM task closure (exact "X of Y closed")
+    var sdmCard = exec.querySelector('.xv-card[data-go="sdm"]');
+    if (sdmCard) {
+      var sSub = sdmCard.querySelector("small");
+      var sPct = parsePairPct(sSub ? sSub.textContent : "", /([\d,]+)\s+of\s+([\d,]+)/i);
+      applyRingPct(sdmCard, sPct);
+    }
+    // Avg usability score is intentionally left untouched.
+  }
+
   function applyOverrides() {
     injectStyles();
     var card = document.getElementById("callback-exec-card");
@@ -191,6 +297,7 @@
     cleanTasksFrame();
     sortCallsCsmList();
     styleSdmFrame();
+    formatExecPulseDecimals();
   }
 
   injectStyles();
@@ -219,5 +326,6 @@
     cleanTasksFrame();
     sortCallsCsmList();
     styleSdmFrame();
+    formatExecPulseDecimals();
   }, 1500);
 })();
