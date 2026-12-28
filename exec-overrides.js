@@ -61,6 +61,33 @@
     });
   }
 
+  function styleSdmFrame() {
+    var frame = document.getElementById("frame-sdm");
+    if (!frame) return;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return;
+    }
+    if (!doc || !doc.body) return;
+    if (doc.getElementById("sdm-pastel-kpi-style")) return;
+    var st = doc.createElement("style");
+    st.id = "sdm-pastel-kpi-style";
+    st.textContent = [
+      ".glass-panel:has(#kpiTotalTasks),.glass-panel:has(#dashClosureVal),.glass-panel:has(#sumKpiTasks){background:linear-gradient(135deg,#d1fae5 0%,#f0fdf4 100%)!important;border-color:#a7f3d0!important;border-top:3px solid #10b981!important;}",
+      ".glass-panel:has(#kpiTotalHours),.glass-panel:has(#dashSlaVal),.glass-panel:has(#sumKpiHours){background:linear-gradient(135deg,#dbeafe 0%,#f0f9ff 100%)!important;border-color:#bfdbfe!important;border-top:3px solid #0ea5e9!important;}",
+      ".glass-panel:has(#dashHygieneVal){background:linear-gradient(135deg,#ede9fe 0%,#f5f3ff 100%)!important;border-color:#ddd6fe!important;border-top:3px solid #8b5cf6!important;}",
+      ".glass-panel:has(#kpiOpenTasks),.glass-panel:has(#sumKpiOpen){background:linear-gradient(135deg,#fef3c7 0%,#fffbeb 100%)!important;border-color:#fde68a!important;border-top:3px solid #f59e0b!important;}",
+      ".glass-panel:has(#kpiIncompleteCount),.glass-panel:has(#dashHighPrioVal),.glass-panel:has(#sumKpiAttention){background:linear-gradient(135deg,#ffe4e6 0%,#fff1f2 100%)!important;border-color:#fecdd3!important;border-top:3px solid #f43f5e!important;}",
+      ".glass-panel:has(#execAvgDailyHrs){background:linear-gradient(135deg,#ccfbf1 0%,#f0fdfa 100%)!important;border-color:#99f6e4!important;border-top:3px solid #0d9488!important;}",
+      ".glass-panel:has(#execAvgMins){background:linear-gradient(135deg,#e0e7ff 0%,#eef2ff 100%)!important;border-color:#c7d2fe!important;border-top:3px solid #4f46e5!important;}",
+      ".glass-panel:has(#execTicketRatio){background:linear-gradient(135deg,#fce7f3 0%,#fdf2f8 100%)!important;border-color:#fbcfe8!important;border-top:3px solid #db2777!important;}",
+      ".glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#ffedd5 0%,#fff7ed 100%)!important;border-color:#fed7aa!important;border-top:3px solid #ea580c!important;}"
+    ].join("\n");
+    (doc.head || doc.documentElement).appendChild(st);
+  }
+
   function csmSortBucket(name) {
     var key = (name || "").trim().toLowerCase();
     if (CORE_CSMS.indexOf(key) !== -1) return 1; // existing CSMs
@@ -131,6 +158,7 @@
     fixSyncDots();
     cleanTasksFrame();
     sortCallsCsmList();
+    styleSdmFrame();
   }
 
   injectStyles();
@@ -151,8 +179,13 @@
   if (callsFrame) {
     callsFrame.addEventListener("load", sortCallsCsmList);
   }
+  var sdmFrame = document.getElementById("frame-sdm");
+  if (sdmFrame) {
+    sdmFrame.addEventListener("load", styleSdmFrame);
+  }
   setInterval(function () {
     cleanTasksFrame();
     sortCallsCsmList();
+    styleSdmFrame();
   }, 1500);
 })();
