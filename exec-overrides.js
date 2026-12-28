@@ -120,6 +120,7 @@
       }
     } catch (e) {}
     formatSdmTabDecimals(doc);
+    updateSdmSyncTime(doc);
   }
 
   function csmSortBucket(name) {
@@ -326,6 +327,26 @@
     if (kpiPct && kpiPct.textContent.trim() !== formatted) {
       kpiPct.textContent = formatted;
     }
+  }
+  function updateSdmSyncTime(doc) {
+    if (!doc) return;
+    var btn = doc.getElementById("gsHeaderStatusBtn");
+    var src = doc.getElementById("gsLastSyncTime");
+    if (!btn || !src) return;
+    var raw = (src.textContent || "").trim();
+    var m = raw.match(/Last Sync:\s*(.+)/i);
+    var t = m ? m[1].trim() : "";
+    var span = doc.getElementById("sdmHeaderSyncTime");
+    if (!span) {
+      span = doc.createElement("span");
+      span.id = "sdmHeaderSyncTime";
+      span.style.cssText = "font-size:11px;color:#64748b;font-weight:500;white-space:nowrap;";
+      var gear = btn.querySelector("svg");
+      if (gear) btn.insertBefore(span, gear);
+      else btn.appendChild(span);
+    }
+    var next = t && !/^never$/i.test(t) ? "· Synced " + t : "";
+    if (span.textContent !== next) span.textContent = next;
   }
 
   function applyOverrides() {
