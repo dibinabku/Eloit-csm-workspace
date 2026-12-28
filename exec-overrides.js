@@ -1,7 +1,7 @@
 // Remote overrides for Eloit CSM Workspace (editable directly via GitHub MCP)
 (function () {
   var STYLE_ID = "exec-overrides-style";
-  var PINNED_TOP = ["abin", "anoop"];
+  var HIDDEN_PORTFOLIO_CSMS = ["abin", "anoop"];
   var CORE_CSMS = [
     "elvi", "jane", "jasmin", "jasmine", "jeril", "jerin",
     "merin", "micheal", "michael", "nestor", "rajesh",
@@ -63,10 +63,8 @@
 
   function csmSortBucket(name) {
     var key = (name || "").trim().toLowerCase();
-    var pIdx = PINNED_TOP.indexOf(key);
-    if (pIdx !== -1) return pIdx; // 0: Abin, 1: Anoop
-    if (CORE_CSMS.indexOf(key) !== -1) return 3; // existing CSMs
-    return 2; // newly added CSMs always directly below Anoop
+    if (CORE_CSMS.indexOf(key) !== -1) return 1; // existing CSMs
+    return 0; // newly added CSMs always at top
   }
 
   function sortCallsCsmList() {
@@ -82,14 +80,27 @@
     var container = doc.getElementById("bycsm");
     if (!container) return;
     var rows = Array.prototype.slice.call(container.querySelectorAll(":scope > .row"));
-    if (rows.length < 2) return;
+    if (!rows.length) return;
 
-    var currentNames = rows.map(function (r) {
+    var visibleRows = [];
+    rows.forEach(function (r) {
+      var n = r.querySelector(".n");
+      var key = (n ? n.textContent : "").trim().toLowerCase();
+      if (HIDDEN_PORTFOLIO_CSMS.indexOf(key) !== -1) {
+        r.remove();
+      } else {
+        visibleRows.push(r);
+      }
+    });
+
+    if (visibleRows.length < 2) return;
+
+    var currentNames = visibleRows.map(function (r) {
       var n = r.querySelector(".n");
       return n ? n.textContent.trim() : "";
     });
 
-    var sorted = rows.slice().sort(function (a, b) {
+    var sorted = visibleRows.slice().sort(function (a, b) {
       var na = (a.querySelector(".n") ? a.querySelector(".n").textContent : "").trim();
       var nb = (b.querySelector(".n") ? b.querySelector(".n").textContent : "").trim();
       var ba = csmSortBucket(na);
