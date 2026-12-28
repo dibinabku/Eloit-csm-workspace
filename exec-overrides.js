@@ -11,6 +11,20 @@
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
   }
+  function fixSyncDots() {
+    var dots = document.querySelectorAll(".xv-sdot");
+    for (var i = 0; i < dots.length; i++) {
+      var dot = dots[i].querySelector("i");
+      if (!dot) continue;
+      var txt = (dots[i].textContent || "").trim();
+      var color = /error|fail|offline/i.test(txt)
+        ? "#ef4444"
+        : /syncing|loading/i.test(txt)
+          ? "#f59e0b"
+          : "#10b981";
+      dot.style.background = color;
+    }
+  }
   function applyOverrides() {
     injectStyles();
     var card = document.getElementById("callback-exec-card");
@@ -19,6 +33,7 @@
     for (var i = 0; i < linkbars.length; i++) {
       linkbars[i].remove();
     }
+    fixSyncDots();
   }
   injectStyles();
   if (document.readyState === "loading") {
