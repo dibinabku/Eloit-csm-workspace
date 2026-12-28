@@ -18,7 +18,6 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-
     .stage {
       min-height: 100vh;
       display: flex;
@@ -26,7 +25,6 @@
       justify-content: center;
       padding: 24px 16px;
     }
-
     .shell {
       width: 100%;
       max-width: 960px;
@@ -38,8 +36,6 @@
       border: 1px solid #dbe4ef;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
     }
-
-    /* Left Brand & Quotes Panel */
     .left {
       padding: 40px 38px;
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
@@ -49,44 +45,8 @@
       border-right: 1px solid #e2e8f0;
       gap: 28px;
     }
-
-    .logo-wrap {
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-    }
-    .brand-logo {
-      max-width: 220px;
-      max-height: 68px;
-      width: auto;
-      height: auto;
-      display: none;
-      object-fit: contain;
-    }
-    .brand-logo.loaded {
-      display: block;
-    }
-    .logo-fallback {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #0f172a;
-    }
-    .logo-fallback-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #facc15 0%, #22c55e 52%, #0284c7 100%);
-      display: grid;
-      place-items: center;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
+    .logo-wrap { min-height: 48px; display: flex; align-items: center; }
+    .brand-logo { max-width: 220px; max-height: 88px; width: 100%; height: auto; display: block; object-fit: contain; }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -102,306 +62,57 @@
       width: fit-content;
       margin-bottom: 14px;
     }
-    .hero-h1 {
-      font-size: 29px;
-      line-height: 1.18;
-      font-weight: 800;
-      margin: 0 0 10px;
-      color: #0f172a;
-      letter-spacing: -0.02em;
-    }
-    .hero-sub {
-      font-size: 14px;
-      line-height: 1.55;
-      color: #475569;
-      margin: 0;
-    }
-
-    .brand-bar {
-      height: 4px;
-      width: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #facc15 0%, #22c55e 52%, #0284c7 100%);
-    }
-
-    .quote-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 18px 20px 15px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-      position: relative;
-    }
-    .quote-body {
-      min-height: 98px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: opacity 0.35s ease;
-    }
-    .quote-body.fading {
-      opacity: 0;
-    }
-    .quote-text {
-      margin: 12px 0 10px;
-      font-size: 14px;
-      line-height: 1.55;
-      font-weight: 600;
-      color: #1e293b;
-      font-style: italic;
-    }
-    .quote-author {
-      font-size: 11.5px;
-      color: #64748b;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
-    .quote-author strong {
-      color: #0f172a;
-      font-weight: 700;
-    }
-    .quote-controls {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .quote-dots {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-    .q-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      border: none;
-      padding: 0;
-      background: #cbd5e1;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .q-dot.active {
-      width: 18px;
-      background: linear-gradient(90deg, #16a34a, #0284c7);
-    }
-    .quote-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .q-count {
-      font-size: 11px;
-      font-weight: 600;
-      color: #64748b;
-      margin-right: 2px;
-    }
-    .q-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .q-btn:hover {
-      background: #e2e8f0;
-      border-color: #cbd5e1;
-    }
-
-    /* Right Sign-In Panel */
-    .right {
-      padding: 40px 34px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      background: #fbfdff;
-    }
-    .right h2 {
-      margin: 0 0 4px;
-      font-size: 21px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .hint {
-      margin: 0 0 18px;
-      font-size: 13px;
-      color: #64748b;
-    }
-
-    .profiles {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .profile-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #e2e8f0;
-      background: #ffffff;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.16s ease;
-    }
+    .hero-h1 { font-size: 29px; line-height: 1.18; font-weight: 800; margin: 0 0 10px; color: #0f172a; letter-spacing: -0.02em; }
+    .hero-sub { font-size: 14px; line-height: 1.55; color: #475569; margin: 0; }
+    .brand-bar { height: 4px; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #facc15 0%, #22c55e 52%, #0284c7 100%); }
+    .quote-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px 15px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
+    .quote-body { min-height: 98px; display: flex; flex-direction: column; justify-content: space-between; transition: opacity 0.35s ease; }
+    .quote-body.fading { opacity: 0; }
+    .quote-text { margin: 12px 0 10px; font-size: 14px; line-height: 1.55; font-weight: 600; color: #1e293b; font-style: italic; }
+    .quote-author { font-size: 11.5px; color: #64748b; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+    .quote-author strong { color: #0f172a; font-weight: 700; }
+    .quote-controls { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .quote-dots { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .q-dot { width: 6px; height: 6px; border-radius: 999px; border: none; padding: 0; background: #cbd5e1; cursor: pointer; transition: all 0.2s ease; }
+    .q-dot.active { width: 18px; background: linear-gradient(90deg, #16a34a, #0284c7); }
+    .quote-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .q-count { font-size: 11px; font-weight: 600; color: #64748b; margin-right: 2px; }
+    .q-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 13px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+    .q-btn:hover { background: #e2e8f0; border-color: #cbd5e1; }
+    .right { padding: 40px 34px; display: flex; flex-direction: column; justify-content: center; background: #fbfdff; }
+    .right h2 { margin: 0 0 4px; font-size: 21px; font-weight: 800; color: #0f172a; }
+    .hint { margin: 0 0 18px; font-size: 13px; color: #64748b; }
+    .profiles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .profile-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #ffffff; cursor: pointer; text-align: left; transition: all 0.16s ease; }
     .profile-card:hover { border-color: #94a3b8; }
-    .profile-card.selected {
-      border-color: #059669;
-      background: #ecfdf5;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
-    }
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      flex-shrink: 0;
-    }
+    .profile-card.selected { border-color: #059669; background: #ecfdf5; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
+    .avatar { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #ffffff; flex-shrink: 0; }
     .avatar.nb { background: linear-gradient(135deg, #059669, #0284c7); }
     .avatar.rs { background: linear-gradient(135deg, #2563eb, #0891b2); }
     .p-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
     .p-role { font-size: 11.5px; color: #64748b; }
-    .p-check {
-      margin-left: auto;
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      border: 1.5px solid #cbd5e1;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      color: transparent;
-      transition: all 0.15s ease;
-      flex-shrink: 0;
-    }
-    .profile-card.selected .p-check {
-      background: #059669;
-      border-color: #059669;
-      color: #ffffff;
-    }
-
-    .pin-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
-      display: block;
-    }
-    .pin-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin: 0 0 16px;
-    }
-    .pin-box {
-      width: 100%;
-      height: 52px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 700;
-      color: #0f172a;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-    .pin-box:focus {
-      border-color: #059669;
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
-    }
-    .pin-row.shake {
-      animation: shake 0.34s ease;
-    }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-
-    .signin-btn {
-      width: 100%;
-      padding: 12.5px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #16a34a, #0284c7);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
-      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
-    }
+    .p-check { margin-left: auto; width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid #cbd5e1; display: grid; place-items: center; font-size: 11px; color: transparent; flex-shrink: 0; }
+    .profile-card.selected .p-check { background: #059669; border-color: #059669; color: #ffffff; }
+    .pin-label { font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px; display: block; }
+    .pin-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 16px; }
+    .pin-box { width: 100%; height: 52px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #f8fafc; text-align: center; font-size: 22px; font-weight: 700; color: #0f172a; outline: none; }
+    .pin-box:focus { border-color: #059669; background: #ffffff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
+    .pin-row.shake { animation: shake 0.34s ease; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+    .signin-btn { width: 100%; padding: 12.5px; border-radius: 12px; border: none; background: linear-gradient(135deg, #16a34a, #0284c7); color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24); }
     .signin-btn:hover { filter: brightness(1.06); }
-    .signin-btn:active { transform: translateY(1px); }
     .signin-btn:disabled { opacity: 0.7; cursor: wait; }
-
-    .status-msg {
-      margin-top: 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: center;
-      min-height: 18px;
-      color: #64748b;
-    }
+    .status-msg { margin-top: 12px; font-size: 12.5px; font-weight: 600; text-align: center; min-height: 18px; color: #64748b; }
     .status-msg.err { color: #dc2626; }
     .status-msg.ok { color: #059669; }
-
-    .footer-note {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 11.5px;
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .dot-live {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #f59e0b;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
+    .footer-note { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 11.5px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dot-live { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: #f59e0b; margin-right: 5px; vertical-align: middle; }
     .dot-live.ready { background: #10b981; }
     .dot-live.error { background: #ef4444; }
-
     @media (max-width: 780px) {
       .stage { padding: 14px 12px; }
       .shell { grid-template-columns: 1fr; border-radius: 18px; }
-      .left {
-        border-right: none;
-        border-bottom: 1px solid #e2e8f0;
-        padding: 26px 22px 22px;
-        gap: 20px;
-      }
+      .left { border-right: none; border-bottom: 1px solid #e2e8f0; padding: 26px 22px 22px; gap: 20px; }
       .right { padding: 26px 22px 24px; }
       .hero-h1 { font-size: 23px; }
       .quote-body { min-height: 82px; }
@@ -411,22 +122,15 @@
 <body>
   <main class="stage">
     <section class="shell" aria-label="SDM Portal Sign In">
-      <!-- Left: Brand Showcase + Rotating Quotes -->
       <div class="left">
         <div class="logo-wrap">
-          <img id="brandLogo" class="brand-logo" alt="Eloit edisapp" />
-          <div id="logoFallback" class="logo-fallback">
-            <span class="logo-fallback-mark">e</span>
-            <span>Eloit edisapp</span>
-          </div>
+          <img id="brandLogo" class="brand-logo" alt="Eloit edisapp" src="data:image/png;base64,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" />
         </div>
-
         <div>
           <div class="badge">Service Delivery Management</div>
           <h1 class="hero-h1">Excellence in Service Delivery</h1>
           <p class="hero-sub">Sign in to log daily SDM tasks, track school follow-ups, and sync live reports seamlessly.</p>
         </div>
-
         <div class="quote-card" id="quoteCard">
           <div class="brand-bar"></div>
           <div class="quote-body" id="quoteBody">
@@ -443,12 +147,9 @@
           </div>
         </div>
       </div>
-
-      <!-- Right: Profile & PIN Form -->
       <div class="right">
         <h2>Welcome back</h2>
         <p class="hint">Choose your profile and enter your 4-digit PIN.</p>
-
         <form id="loginForm" autocomplete="off">
           <div class="profiles" role="radiogroup" aria-label="Select user profile">
             <button type="button" class="profile-card selected" data-user="Nibitha Benny" aria-checked="true" role="radio">
@@ -459,7 +160,6 @@
               </span>
               <span class="p-check" aria-hidden="true">✓</span>
             </button>
-
             <button type="button" class="profile-card" data-user="Reshma K Saju" aria-checked="false" role="radio">
               <span class="avatar rs">RS</span>
               <span>
@@ -469,7 +169,6 @@
               <span class="p-check" aria-hidden="true">✓</span>
             </button>
           </div>
-
           <label class="pin-label" for="pin0">4-digit PIN</label>
           <div class="pin-row" id="pinRow">
             <input id="pin0" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 1" />
@@ -477,11 +176,9 @@
             <input id="pin2" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 3" />
             <input id="pin3" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 4" />
           </div>
-
           <button type="submit" class="signin-btn" id="signInBtn">Sign In to SDM Portal</button>
           <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
         </form>
-
         <div class="footer-note">
           <span><span class="dot-live" id="syncDot"></span><span id="syncText">Preparing portal…</span></span>
           <span>Authorized SDM Access</span>
@@ -489,310 +186,120 @@
       </div>
     </section>
   </main>
-
   <script>
     (function () {
       const SESSION_KEY = 'eloit_sdm_logged_in_user_v1';
-      const USER_PINS = {
-        'Nibitha Benny': '1111',
-        'Reshma K Saju': '2222'
-      };
-
+      const QUOTE_INTERVAL_MS = 10000;
+      const USER_PINS = { 'Nibitha Benny': '1111', 'Reshma K Saju': '2222' };
       const QUOTES = [
-        {
-          text: "Quality in a service or product is not what you put into it. It is what the customer gets out of it.",
-          author: "Peter Drucker",
-          role: "Management Consultant"
-        },
-        {
-          text: "Quality is never an accident. It is always the result of intelligent effort.",
-          author: "John Ruskin",
-          role: "Author & Critic"
-        },
-        {
-          text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
-          author: "Will Durant",
-          role: "Summarizing Aristotle"
-        },
-        {
-          text: "The key is to set realistic customer expectations, and then not to just meet them, but exceed them—preferably in unexpected and helpful ways.",
-          author: "Richard Branson",
-          role: "Founder of Virgin Group"
-        },
-        {
-          text: "Customers don't expect you to be perfect. They do expect you to fix things when they go wrong.",
-          author: "Donald Porter",
-          role: "Customer Service Expert"
-        },
-        {
-          text: "Your most unhappy customers are your greatest source of learning.",
-          author: "Bill Gates",
-          role: "Co-founder of Microsoft"
-        },
-        {
-          text: "We see our customers as invited guests to a party, and we are the hosts. It's our job to make the customer experience a little bit better.",
-          author: "Jeff Bezos",
-          role: "Founder of Amazon"
-        },
-        {
-          text: "Customer service shouldn't just be a department, it should be the entire company.",
-          author: "Tony Hsieh",
-          role: "Former CEO of Zappos"
-        },
-        {
-          text: "The customer's perception is your reality.",
-          author: "Kate Zabriskie",
-          role: "Customer Service Expert"
-        },
-        {
-          text: "Excellence is not a skill, it's an attitude.",
-          author: "Ralph Marston",
-          role: "Author"
-        }
+        { text: "Quality in a service or product is not what you put into it. It is what the customer gets out of it.", author: "Peter Drucker", role: "Management Consultant" },
+        { text: "Quality is never an accident. It is always the result of intelligent effort.", author: "John Ruskin", role: "Author & Critic" },
+        { text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Will Durant", role: "Summarizing Aristotle" },
+        { text: "The key is to set realistic customer expectations, and then not to just meet them, but exceed them—preferably in unexpected and helpful ways.", author: "Richard Branson", role: "Founder of Virgin Group" },
+        { text: "Customers don't expect you to be perfect. They do expect you to fix things when they go wrong.", author: "Donald Porter", role: "Customer Service Expert" },
+        { text: "Your most unhappy customers are your greatest source of learning.", author: "Bill Gates", role: "Co-founder of Microsoft" },
+        { text: "We see our customers as invited guests to a party, and we are the hosts. It's our job to make the customer experience a little bit better.", author: "Jeff Bezos", role: "Founder of Amazon" },
+        { text: "Customer service shouldn't just be a department, it should be the entire company.", author: "Tony Hsieh", role: "Former CEO of Zappos" },
+        { text: "The customer's perception is your reality.", author: "Kate Zabriskie", role: "Customer Service Expert" },
+        { text: "Excellence is not a skill, it's an attitude.", author: "Ralph Marston", role: "Author" }
       ];
-
-      let selectedUser = 'Nibitha Benny';
-      let quoteIdx = 0;
-      let quoteTimer = null;
-      let pendingSignIn = false;
-      let decodedSdmHtml = null;
-      let workspaceLogoFallback = null;
-      let loadError = null;
-
-      // DOM refs
-      const brandLogo = document.getElementById('brandLogo');
-      const logoFallback = document.getElementById('logoFallback');
-      const quoteCard = document.getElementById('quoteCard');
-      const quoteBody = document.getElementById('quoteBody');
-      const quoteText = document.getElementById('quoteText');
-      const quoteAuthor = document.getElementById('quoteAuthor');
-      const quoteDots = document.getElementById('quoteDots');
-      const quoteCount = document.getElementById('quoteCount');
-      const prevQuoteBtn = document.getElementById('prevQuoteBtn');
-      const nextQuoteBtn = document.getElementById('nextQuoteBtn');
-      const profileCards = Array.from(document.querySelectorAll('.profile-card'));
-      const pinInputs = Array.from(document.querySelectorAll('.pin-box'));
-      const pinRow = document.getElementById('pinRow');
-      const loginForm = document.getElementById('loginForm');
-      const signInBtn = document.getElementById('signInBtn');
-      const statusMsg = document.getElementById('statusMsg');
-      const syncDot = document.getElementById('syncDot');
-      const syncText = document.getElementById('syncText');
-
-      // Show optional sdm/logo.png if uploaded, otherwise seamlessly use LOGOS from ../index.html
-      let triedCustomLogo = false;
-      brandLogo.addEventListener('load', function () {
-        brandLogo.classList.add('loaded');
-        logoFallback.style.display = 'none';
-      });
-      brandLogo.addEventListener('error', function () {
-        if (!triedCustomLogo) {
-          triedCustomLogo = true;
-          if (workspaceLogoFallback) {
-            brandLogo.src = workspaceLogoFallback;
-          } else {
-            brandLogo.classList.remove('loaded');
-            logoFallback.style.display = 'inline-flex';
-          }
-        }
-      });
-      brandLogo.src = 'logo.png';
-
-      // Build quote dots
+      let selectedUser = 'Nibitha Benny', quoteIdx = 0, quoteTimer = null, pendingSignIn = false, decodedSdmHtml = null, loadError = null;
+      const quoteCard = document.getElementById('quoteCard'), quoteBody = document.getElementById('quoteBody'), quoteText = document.getElementById('quoteText'), quoteAuthor = document.getElementById('quoteAuthor'), quoteDots = document.getElementById('quoteDots'), quoteCount = document.getElementById('quoteCount'), prevQuoteBtn = document.getElementById('prevQuoteBtn'), nextQuoteBtn = document.getElementById('nextQuoteBtn');
+      const profileCards = Array.from(document.querySelectorAll('.profile-card')), pinInputs = Array.from(document.querySelectorAll('.pin-box')), pinRow = document.getElementById('pinRow'), loginForm = document.getElementById('loginForm'), signInBtn = document.getElementById('signInBtn'), statusMsg = document.getElementById('statusMsg'), syncDot = document.getElementById('syncDot'), syncText = document.getElementById('syncText');
       QUOTES.forEach(function (_, i) {
         const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'q-dot' + (i === 0 ? ' active' : '');
+        dot.type = 'button'; dot.className = 'q-dot' + (i === 0 ? ' active' : '');
         dot.setAttribute('aria-label', 'Show quote ' + (i + 1));
-        dot.addEventListener('click', function () {
-          showQuote(i);
-          restartQuoteTimer();
-        });
+        dot.addEventListener('click', function () { showQuote(i); restartQuoteTimer(); });
         quoteDots.appendChild(dot);
       });
-
       function renderQuote(i) {
         const q = QUOTES[i];
         quoteText.textContent = '\u201C' + q.text + '\u201D';
         quoteAuthor.innerHTML = '<strong>' + q.author + '</strong> \u2014 ' + q.role;
         quoteCount.textContent = (i + 1) + ' / ' + QUOTES.length;
-        Array.from(quoteDots.children).forEach(function (dot, idx) {
-          dot.classList.toggle('active', idx === i);
-        });
+        Array.from(quoteDots.children).forEach(function (dot, idx) { dot.classList.toggle('active', idx === i); });
       }
-
       function showQuote(nextIdx) {
         quoteIdx = (nextIdx + QUOTES.length) % QUOTES.length;
         quoteBody.classList.add('fading');
-        setTimeout(function () {
-          renderQuote(quoteIdx);
-          quoteBody.classList.remove('fading');
-        }, 220);
+        setTimeout(function () { renderQuote(quoteIdx); quoteBody.classList.remove('fading'); }, 220);
       }
-
       function restartQuoteTimer() {
         clearInterval(quoteTimer);
-        quoteTimer = setInterval(function () {
-          showQuote(quoteIdx + 1);
-        }, 6000);
+        quoteTimer = setInterval(function () { showQuote(quoteIdx + 1); }, QUOTE_INTERVAL_MS);
       }
-
-      prevQuoteBtn.addEventListener('click', function () {
-        showQuote(quoteIdx - 1);
-        restartQuoteTimer();
-      });
-      nextQuoteBtn.addEventListener('click', function () {
-        showQuote(quoteIdx + 1);
-        restartQuoteTimer();
-      });
+      prevQuoteBtn.addEventListener('click', function () { showQuote(quoteIdx - 1); restartQuoteTimer(); });
+      nextQuoteBtn.addEventListener('click', function () { showQuote(quoteIdx + 1); restartQuoteTimer(); });
       quoteCard.addEventListener('mouseenter', function () { clearInterval(quoteTimer); });
       quoteCard.addEventListener('mouseleave', restartQuoteTimer);
-
-      renderQuote(0);
-      restartQuoteTimer();
-
-      // Profile selection
+      renderQuote(0); restartQuoteTimer();
       profileCards.forEach(function (card) {
         card.addEventListener('click', function () {
           selectedUser = card.getAttribute('data-user');
-          profileCards.forEach(function (c) {
-            const active = c === card;
-            c.classList.toggle('selected', active);
-            c.setAttribute('aria-checked', String(active));
-          });
-          setStatus('');
-          pinInputs[0].focus();
+          profileCards.forEach(function (c) { const a = c === card; c.classList.toggle('selected', a); c.setAttribute('aria-checked', String(a)); });
+          setStatus(''); pinInputs[0].focus();
         });
       });
-
-      // PIN box UX (auto-advance, backspace, paste, digits only)
       pinInputs.forEach(function (input, idx) {
         input.addEventListener('input', function () {
           input.value = input.value.replace(/\D/g, '').slice(-1);
-          if (input.value && idx < pinInputs.length - 1) {
-            pinInputs[idx + 1].focus();
-          }
+          if (input.value && idx < pinInputs.length - 1) pinInputs[idx + 1].focus();
           setStatus('');
         });
-
         input.addEventListener('keydown', function (e) {
-          if (e.key === 'Backspace' && !input.value && idx > 0) {
-            pinInputs[idx - 1].focus();
-            pinInputs[idx - 1].value = '';
-          }
+          if (e.key === 'Backspace' && !input.value && idx > 0) { pinInputs[idx - 1].focus(); pinInputs[idx - 1].value = ''; }
         });
-
         input.addEventListener('paste', function (e) {
-          const text = (e.clipboardData || window.clipboardData).getData('text') || '';
-          const digits = text.replace(/\D/g, '').slice(0, 4);
-          if (digits) {
-            e.preventDefault();
-            pinInputs.forEach(function (box, i) {
-              box.value = digits[i] || '';
-            });
-            const focusIdx = Math.min(digits.length, 3);
-            pinInputs[focusIdx].focus();
-          }
+          const digits = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, 4);
+          if (digits) { e.preventDefault(); pinInputs.forEach(function (b, i) { b.value = digits[i] || ''; }); pinInputs[Math.min(digits.length, 3)].focus(); }
         });
       });
-
-      function setStatus(msg, type) {
-        statusMsg.textContent = msg;
-        statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
-      }
-
+      function setStatus(msg, type) { statusMsg.textContent = msg; statusMsg.className = 'status-msg' + (type ? ' ' + type : ''); }
       function decodeBase64Utf8(b64) {
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i);
-        }
+        const bin = atob(b64), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new TextDecoder('utf-8').decode(bytes);
       }
-
       function launchSdmPortal() {
-        try {
-          sessionStorage.setItem(SESSION_KEY, selectedUser);
-        } catch (err) {}
-        document.open();
-        document.write(decodedSdmHtml);
-        document.close();
+        try { sessionStorage.setItem(SESSION_KEY, selectedUser); } catch (err) {}
+        document.open(); document.write(decodedSdmHtml); document.close();
       }
-
-      // Preload APPS.sdm and LOGOS from ../index.html
       async function preloadWorkspace() {
         try {
           const res = await fetch('../index.html?v=' + Date.now(), { cache: 'no-store' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const text = await res.text();
-
-          const wordMatch = text.match(/word\s*:\s*"(data:image\/[^"]+)"/);
-          const symMatch = text.match(/symbol\s*:\s*"(data:image\/[^"]+)"/);
-          workspaceLogoFallback = (wordMatch && wordMatch[1]) || (symMatch && symMatch[1]) || null;
-
-          // Apply workspace logo fallback if sdm/logo.png wasn't uploaded
-          if (triedCustomLogo && !brandLogo.classList.contains('loaded') && workspaceLogoFallback) {
-            brandLogo.src = workspaceLogoFallback;
-          }
-
           const sdmMatch = text.match(/var\s+APPS\s*=\s*\{\s*sdm\s*:\s*"([A-Za-z0-9+/=]+)"/);
           if (!sdmMatch) throw new Error('SDM module not found');
           decodedSdmHtml = decodeBase64Utf8(sdmMatch[1]);
-
-          syncDot.classList.add('ready');
-          syncText.textContent = 'Portal ready';
-
-          if (pendingSignIn) {
-            setStatus('Opening SDM Portal…', 'ok');
-            setTimeout(launchSdmPortal, 120);
-          }
+          syncDot.classList.add('ready'); syncText.textContent = 'Portal ready';
+          if (pendingSignIn) { setStatus('Opening SDM Portal…', 'ok'); setTimeout(launchSdmPortal, 120); }
         } catch (err) {
-          loadError = err;
-          syncDot.classList.add('error');
-          syncText.textContent = 'Load failed — refresh page';
-          if (pendingSignIn) {
-            pendingSignIn = false;
-            signInBtn.disabled = false;
-            setStatus('Could not load portal. Please refresh and try again.', 'err');
-          }
+          loadError = err; syncDot.classList.add('error'); syncText.textContent = 'Load failed — refresh page';
+          if (pendingSignIn) { pendingSignIn = false; signInBtn.disabled = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
         }
       }
-
       loginForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const enteredPin = pinInputs.map(function (b) { return b.value; }).join('');
         if (enteredPin.length < 4) {
           setStatus('Please enter all 4 digits of your PIN.', 'err');
-          const firstEmpty = pinInputs.find(function (b) { return !b.value; }) || pinInputs[0];
-          firstEmpty.focus();
+          (pinInputs.find(function (b) { return !b.value; }) || pinInputs[0]).focus();
           return;
         }
-
         if (USER_PINS[selectedUser] !== enteredPin) {
           setStatus('Incorrect PIN for ' + selectedUser + '.', 'err');
-          pinRow.classList.remove('shake');
-          void pinRow.offsetWidth;
-          pinRow.classList.add('shake');
-          pinInputs.forEach(function (b) { b.value = ''; });
-          pinInputs[0].focus();
+          pinRow.classList.remove('shake'); void pinRow.offsetWidth; pinRow.classList.add('shake');
+          pinInputs.forEach(function (b) { b.value = ''; }); pinInputs[0].focus();
           return;
         }
-
         signInBtn.disabled = true;
-        if (decodedSdmHtml) {
-          setStatus('Welcome, ' + selectedUser + '! Opening portal…', 'ok');
-          setTimeout(launchSdmPortal, 120);
-        } else if (loadError) {
-          signInBtn.disabled = false;
-          setStatus('Could not load portal. Please refresh and try again.', 'err');
-        } else {
-          pendingSignIn = true;
-          setStatus('PIN verified — finishing portal load…', 'ok');
-        }
+        if (decodedSdmHtml) { setStatus('Welcome, ' + selectedUser + '! Opening portal…', 'ok'); setTimeout(launchSdmPortal, 120); }
+        else if (loadError) { signInBtn.disabled = false; setStatus('Could not load portal. Please refresh and try again.', 'err'); }
+        else { pendingSignIn = true; setStatus('PIN verified — finishing portal load…', 'ok'); }
       });
-
-      pinInputs[0].focus();
-      preloadWorkspace();
+      pinInputs[0].focus(); preloadWorkspace();
     })();
   </script>
 </body>
