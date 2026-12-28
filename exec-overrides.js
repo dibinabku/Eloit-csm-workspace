@@ -8,13 +8,116 @@
     "seethal", "vidhya", "divya", "nibitha", "reshma"
   ];
 
+  var SIDEBAR_COLLAPSE_KEY = "eloit_sidebar_collapsed_v1";
+
+  function injectSidebarToggle() {
+    var header = document.querySelector("#app > header.switcher");
+    if (!header || document.getElementById("exec-sb-toggle")) return;
+    var btn = document.createElement("button");
+    btn.id = "exec-sb-toggle";
+    btn.type = "button";
+    btn.className = "bar-btn";
+    btn.title = "Collapse / Expand left panel";
+    btn.setAttribute("aria-label", "Collapse or expand navigation panel");
+    var isCollapsed = false;
+    try { isCollapsed = localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "1"; } catch (e) {}
+    if (isCollapsed) document.body.classList.add("exec-sb-collapsed");
+    btn.textContent = isCollapsed ? "»" : "« Collapse";
+    btn.addEventListener("click", function () {
+      var collapsed = document.body.classList.toggle("exec-sb-collapsed");
+      btn.textContent = collapsed ? "»" : "« Collapse";
+      try { localStorage.setItem(SIDEBAR_COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (e) {}
+    });
+    var logo = header.querySelector(".logo");
+    if (logo && logo.nextSibling) header.insertBefore(btn, logo.nextSibling);
+    else header.appendChild(btn);
+  }
+
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
     var style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = [
       "#callback-exec-card { display: none !important; }",
-      ".dtc-linkbar { display: none !important; }"
+      ".dtc-linkbar { display: none !important; }",
+      "@media (min-width: 781px) {",
+      "  #app { flex-direction: row !important; align-items: stretch !important; }",
+      "  #app > header.switcher {",
+      "    width: 234px !important;",
+      "    flex: 0 0 234px !important;",
+      "    flex-direction: column !important;",
+      "    align-items: stretch !important;",
+      "    gap: 6px !important;",
+      "    margin: 8px 0 8px 8px !important;",
+      "    padding: 14px 10px 12px !important;",
+      "    border-radius: 16px !important;",
+      "    overflow-y: auto !important;",
+      "    overflow-x: hidden !important;",
+      "    transition: width 0.22s cubic-bezier(.22,1,.36,1), flex-basis 0.22s cubic-bezier(.22,1,.36,1), padding 0.22s ease !important;",
+      "  }",
+      "  #app > header.switcher .logo {",
+      "    display: flex !important;",
+      "    align-items: center !important;",
+      "    gap: 6px !important;",
+      "    margin: 0 0 4px !important;",
+      "    padding: 2px 6px 10px !important;",
+      "    border-bottom: 1px solid var(--g-border) !important;",
+      "    font-size: 13.5px !important;",
+      "    white-space: nowrap !important;",
+      "    overflow: hidden !important;",
+      "  }",
+      "  #exec-sb-toggle {",
+      "    width: 100% !important;",
+      "    justify-content: center !important;",
+      "    font-size: 11.5px !important;",
+      "    padding: 5px 8px !important;",
+      "    margin-bottom: 4px !important;",
+      "    border-radius: 10px !important;",
+      "    opacity: 0.85;",
+      "  }",
+      "  #exec-sb-toggle:hover { opacity: 1; }",
+      "  #app > header.switcher .seg {",
+      "    display: flex !important;",
+      "    flex-direction: column !important;",
+      "    align-items: stretch !important;",
+      "    gap: 4px !important;",
+      "    padding: 0 !important;",
+      "    background: transparent !important;",
+      "    border: none !important;",
+      "    border-radius: 0 !important;",
+      "    overflow: visible !important;",
+      "  }",
+      "  #app > header.switcher .seg .tab {",
+      "    width: 100% !important;",
+      "    justify-content: flex-start !important;",
+      "    text-align: left !important;",
+      "    padding: 10px 12px !important;",
+      "    border-radius: 11px !important;",
+      "    font-size: 13px !important;",
+      "    white-space: nowrap !important;",
+      "  }",
+      "  #app > header.switcher .spacer { flex: 1 1 auto !important; min-height: 10px !important; }",
+      "  #app > header.switcher > .bar-btn { width: 100% !important; justify-content: center !important; border-radius: 10px !important; }",
+      "  #app > header.switcher .user-chip { width: 100% !important; overflow: hidden !important; }",
+      "  #app > header.switcher .user-chip span:last-child { min-width: 0 !important; overflow: hidden !important; }",
+      "  #app > header.switcher .user-chip small { display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }",
+      "  #app > main.frames { flex: 1 1 auto !important; min-width: 0 !important; min-height: 0 !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher { width: 64px !important; flex: 0 0 64px !important; padding: 12px 8px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher .logo { justify-content: center !important; font-size: 0 !important; padding: 2px 0 10px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher .logo span { font-size: 16px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher .seg .tab { font-size: 0 !important; justify-content: center !important; padding: 10px 0 !important; gap: 0 !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher .seg .tab::first-letter { font-size: 17px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher .user-chip { justify-content: center !important; padding: 4px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher .user-chip > span:last-child { display: none !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher > .bar-btn { font-size: 11px !important; padding: 7px 4px !important; overflow: hidden !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher > #latestUsageLink,",
+      "  body.exec-sb-collapsed #app > header.switcher > #logoutBtn { font-size: 0 !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher > #latestUsageLink::before { content: '↗'; font-size: 14px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher > #logoutBtn::before { content: '↵'; font-size: 14px !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher > #themeBtn { font-size: 0 !important; }",
+      "  body.exec-sb-collapsed #app > header.switcher > #themeBtn::first-letter { font-size: 15px !important; }",
+      "}",
+      "@media (max-width: 780px) { #exec-sb-toggle { display: none !important; } }"
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
   }
@@ -181,6 +284,7 @@
 
   function applyOverrides() {
     injectStyles();
+    injectSidebarToggle();
     var card = document.getElementById("callback-exec-card");
     if (card) card.remove();
     var linkbars = document.querySelectorAll(".dtc-linkbar");
