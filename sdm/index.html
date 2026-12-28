@@ -3,71 +3,796 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eloit Innovations | SDM Daily Task &amp; Executive Portal</title>
+  <title>Eloit edisapp — SDM Portal Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: #f4f7fb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 55%, #f8fafc 100%);
       color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #dbe4ef;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+    }
+
+    /* Left Brand & Quotes Panel */
+    .left {
+      padding: 40px 38px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #e2e8f0;
+      gap: 28px;
+    }
+
+    .logo-wrap {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+    .brand-logo {
+      max-width: 220px;
+      max-height: 68px;
+      width: auto;
+      height: auto;
+      display: none;
+      object-fit: contain;
+    }
+    .brand-logo.loaded {
+      display: block;
+    }
+    .logo-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .logo-fallback-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #facc15 0%, #22c55e 52%, #0284c7 100%);
       display: grid;
       place-items: center;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
     }
-    .loader {
-      text-align: center;
-      padding: 28px 32px;
-      border-radius: 16px;
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      width: fit-content;
+      margin-bottom: 14px;
+    }
+    .hero-h1 {
+      font-size: 29px;
+      line-height: 1.18;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #475569;
+      margin: 0;
+    }
+
+    .brand-bar {
+      height: 4px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #facc15 0%, #22c55e 52%, #0284c7 100%);
+    }
+
+    .quote-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-      max-width: 340px;
+      border-radius: 14px;
+      padding: 18px 20px 15px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      position: relative;
     }
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid #e2e8f0;
-      border-top-color: #059669;
-      border-radius: 50%;
-      margin: 0 auto 14px;
-      animation: spin 0.75s linear infinite;
+    .quote-body {
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.35s ease;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 16px; margin: 0 0 6px; font-weight: 700; }
-    p { font-size: 13px; margin: 0; color: #64748b; }
-    .err { color: #dc2626; margin-top: 10px; font-size: 12px; display: none; }
+    .quote-body.fading {
+      opacity: 0;
+    }
+    .quote-text {
+      margin: 12px 0 10px;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 600;
+      color: #1e293b;
+      font-style: italic;
+    }
+    .quote-author {
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .quote-author strong {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .quote-controls {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .quote-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .q-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .q-dot.active {
+      width: 18px;
+      background: linear-gradient(90deg, #16a34a, #0284c7);
+    }
+    .quote-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .q-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      margin-right: 2px;
+    }
+    .q-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .q-btn:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    /* Right Sign-In Panel */
+    .right {
+      padding: 40px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #fbfdff;
+    }
+    .right h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .hint {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .profiles {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .profile-card:hover { border-color: #94a3b8; }
+    .profile-card.selected {
+      border-color: #059669;
+      background: #ecfdf5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .avatar.nb { background: linear-gradient(135deg, #059669, #0284c7); }
+    .avatar.rs { background: linear-gradient(135deg, #2563eb, #0891b2); }
+    .p-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+    .p-role { font-size: 11.5px; color: #64748b; }
+    .p-check {
+      margin-left: auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: transparent;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .profile-card.selected .p-check {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .pin-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .pin-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .pin-box {
+      width: 100%;
+      height: 52px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .pin-box:focus {
+      border-color: #059669;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .pin-row.shake {
+      animation: shake 0.34s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .signin-btn {
+      width: 100%;
+      padding: 12.5px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #16a34a, #0284c7);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    .signin-btn:hover { filter: brightness(1.06); }
+    .signin-btn:active { transform: translateY(1px); }
+    .signin-btn:disabled { opacity: 0.7; cursor: wait; }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 18px;
+      color: #64748b;
+    }
+    .status-msg.err { color: #dc2626; }
+    .status-msg.ok { color: #059669; }
+
+    .footer-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dot-live {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f59e0b;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .dot-live.ready { background: #10b981; }
+    .dot-live.error { background: #ef4444; }
+
+    @media (max-width: 780px) {
+      .stage { padding: 14px 12px; }
+      .shell { grid-template-columns: 1fr; border-radius: 18px; }
+      .left {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 26px 22px 22px;
+        gap: 20px;
+      }
+      .right { padding: 26px 22px 24px; }
+      .hero-h1 { font-size: 23px; }
+      .quote-body { min-height: 82px; }
+    }
   </style>
 </head>
 <body>
-  <div class="loader">
-    <div class="spinner" id="sp"></div>
-    <h1>Eloit SDM Portal</h1>
-    <p id="msg">Loading SDM workspace…</p>
-    <div class="err" id="err"></div>
-  </div>
+  <main class="stage">
+    <section class="shell" aria-label="SDM Portal Sign In">
+      <!-- Left: Brand Showcase + Rotating Quotes -->
+      <div class="left">
+        <div class="logo-wrap">
+          <img id="brandLogo" class="brand-logo" alt="Eloit edisapp" />
+          <div id="logoFallback" class="logo-fallback">
+            <span class="logo-fallback-mark">e</span>
+            <span>Eloit edisapp</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="badge">Service Delivery Management</div>
+          <h1 class="hero-h1">Excellence in Service Delivery</h1>
+          <p class="hero-sub">Sign in to log daily SDM tasks, track school follow-ups, and sync live reports seamlessly.</p>
+        </div>
+
+        <div class="quote-card" id="quoteCard">
+          <div class="brand-bar"></div>
+          <div class="quote-body" id="quoteBody">
+            <p class="quote-text" id="quoteText"></p>
+            <div class="quote-author" id="quoteAuthor"></div>
+          </div>
+          <div class="quote-controls">
+            <div class="quote-dots" id="quoteDots" aria-label="Select quote"></div>
+            <div class="quote-nav">
+              <span class="q-count" id="quoteCount">1 / 10</span>
+              <button class="q-btn" id="prevQuoteBtn" type="button" aria-label="Previous quote">‹</button>
+              <button class="q-btn" id="nextQuoteBtn" type="button" aria-label="Next quote">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Profile & PIN Form -->
+      <div class="right">
+        <h2>Welcome back</h2>
+        <p class="hint">Choose your profile and enter your 4-digit PIN.</p>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="profiles" role="radiogroup" aria-label="Select user profile">
+            <button type="button" class="profile-card selected" data-user="Nibitha Benny" aria-checked="true" role="radio">
+              <span class="avatar nb">NB</span>
+              <span>
+                <div class="p-name">Nibitha Benny</div>
+                <div class="p-role">Service Delivery Manager</div>
+              </span>
+              <span class="p-check" aria-hidden="true">✓</span>
+            </button>
+
+            <button type="button" class="profile-card" data-user="Reshma K Saju" aria-checked="false" role="radio">
+              <span class="avatar rs">RS</span>
+              <span>
+                <div class="p-name">Reshma K Saju</div>
+                <div class="p-role">Service Delivery Manager</div>
+              </span>
+              <span class="p-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+
+          <label class="pin-label" for="pin0">4-digit PIN</label>
+          <div class="pin-row" id="pinRow">
+            <input id="pin0" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 1" />
+            <input id="pin1" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 2" />
+            <input id="pin2" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 3" />
+            <input id="pin3" class="pin-box" type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 4" />
+          </div>
+
+          <button type="submit" class="signin-btn" id="signInBtn">Sign In to SDM Portal</button>
+          <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="footer-note">
+          <span><span class="dot-live" id="syncDot"></span><span id="syncText">Preparing portal…</span></span>
+          <span>Authorized SDM Access</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <script>
-    (async function () {
-      try {
-        var res = await fetch("../index.html?v=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        var html = await res.text();
-        var match = html.match(/sdm\s*:\s*"([A-Za-z0-9+/=]{1000,})"/);
-        if (!match) throw new Error("SDM portal bundle not found.");
-        var bin = atob(match[1]);
-        var bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        var sdmHtml = new TextDecoder("utf-8").decode(bytes);
-        document.open();
-        document.write(sdmHtml);
-        document.close();
-      } catch (e) {
-        document.getElementById("sp").style.display = "none";
-        document.getElementById("msg").textContent = "Unable to load SDM Portal.";
-        var err = document.getElementById("err");
-        err.style.display = "block";
-        err.textContent = e && e.message ? e.message : String(e);
+    (function () {
+      const SESSION_KEY = 'eloit_sdm_logged_in_user_v1';
+      const USER_PINS = {
+        'Nibitha Benny': '1111',
+        'Reshma K Saju': '2222'
+      };
+
+      const QUOTES = [
+        {
+          text: "Quality in a service or product is not what you put into it. It is what the customer gets out of it.",
+          author: "Peter Drucker",
+          role: "Management Consultant"
+        },
+        {
+          text: "Quality is never an accident. It is always the result of intelligent effort.",
+          author: "John Ruskin",
+          role: "Author & Critic"
+        },
+        {
+          text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+          author: "Will Durant",
+          role: "Summarizing Aristotle"
+        },
+        {
+          text: "The key is to set realistic customer expectations, and then not to just meet them, but exceed them—preferably in unexpected and helpful ways.",
+          author: "Richard Branson",
+          role: "Founder of Virgin Group"
+        },
+        {
+          text: "Customers don't expect you to be perfect. They do expect you to fix things when they go wrong.",
+          author: "Donald Porter",
+          role: "Customer Service Expert"
+        },
+        {
+          text: "Your most unhappy customers are your greatest source of learning.",
+          author: "Bill Gates",
+          role: "Co-founder of Microsoft"
+        },
+        {
+          text: "We see our customers as invited guests to a party, and we are the hosts. It's our job to make the customer experience a little bit better.",
+          author: "Jeff Bezos",
+          role: "Founder of Amazon"
+        },
+        {
+          text: "Customer service shouldn't just be a department, it should be the entire company.",
+          author: "Tony Hsieh",
+          role: "Former CEO of Zappos"
+        },
+        {
+          text: "The customer's perception is your reality.",
+          author: "Kate Zabriskie",
+          role: "Customer Service Expert"
+        },
+        {
+          text: "Excellence is not a skill, it's an attitude.",
+          author: "Ralph Marston",
+          role: "Author"
+        }
+      ];
+
+      let selectedUser = 'Nibitha Benny';
+      let quoteIdx = 0;
+      let quoteTimer = null;
+      let pendingSignIn = false;
+      let decodedSdmHtml = null;
+      let workspaceLogoFallback = null;
+      let loadError = null;
+
+      // DOM refs
+      const brandLogo = document.getElementById('brandLogo');
+      const logoFallback = document.getElementById('logoFallback');
+      const quoteCard = document.getElementById('quoteCard');
+      const quoteBody = document.getElementById('quoteBody');
+      const quoteText = document.getElementById('quoteText');
+      const quoteAuthor = document.getElementById('quoteAuthor');
+      const quoteDots = document.getElementById('quoteDots');
+      const quoteCount = document.getElementById('quoteCount');
+      const prevQuoteBtn = document.getElementById('prevQuoteBtn');
+      const nextQuoteBtn = document.getElementById('nextQuoteBtn');
+      const profileCards = Array.from(document.querySelectorAll('.profile-card'));
+      const pinInputs = Array.from(document.querySelectorAll('.pin-box'));
+      const pinRow = document.getElementById('pinRow');
+      const loginForm = document.getElementById('loginForm');
+      const signInBtn = document.getElementById('signInBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      const syncDot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncText');
+
+      // Show optional sdm/logo.png if uploaded, otherwise seamlessly use LOGOS from ../index.html
+      let triedCustomLogo = false;
+      brandLogo.addEventListener('load', function () {
+        brandLogo.classList.add('loaded');
+        logoFallback.style.display = 'none';
+      });
+      brandLogo.addEventListener('error', function () {
+        if (!triedCustomLogo) {
+          triedCustomLogo = true;
+          if (workspaceLogoFallback) {
+            brandLogo.src = workspaceLogoFallback;
+          } else {
+            brandLogo.classList.remove('loaded');
+            logoFallback.style.display = 'inline-flex';
+          }
+        }
+      });
+      brandLogo.src = 'logo.png';
+
+      // Build quote dots
+      QUOTES.forEach(function (_, i) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'q-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', 'Show quote ' + (i + 1));
+        dot.addEventListener('click', function () {
+          showQuote(i);
+          restartQuoteTimer();
+        });
+        quoteDots.appendChild(dot);
+      });
+
+      function renderQuote(i) {
+        const q = QUOTES[i];
+        quoteText.textContent = '\u201C' + q.text + '\u201D';
+        quoteAuthor.innerHTML = '<strong>' + q.author + '</strong> \u2014 ' + q.role;
+        quoteCount.textContent = (i + 1) + ' / ' + QUOTES.length;
+        Array.from(quoteDots.children).forEach(function (dot, idx) {
+          dot.classList.toggle('active', idx === i);
+        });
       }
+
+      function showQuote(nextIdx) {
+        quoteIdx = (nextIdx + QUOTES.length) % QUOTES.length;
+        quoteBody.classList.add('fading');
+        setTimeout(function () {
+          renderQuote(quoteIdx);
+          quoteBody.classList.remove('fading');
+        }, 220);
+      }
+
+      function restartQuoteTimer() {
+        clearInterval(quoteTimer);
+        quoteTimer = setInterval(function () {
+          showQuote(quoteIdx + 1);
+        }, 6000);
+      }
+
+      prevQuoteBtn.addEventListener('click', function () {
+        showQuote(quoteIdx - 1);
+        restartQuoteTimer();
+      });
+      nextQuoteBtn.addEventListener('click', function () {
+        showQuote(quoteIdx + 1);
+        restartQuoteTimer();
+      });
+      quoteCard.addEventListener('mouseenter', function () { clearInterval(quoteTimer); });
+      quoteCard.addEventListener('mouseleave', restartQuoteTimer);
+
+      renderQuote(0);
+      restartQuoteTimer();
+
+      // Profile selection
+      profileCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectedUser = card.getAttribute('data-user');
+          profileCards.forEach(function (c) {
+            const active = c === card;
+            c.classList.toggle('selected', active);
+            c.setAttribute('aria-checked', String(active));
+          });
+          setStatus('');
+          pinInputs[0].focus();
+        });
+      });
+
+      // PIN box UX (auto-advance, backspace, paste, digits only)
+      pinInputs.forEach(function (input, idx) {
+        input.addEventListener('input', function () {
+          input.value = input.value.replace(/\D/g, '').slice(-1);
+          if (input.value && idx < pinInputs.length - 1) {
+            pinInputs[idx + 1].focus();
+          }
+          setStatus('');
+        });
+
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Backspace' && !input.value && idx > 0) {
+            pinInputs[idx - 1].focus();
+            pinInputs[idx - 1].value = '';
+          }
+        });
+
+        input.addEventListener('paste', function (e) {
+          const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+          const digits = text.replace(/\D/g, '').slice(0, 4);
+          if (digits) {
+            e.preventDefault();
+            pinInputs.forEach(function (box, i) {
+              box.value = digits[i] || '';
+            });
+            const focusIdx = Math.min(digits.length, 3);
+            pinInputs[focusIdx].focus();
+          }
+        });
+      });
+
+      function setStatus(msg, type) {
+        statusMsg.textContent = msg;
+        statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
+      }
+
+      function decodeBase64Utf8(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      function launchSdmPortal() {
+        try {
+          sessionStorage.setItem(SESSION_KEY, selectedUser);
+        } catch (err) {}
+        document.open();
+        document.write(decodedSdmHtml);
+        document.close();
+      }
+
+      // Preload APPS.sdm and LOGOS from ../index.html
+      async function preloadWorkspace() {
+        try {
+          const res = await fetch('../index.html?v=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+
+          const wordMatch = text.match(/word\s*:\s*"(data:image\/[^"]+)"/);
+          const symMatch = text.match(/symbol\s*:\s*"(data:image\/[^"]+)"/);
+          workspaceLogoFallback = (wordMatch && wordMatch[1]) || (symMatch && symMatch[1]) || null;
+
+          // Apply workspace logo fallback if sdm/logo.png wasn't uploaded
+          if (triedCustomLogo && !brandLogo.classList.contains('loaded') && workspaceLogoFallback) {
+            brandLogo.src = workspaceLogoFallback;
+          }
+
+          const sdmMatch = text.match(/var\s+APPS\s*=\s*\{\s*sdm\s*:\s*"([A-Za-z0-9+/=]+)"/);
+          if (!sdmMatch) throw new Error('SDM module not found');
+          decodedSdmHtml = decodeBase64Utf8(sdmMatch[1]);
+
+          syncDot.classList.add('ready');
+          syncText.textContent = 'Portal ready';
+
+          if (pendingSignIn) {
+            setStatus('Opening SDM Portal…', 'ok');
+            setTimeout(launchSdmPortal, 120);
+          }
+        } catch (err) {
+          loadError = err;
+          syncDot.classList.add('error');
+          syncText.textContent = 'Load failed — refresh page';
+          if (pendingSignIn) {
+            pendingSignIn = false;
+            signInBtn.disabled = false;
+            setStatus('Could not load portal. Please refresh and try again.', 'err');
+          }
+        }
+      }
+
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const enteredPin = pinInputs.map(function (b) { return b.value; }).join('');
+        if (enteredPin.length < 4) {
+          setStatus('Please enter all 4 digits of your PIN.', 'err');
+          const firstEmpty = pinInputs.find(function (b) { return !b.value; }) || pinInputs[0];
+          firstEmpty.focus();
+          return;
+        }
+
+        if (USER_PINS[selectedUser] !== enteredPin) {
+          setStatus('Incorrect PIN for ' + selectedUser + '.', 'err');
+          pinRow.classList.remove('shake');
+          void pinRow.offsetWidth;
+          pinRow.classList.add('shake');
+          pinInputs.forEach(function (b) { b.value = ''; });
+          pinInputs[0].focus();
+          return;
+        }
+
+        signInBtn.disabled = true;
+        if (decodedSdmHtml) {
+          setStatus('Welcome, ' + selectedUser + '! Opening portal…', 'ok');
+          setTimeout(launchSdmPortal, 120);
+        } else if (loadError) {
+          signInBtn.disabled = false;
+          setStatus('Could not load portal. Please refresh and try again.', 'err');
+        } else {
+          pendingSignIn = true;
+          setStatus('PIN verified — finishing portal load…', 'ok');
+        }
+      });
+
+      pinInputs[0].focus();
+      preloadWorkspace();
     })();
   </script>
 </body>
