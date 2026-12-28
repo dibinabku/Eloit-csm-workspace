@@ -79,7 +79,6 @@
       var st = doc.createElement("style");
       st.id = "sdm-pastel-kpi-style";
       st.textContent = [
-        "#loginGateOverlay { display: none !important; }",
         ".glass-panel:has(#kpiTotalTasks),.glass-panel:has(#dashClosureVal),.glass-panel:has(#sumKpiTasks){background:linear-gradient(135deg,#d1fae5 0%,#f0fdf4 100%)!important;border-color:#a7f3d0!important;border-top:3px solid #10b981!important;}",
         ".glass-panel:has(#kpiTotalHours),.glass-panel:has(#dashSlaVal),.glass-panel:has(#sumKpiHours){background:linear-gradient(135deg,#dbeafe 0%,#f0f9ff 100%)!important;border-color:#bfdbfe!important;border-top:3px solid #0ea5e9!important;}",
         ".glass-panel:has(#dashHygieneVal){background:linear-gradient(135deg,#ede9fe 0%,#f5f3ff 100%)!important;border-color:#ddd6fe!important;border-top:3px solid #8b5cf6!important;}",
@@ -101,24 +100,6 @@
       (doc.head || doc.documentElement).appendChild(st);
     }
 
-    // 2. Inside the main Eloit CSM Workspace, leadership is already signed in:
-    //    auto-activate EXEC session so the redundant old SDM login box never shows.
-    try {
-      var sessionKey = "eloit_sdm_logged_in_user_v1";
-      var currentSession = win.sessionStorage.getItem(sessionKey);
-      if (!currentSession) {
-        win.sessionStorage.setItem(sessionKey, "EXEC");
-        if (typeof win.applyLoginSession === "function") {
-          win.applyLoginSession("EXEC");
-        }
-      }
-      var gate = doc.getElementById("loginGateOverlay");
-      if (gate) gate.style.display = "none";
-      var userBadge = doc.getElementById("loggedInUserBadge");
-      if (userBadge && typeof win.applyLoginSession === "function" && userBadge.classList.contains("hidden")) {
-        win.applyLoginSession(currentSession || "EXEC");
-      }
-    } catch (e) {}
     formatSdmTabDecimals(doc);
     updateSdmSyncTime(doc);
   }
