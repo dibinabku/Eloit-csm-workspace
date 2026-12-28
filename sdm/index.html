@@ -271,7 +271,14 @@
       }
       function patchSdmHtml(rawHtml) {
         const loginUrl = window.location.href.split('#')[0];
-        const hideOldGateStyle = '<style>#loginGate{display:none!important;}</style>';
+        const kpiCardColors = [
+          '.glass-panel:has(#kpiTotalTasks),.glass-panel:has(#dashClosureVal),.glass-panel:has(#execAvgDailyHrs){background:linear-gradient(135deg,#ecfdf5 0%,#ffffff 100%)!important;border-color:#a7f3d0!important;border-top:3px solid #059669!important;}',
+          '.glass-panel:has(#kpiTotalHours),.glass-panel:has(#dashSlaVal),.glass-panel:has(#execAvgMins){background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%)!important;border-color:#bae6fd!important;border-top:3px solid #0284c7!important;}',
+          '.glass-panel:has(#dashHygieneVal),.glass-panel:has(#execTicketRatio){background:linear-gradient(135deg,#f5f3ff 0%,#ffffff 100%)!important;border-color:#ddd6fe!important;border-top:3px solid #7c3aed!important;}',
+          '.glass-panel:has(#kpiOpenTasks),.glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%)!important;border-color:#fde68a!important;border-top:3px solid #f59e0b!important;}',
+          '.glass-panel:has(#kpiIncompleteCount),.glass-panel:has(#dashHighPrioVal){background:linear-gradient(135deg,#fff1f2 0%,#ffffff 100%)!important;border-color:#fecdd3!important;border-top:3px solid #e11d48!important;}'
+        ].join('');
+        const hideOldGateStyle = '<style>#loginGate{display:none!important;}' + kpiCardColors + '</style>';
         const logoutOverride = '<script>(function(){window.logoutPortal=function(){try{sessionStorage.removeItem(' + JSON.stringify(SESSION_KEY) + ');}catch(e){}try{localStorage.removeItem(' + JSON.stringify(REMEMBER_KEY) + ');}catch(e){}window.location.replace(' + JSON.stringify(loginUrl) + ');};})();<\/script>';
         let out = rawHtml;
         if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, hideOldGateStyle + '</head>');
