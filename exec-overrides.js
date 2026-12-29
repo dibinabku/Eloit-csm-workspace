@@ -191,7 +191,18 @@
         "header.topbar .exec-dd-menu #deleteCsmTopBtn:hover { background: #fff1f2 !important; color: #e11d48 !important; }",
         "header.topbar .exec-dd-sep { height: 1px !important; background: #f4eff8 !important; margin: 4px 6px !important; }",
         ".eyebrow { color: #9333ea !important; }",
-        ".panel { border-color: #e4d9ec !important; }"
+        ".panel { border-color: #e4d9ec !important; }",
+        ".metric::after, .metric::before { display: none !important; content: none !important; }",
+        ".metric { transition: translate 0.25s cubic-bezier(0.22,1,0.36,1), scale 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s ease, border-color 0.25s ease !important; }",
+        ".metric:hover { translate: 0 -4px !important; scale: 1.015 !important; }",
+        ".metric:nth-child(4n+1) { background: linear-gradient(135deg,#faf5ff 0%,#ffffff 100%) !important; border: 1px solid #e9d5ff !important; border-top: 3.5px solid #9333ea !important; }",
+        ".metric:nth-child(4n+1):hover { border-color: #9333ea !important; box-shadow: 0 14px 28px -8px rgba(147,51,234,0.24), 0 0 0 3px rgba(147,51,234,0.12) !important; }",
+        ".metric:nth-child(4n+2) { background: linear-gradient(135deg,#f0fdfa 0%,#ffffff 100%) !important; border: 1px solid #99f6e4 !important; border-top: 3.5px solid #0d9488 !important; }",
+        ".metric:nth-child(4n+2):hover { border-color: #0d9488 !important; box-shadow: 0 14px 28px -8px rgba(13,148,136,0.24), 0 0 0 3px rgba(13,148,136,0.12) !important; }",
+        ".metric:nth-child(4n+3) { background: linear-gradient(135deg,#fffbeb 0%,#ffffff 100%) !important; border: 1px solid #fde68a !important; border-top: 3.5px solid #d97706 !important; }",
+        ".metric:nth-child(4n+3):hover { border-color: #d97706 !important; box-shadow: 0 14px 28px -8px rgba(217,119,6,0.24), 0 0 0 3px rgba(217,119,6,0.12) !important; }",
+        ".metric:nth-child(4n+4) { background: linear-gradient(135deg,#fdf2f8 0%,#ffffff 100%) !important; border: 1px solid #fbcfe8 !important; border-top: 3.5px solid #db2777 !important; }",
+        ".metric:nth-child(4n+4):hover { border-color: #db2777 !important; box-shadow: 0 14px 28px -8px rgba(219,39,119,0.24), 0 0 0 3px rgba(219,39,119,0.12) !important; }"
       ].join("\n");
       (doc.head || doc.documentElement).appendChild(st);
     }
