@@ -15,9 +15,46 @@
     style.textContent = [
       "#callback-exec-card { display: none !important; }",
       ".dtc-linkbar { display: none !important; }",
-      "#view-exec [data-go=\"tasks\"] .xv-ring text, #view-exec [data-go=\"calls\"] .xv-ring text, #view-exec [data-go=\"sdm\"] .xv-ring text { font-size: 13.5px !important; }"
+      "#view-exec [data-go=\"tasks\"] .xv-ring text, #view-exec [data-go=\"calls\"] .xv-ring text, #view-exec [data-go=\"sdm\"] .xv-ring text { font-size: 13.5px !important; }",
+      execPastelCss()
     ].join("\n");
     (document.head || document.documentElement).appendChild(style);
+  }
+
+  // Pastel colours for the Executive Overview only. Screen only: print/PDF keeps white cards.
+  // Each tone: [start tint, end tint, border, accent rgb (light), accent rgb (dark), cards]
+  function execPastelCss() {
+    var E = "#view-exec ", K = "#dashboard-kpi-cards > .xv-card", P = ".xv-pulse > .xv-card";
+    var tones = [
+      ["#eeeaff", "#fbfaff", "#d5ccfb", "124,58,237", "167,139,250", [".xv-card", ".xv-slicer"]],
+      ["#e4eeff", "#f8fbff", "#bfd3fe", "37,99,235", "96,165,250", [P + '[data-go="tasks"]', K + ':has(h3 [data-go="tasks"])', ".xv-two:not(#dashboard-kpi-cards) > .xv-card:first-child:has(.xv-go[data-go=\"tasks\"])"]],
+      ["#ffe6ec", "#fff9fa", "#fcc5d3", "225,29,72", "251,113,133", [P + '[data-go="calls"]', K + ':has(h3 [data-go="calls"])', ".xv-card:has(.xv-attn)", ".xv-card:has([data-esc-school])"]],
+      ["#d9f6f0", "#f6fdfb", "#a3e6da", "13,148,136", "45,212,191", [".xv-card.xv-usage-link", "#dashboard-usage-card.xv-card", "#csm-usage-status.xv-card"]],
+      ["#ffeed2", "#fffbf4", "#f8d59a", "180,83,9", "251,191,36", [P + '[data-go="sdm"]', K + ':has(h3 [data-go="sdm"])', ".xv-card:has(#xvSdmPerson)", ".xv-card:has(#xvQuickEscCsm)"]],
+      ["#e0f7e6", "#f8fdf9", "#b4e6c3", "22,163,74", "74,222,128", ["#wa-exec-card.xv-card"]],
+      ["#def3fd", "#f7fcff", "#b0def5", "2,132,199", "56,189,248", ["#daily-tasks-calls-panel.xv-card"]]
+    ];
+    var css = ["@media screen {"];
+    tones.forEach(function (t) {
+      t[5].forEach(function (sel) {
+        css.push(E + sel + " { --px-a: " + t[0] + "; --px-b: " + t[1] + "; --px-bd: " + t[2] + "; --px-rgb: " + t[3] + "; }");
+        css.push('html[data-glass="dark"] ' + E + sel + " { --px-rgb: " + t[4] + "; }");
+      });
+    });
+    var D = 'html[data-glass="dark"] ' + E;
+    css.push(
+      E + ".xv-card, " + E + ".xv-slicer { background: linear-gradient(180deg, var(--px-a) 0, var(--px-b) 150px); border-color: var(--px-bd); }",
+      E + P + " { background: linear-gradient(135deg, var(--px-a), var(--px-b)); }",
+      D + ".xv-card, " + D + ".xv-slicer { background: linear-gradient(180deg, rgba(var(--px-rgb),.17) 0, rgba(var(--px-rgb),.05) 150px), #151a24; border-color: rgba(var(--px-rgb),.30); }",
+      E + ".xv-card:hover { box-shadow: 0 10px 26px rgba(var(--px-rgb),.18); }",
+      E + P + " .xv-ring .bg { stroke: rgba(var(--px-rgb),.16); }",
+      E + ".xv-k, " + E + ".xv-ci, " + E + ".dtc-col, " + E + ".xv-esc-box, " + E + ".xv-review-kpi { background: rgba(255,255,255,.78); border-color: rgba(var(--px-rgb),.18); }",
+      E + ".xv-ci { border-left-color: rgba(var(--px-rgb),.65); }",
+      D + ".xv-k, " + D + ".xv-ci, " + D + ".dtc-col, " + D + ".xv-esc-box, " + D + ".xv-review-kpi { background: rgba(8,11,18,.55); }",
+      "html:not([data-glass=\"dark\"]) " + E + ".xv-tbl th { background: var(--px-a); }",
+      "}"
+    );
+    return css.join("\n");
   }
 
   var lastTasksSyncState = "";
