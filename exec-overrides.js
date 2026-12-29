@@ -164,7 +164,31 @@
         "aside.sidebar .side-link.active .side-icon { background: transparent !important; color: #ffffff !important; }",
         "aside.sidebar .side-link .side-count { margin-left: auto !important; font-size: 11px !important; font-weight: 700 !important; background: #e11d48 !important; color: #ffffff !important; padding: 1.5px 7px !important; border-radius: 999px !important; line-height: 1.35 !important; }",
         "aside.sidebar .side-link.active .side-count { background: #fb7185 !important; color: #ffffff !important; }",
-        "aside.sidebar .sidebar-footer { margin-top: auto !important; padding: 12px 10px 4px !important; border-top: 1px solid #e2e8f0 !important; }"
+        "aside.sidebar .sidebar-footer { margin-top: auto !important; padding: 12px 10px 4px !important; border-top: 1px solid #e2e8f0 !important; }",
+        "header.topbar, header.topbar .topbar-inner, header.topbar .top-actions { overflow: visible !important; }",
+        "header.topbar { background: #ffffff !important; border-bottom: 1px solid #e2e8f0 !important; box-shadow: none !important; }",
+        "header.topbar .topbar-inner { min-height: 60px !important; padding: 10px 18px !important; gap: 14px !important; }",
+        "header.topbar .brand { display: flex !important; align-items: center !important; gap: 11px !important; }",
+        "header.topbar .brand-mark { width: 34px !important; height: 34px !important; border-radius: 9px !important; background: #0f172a !important; color: #ffffff !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.04em !important; box-shadow: none !important; border: none !important; }",
+        "header.topbar .brand h1 { font-size: 14.5px !important; font-weight: 700 !important; color: #0f172a !important; letter-spacing: -0.01em !important; line-height: 1.25 !important; }",
+        "header.topbar .brand p { font-size: 11.5px !important; color: #64748b !important; line-height: 1.3 !important; }",
+        "header.topbar .top-actions { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important; }",
+        "header.topbar .sheet-sync-status { display: inline-flex !important; align-items: center !important; gap: 6px !important; font-size: 12px !important; font-weight: 500 !important; color: #047857 !important; background: #ecfdf5 !important; border: 1px solid #a7f3d0 !important; padding: 5px 10px !important; border-radius: 999px !important; white-space: nowrap !important; box-shadow: none !important; }",
+        "header.topbar .sheet-sync-status .sync-indicator { width: 6.5px !important; height: 6.5px !important; background: #10b981 !important; box-shadow: none !important; }",
+        "header.topbar .top-actions > .btn, header.topbar .exec-dd-trigger { display: inline-flex !important; align-items: center !important; gap: 6px !important; font-size: 12.5px !important; font-weight: 500 !important; color: #334155 !important; background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 8px !important; padding: 6.5px 11px !important; box-shadow: none !important; line-height: 1.2 !important; white-space: nowrap !important; cursor: pointer !important; transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease !important; }",
+        "header.topbar .top-actions > .btn:hover, header.topbar .exec-dd-trigger:hover { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }",
+        "header.topbar #refreshDataButton { padding: 6.5px !important; min-width: 32px !important; justify-content: center !important; }",
+        "header.topbar #addButton { background: #0f172a !important; border-color: #0f172a !important; color: #ffffff !important; font-weight: 600 !important; }",
+        "header.topbar #addButton:hover { background: #1e293b !important; border-color: #1e293b !important; color: #ffffff !important; }",
+        "header.topbar .exec-hdr-ico { width: 14.5px !important; height: 14.5px !important; stroke: currentColor !important; fill: none !important; stroke-width: 1.9 !important; stroke-linecap: round !important; stroke-linejoin: round !important; flex-shrink: 0 !important; display: block !important; }",
+        "header.topbar .exec-hdr-chev { width: 12px !important; height: 12px !important; opacity: 0.7 !important; stroke: currentColor !important; fill: none !important; stroke-width: 2 !important; stroke-linecap: round !important; stroke-linejoin: round !important; }",
+        "header.topbar .exec-dd { position: relative !important; display: inline-block !important; }",
+        "header.topbar .exec-dd-menu { position: absolute !important; top: calc(100% + 6px) !important; right: 0 !important; min-width: 185px !important; background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 10px !important; padding: 5px !important; box-shadow: 0 12px 32px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06) !important; z-index: 9999 !important; display: none !important; }",
+        "header.topbar .exec-dd.open .exec-dd-menu { display: block !important; }",
+        "header.topbar .exec-dd-menu .btn { width: 100% !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 9px !important; padding: 8px 10px !important; border: none !important; border-radius: 7px !important; background: transparent !important; box-shadow: none !important; color: #334155 !important; font-size: 12.5px !important; font-weight: 500 !important; text-align: left !important; cursor: pointer !important; }",
+        "header.topbar .exec-dd-menu .btn:hover { background: #f1f5f9 !important; color: #0f172a !important; }",
+        "header.topbar .exec-dd-menu #deleteCsmTopBtn:hover { background: #fff1f2 !important; color: #e11d48 !important; }",
+        "header.topbar .exec-dd-sep { height: 1px !important; background: #f1f5f9 !important; margin: 4px 6px !important; }"
       ].join("\n");
       (doc.head || doc.documentElement).appendChild(st);
     }
@@ -217,6 +241,84 @@
         });
         sideNav.setAttribute("data-exec-grouped", "1");
       }
+    }
+    var topActions = doc.querySelector("header.topbar .top-actions");
+    if (topActions && !topActions.getAttribute("data-exec-hdr")) {
+      var hIcons = {
+        refresh: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+        manage: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        data: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        chev: '<svg class="exec-hdr-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+        add: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        school: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg>',
+        move: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+        addCsm: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>',
+        delCsm: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+        api: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74.02-1.25.44-1.51 1Z"/></svg>',
+        upload: '<svg class="exec-hdr-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+      };
+      var setBtnLabel = function (id, icon, txt) {
+        var b = doc.getElementById(id);
+        if (!b) return null;
+        b.innerHTML = icon + (txt ? "<span>" + txt + "</span>" : "");
+        return b;
+      };
+      var refBtn = setBtnLabel("refreshDataButton", hIcons.refresh, "");
+      if (refBtn) refBtn.setAttribute("aria-label", "Refresh");
+      var addSchool = setBtnLabel("addSchoolTopBtn", hIcons.school, "+ School");
+      var moveSchool = setBtnLabel("moveSchoolTopBtn", hIcons.move, "Move School");
+      var addCsm = setBtnLabel("addCsmTopBtn", hIcons.addCsm, "+ CSM");
+      var delCsm = setBtnLabel("deleteCsmTopBtn", hIcons.delCsm, "- CSM");
+      var cfgApi = setBtnLabel("configApiButton", hIcons.api, "API Settings");
+      var expBtn = setBtnLabel("exportButton", hIcons.data, "Export CSV");
+      var impBtn = setBtnLabel("importCsvButton", hIcons.upload, "Upload CSV");
+      var addBtn = setBtnLabel("addButton", hIcons.add, "Add tasks");
+
+      var makeDd = function (label, icon, items) {
+        var wrap = doc.createElement("div");
+        wrap.className = "exec-dd";
+        var trig = doc.createElement("button");
+        trig.type = "button";
+        trig.className = "exec-dd-trigger";
+        trig.innerHTML = icon + "<span>" + label + "</span>" + hIcons.chev;
+        var menu = doc.createElement("div");
+        menu.className = "exec-dd-menu";
+        items.forEach(function (it) {
+          if (it === "sep") {
+            var sep = doc.createElement("div");
+            sep.className = "exec-dd-sep";
+            menu.appendChild(sep);
+          } else if (it) {
+            it.addEventListener("click", function () { wrap.classList.remove("open"); });
+            menu.appendChild(it);
+          }
+        });
+        trig.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var wasOpen = wrap.classList.contains("open");
+          var all = doc.querySelectorAll("header.topbar .exec-dd.open");
+          for (var i = 0; i < all.length; i++) all[i].classList.remove("open");
+          if (!wasOpen) wrap.classList.add("open");
+        });
+        wrap.appendChild(trig);
+        wrap.appendChild(menu);
+        return wrap;
+      };
+
+      var manageDd = makeDd("Manage", hIcons.manage, [addSchool, moveSchool, "sep", addCsm, delCsm, "sep", cfgApi]);
+      var dataDd = makeDd("Data", hIcons.data, [expBtn, impBtn]);
+      var syncEl = doc.getElementById("sheetSyncStatus");
+      if (syncEl && refBtn) {
+        syncEl.insertAdjacentElement("afterend", refBtn);
+        refBtn.insertAdjacentElement("afterend", manageDd);
+        manageDd.insertAdjacentElement("afterend", dataDd);
+        if (addBtn) dataDd.insertAdjacentElement("afterend", addBtn);
+      }
+      doc.addEventListener("click", function () {
+        var all = doc.querySelectorAll("header.topbar .exec-dd.open");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("open");
+      });
+      topActions.setAttribute("data-exec-hdr", "1");
     }
     ["categorySummary", "followupReliability"].forEach(function (id) {
       var el = doc.getElementById(id);
