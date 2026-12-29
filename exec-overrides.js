@@ -106,7 +106,11 @@
             : "#10b981";
         dot.style.background = color;
       }
-
+      if (/\d{1,2}:\d{2}/.test(baseTxt)) {
+        var dup = el.querySelector(".xv-sync-time");
+        if (dup) dup.remove();
+        continue;
+      }
       var title = (el.getAttribute("title") || "") + " " + baseTxt;
       var tVal = "";
       if (/task/i.test(title)) tVal = lastTasksSyncLabel;
