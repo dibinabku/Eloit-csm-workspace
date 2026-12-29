@@ -196,7 +196,8 @@
     (function () {
       const SESSION_KEY = 'eloit_sdm_logged_in_user_v1';
       const REMEMBER_KEY = 'eloit_sdm_remembered_user_v1';
-      const CACHE_KEY = 'eloit_sdm_cached_html_v1';
+      const CACHE_KEY = 'eloit_sdm_cached_html_v2';
+  try { localStorage.removeItem('eloit_sdm_cached_html_v1'); } catch (e) {}
       const QUOTE_INTERVAL_MS = 10000;
       const USER_PINS = { 'Nibitha Benny': '1111', 'Reshma K Saju': '2222' };
       const QUOTES = [
