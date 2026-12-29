@@ -364,20 +364,32 @@
 
     var existing = doc.getElementById("callsHeaderSyncTime");
     var pill = existing ? existing.parentElement : null;
+    if (pill && pill.closest && pill.closest("aside, nav")) {
+      existing.remove();
+      existing = null;
+      pill = null;
+    }
     if (!pill) {
       var nodes = doc.querySelectorAll("span, div, button");
+      var candidates = [];
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
         var txt = (el.textContent || "").trim();
         if (txt.length > 40) continue;
-        if (/Sheets\s+Synced/i.test(txt)) {
-          if (!el.querySelector("div") && !el.querySelector("button")) {
-            pill = el;
-            break;
+        if (/Sheets\s+Synced/i.test(txt) && !el.querySelector("div") && !el.querySelector("button")) {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { top: 9999, width: 0 };
+          var inSidebar = !!(el.closest && el.closest("aside, nav"));
+          if (!inSidebar && rect.width > 0) {
+            candidates.push({ el: el, top: rect.top });
           }
         }
       }
+      if (candidates.length) {
+        candidates.sort(function (a, b) { return a.top - b.top; });
+        pill = candidates[0].el;
+      }
     }
+
     if (!pill) return;
 
     var baseTxt = "";
