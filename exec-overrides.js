@@ -20,18 +20,112 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
+  var lastTasksSyncState = "";
+  var lastTasksSyncLabel = "";
+  var lastSdmSyncLabel = "";
+
+  function getSdmSyncLabel(sdmDoc) {
+    if (!sdmDoc) {
+      var f = document.getElementById("frame-sdm");
+      try { sdmDoc = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) {}
+    }
+    if (!sdmDoc) return lastSdmSyncLabel;
+    var src = sdmDoc.getElementById("gsLastSyncTime");
+    if (!src) return lastSdmSyncLabel;
+    var m = (src.textContent || "").trim().match(/Last Sync:\s*(.+)/i);
+    var t = m ? m[1].trim() : "";
+    if (t && !/^never$/i.test(t)) lastSdmSyncLabel = t;
+    return lastSdmSyncLabel;
+  }
+
+  function updateTasksSyncTime() {
+    var frame = document.getElementById("frame-tasks");
+    if (!frame) return;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return;
+    }
+    if (!doc || !doc.body) return;
+    var pill = doc.getElementById("sheetSyncStatus");
+    if (!pill) return;
+
+    var baseTxt = "";
+    for (var i = 0; i < pill.childNodes.length; i++) {
+      var n = pill.childNodes[i];
+      if (n.id === "tasksHeaderSyncTime") continue;
+      baseTxt += n.textContent || "";
+    }
+    baseTxt = baseTxt.trim();
+
+    var nativeMatch = baseTxt.match(/(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)/i);
+    if (nativeMatch) {
+      lastTasksSyncLabel = nativeMatch[1].trim();
+      lastTasksSyncState = "synced";
+      var oldSp = doc.getElementById("tasksHeaderSyncTime");
+      if (oldSp) oldSp.remove();
+      return;
+    }
+
+    var isSynced = /synced|live|connected|updated|ready/i.test(baseTxt) && !/syncing|loading|error|fail|offline/i.test(baseTxt);
+    if (isSynced && (!lastTasksSyncLabel || lastTasksSyncState !== "synced")) {
+      lastTasksSyncLabel = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    }
+    lastTasksSyncState = isSynced ? "synced" : "other";
+
+    var sp = doc.getElementById("tasksHeaderSyncTime");
+    if (!sp) {
+      sp = doc.createElement("span");
+      sp.id = "tasksHeaderSyncTime";
+      sp.style.cssText = "font-size:11px;opacity:0.78;font-weight:500;margin-left:5px;white-space:nowrap;";
+      pill.appendChild(sp);
+    }
+    var next = isSynced && lastTasksSyncLabel ? "· " + lastTasksSyncLabel : "";
+    if (sp.textContent !== next) sp.textContent = next;
+  }
+
   function fixSyncDots() {
+    var sdmTime = getSdmSyncLabel();
     var dots = document.querySelectorAll(".xv-sdot");
     for (var i = 0; i < dots.length; i++) {
-      var dot = dots[i].querySelector("i");
-      if (!dot) continue;
-      var txt = (dots[i].textContent || "").trim();
-      var color = /error|fail|offline/i.test(txt)
-        ? "#ef4444"
-        : /syncing|loading/i.test(txt)
-          ? "#f59e0b"
-          : "#10b981";
-      dot.style.background = color;
+      var el = dots[i];
+      var dot = el.querySelector("i");
+      var baseTxt = "";
+      for (var j = 0; j < el.childNodes.length; j++) {
+        var n = el.childNodes[j];
+        if (n.classList && n.classList.contains("xv-sync-time")) continue;
+        baseTxt += n.textContent || "";
+      }
+      baseTxt = baseTxt.trim();
+      if (dot) {
+        var color = /error|fail|offline/i.test(baseTxt)
+          ? "#ef4444"
+          : /syncing|loading/i.test(baseTxt)
+            ? "#f59e0b"
+            : "#10b981";
+        dot.style.background = color;
+      }
+
+      var title = (el.getAttribute("title") || "") + " " + baseTxt;
+      var tVal = "";
+      if (/task/i.test(title)) tVal = lastTasksSyncLabel;
+      else if (/call/i.test(title)) tVal = lastCallsSyncLabel;
+      else if (/sdm/i.test(title)) tVal = sdmTime;
+
+      var sp = el.querySelector(".xv-sync-time");
+      if (tVal) {
+        if (!sp) {
+          sp = document.createElement("span");
+          sp.className = "xv-sync-time";
+          sp.style.cssText = "font-size:10px;opacity:0.78;font-weight:500;margin-left:3px;white-space:nowrap;";
+          el.appendChild(sp);
+        }
+        var next = "· " + tVal;
+        if (sp.textContent !== next) sp.textContent = next;
+      } else if (sp) {
+        sp.remove();
+      }
     }
   }
 
@@ -423,6 +517,7 @@
     for (var i = 0; i < linkbars.length; i++) {
       linkbars[i].remove();
     }
+    updateTasksSyncTime();
     fixSyncDots();
     cleanTasksFrame();
     sortCallsCsmList();
@@ -461,6 +556,8 @@
     styleSdmFrame();
     formatExecPulseDecimals();
     formatTasksTabDecimals();
+    updateTasksSyncTime();
+    fixSyncDots();
   }, 1500); // Auto-sync SDM Report from Google Sheets every 2 minutes
   function triggerSdmAutoSync() { try { if (document.hidden) return; var f = document.getElementById("frame-sdm"); var win = f && f.contentWindow; if (win && typeof win.autoRefreshShared === "function") { win.autoRefreshShared(); } } catch (e) {} }
   if (!window.__sdmAutoSyncTimer) { window.__sdmAutoSyncTimer = setInterval(triggerSdmAutoSync, 120000); }
