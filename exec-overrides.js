@@ -348,6 +348,61 @@
     if (span.textContent !== next) span.textContent = next;
   }
 
+  var lastCallsSyncState = "";
+  var lastCallsSyncLabel = "";
+
+  function updateCallsSyncTime() {
+    var frame = document.getElementById("frame-calls");
+    if (!frame) return;
+    var doc;
+    try {
+      doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+    } catch (e) {
+      return;
+    }
+    if (!doc || !doc.body) return;
+
+    var existing = doc.getElementById("callsHeaderSyncTime");
+    var pill = existing ? existing.parentElement : null;
+    if (!pill) {
+      var nodes = doc.querySelectorAll("span, div, button");
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var txt = (el.textContent || "").trim();
+        if (txt.length > 40) continue;
+        if (/Sheets\s+Synced/i.test(txt)) {
+          if (!el.querySelector("div") && !el.querySelector("button")) {
+            pill = el;
+            break;
+          }
+        }
+      }
+    }
+    if (!pill) return;
+
+    var baseTxt = "";
+    for (var j = 0; j < pill.childNodes.length; j++) {
+      var n = pill.childNodes[j];
+      if (n.id === "callsHeaderSyncTime") continue;
+      baseTxt += n.textContent || "";
+    }
+    baseTxt = baseTxt.trim();
+
+    var isSynced = /synced|live/i.test(baseTxt) && !/syncing|error|fail|offline/i.test(baseTxt);
+    if (isSynced && (!lastCallsSyncLabel || lastCallsSyncState !== "synced")) {
+      lastCallsSyncLabel = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    }
+    lastCallsSyncState = isSynced ? "synced" : "other";
+
+    if (!existing) {
+      existing = doc.createElement("span");
+      existing.id = "callsHeaderSyncTime";
+      existing.style.cssText = "font-size:11px;opacity:0.8;font-weight:500;margin-left:5px;white-space:nowrap;";
+      pill.appendChild(existing);
+    }
+    var next = isSynced && lastCallsSyncLabel ? "· " + lastCallsSyncLabel : "";
+    if (existing.textContent !== next) existing.textContent = next;
+  }
   function applyOverrides() {
     injectStyles();
     var card = document.getElementById("callback-exec-card");
@@ -359,6 +414,7 @@
     fixSyncDots();
     cleanTasksFrame();
     sortCallsCsmList();
+    updateCallsSyncTime();
     styleSdmFrame();
     formatExecPulseDecimals();
     formatTasksTabDecimals();
@@ -389,6 +445,7 @@
   setInterval(function () {
     cleanTasksFrame();
     sortCallsCsmList();
+    updateCallsSyncTime();
     styleSdmFrame();
     formatExecPulseDecimals();
     formatTasksTabDecimals();
