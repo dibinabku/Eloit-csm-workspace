@@ -119,13 +119,14 @@
 
       var sp = el.querySelector(".xv-sync-time");
       if (tVal) {
+        var shortT = String(tVal).replace(/(\d{1,2}:\d{2}):\d{2}/, "$1");
         if (!sp) {
           sp = document.createElement("span");
           sp.className = "xv-sync-time";
-          sp.style.cssText = "font-size:10px;opacity:0.78;font-weight:500;margin-left:3px;white-space:nowrap;";
+          sp.style.cssText = "white-space:nowrap;";
           el.appendChild(sp);
         }
-        var next = "· " + tVal;
+        var next = " " + shortT;
         if (sp.textContent !== next) sp.textContent = next;
       } else if (sp) {
         sp.remove();
