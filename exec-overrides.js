@@ -149,9 +149,74 @@
       st.id = "tasks-overrides-style";
       st.textContent = [
         "article.panel:has(#categorySummary),",
-        "article.panel:has(#followupReliability) { display: none !important; }"
+        "article.panel:has(#followupReliability) { display: none !important; }",
+        "aside.sidebar { padding: 14px 12px !important; display: flex !important; flex-direction: column !important; }",
+        "aside.sidebar .sidebar-label { display: none !important; }",
+        "aside.sidebar .side-nav { display: flex !important; flex-direction: column !important; gap: 14px !important; margin: 0 !important; padding: 0 !important; }",
+        "aside.sidebar .exec-nav-group { display: flex !important; flex-direction: column !important; gap: 2px !important; }",
+        "aside.sidebar .exec-nav-group-title { font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.09em !important; text-transform: uppercase !important; color: #94a3b8 !important; padding: 0 10px 5px !important; line-height: 1.2 !important; }",
+        "aside.sidebar .side-link { display: flex !important; align-items: center !important; gap: 10px !important; width: 100% !important; box-sizing: border-box !important; padding: 8.5px 10px !important; border-radius: 8px !important; border: none !important; border-left: none !important; background: transparent !important; box-shadow: none !important; color: #475569 !important; font-size: 13.5px !important; font-weight: 500 !important; line-height: 1.3 !important; text-decoration: none !important; transition: background 0.14s ease, color 0.14s ease !important; }",
+        "aside.sidebar .side-link::before, aside.sidebar .side-link::after { display: none !important; content: none !important; }",
+        "aside.sidebar .side-link:hover { background: #f1f5f9 !important; color: #0f172a !important; }",
+        "aside.sidebar .side-link.active { background: #0f172a !important; color: #ffffff !important; font-weight: 600 !important; box-shadow: none !important; }",
+        "aside.sidebar .side-link .side-icon { width: 17px !important; height: 17px !important; min-width: 17px !important; flex: 0 0 17px !important; padding: 0 !important; margin: 0 !important; border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: currentColor !important; font-size: 0 !important; }",
+        "aside.sidebar .side-link .side-icon svg { width: 17px !important; height: 17px !important; stroke: currentColor !important; fill: none !important; stroke-width: 1.9 !important; stroke-linecap: round !important; stroke-linejoin: round !important; display: block !important; }",
+        "aside.sidebar .side-link.active .side-icon { background: transparent !important; color: #ffffff !important; }",
+        "aside.sidebar .side-link .side-count { margin-left: auto !important; font-size: 11px !important; font-weight: 700 !important; background: #e11d48 !important; color: #ffffff !important; padding: 1.5px 7px !important; border-radius: 999px !important; line-height: 1.35 !important; }",
+        "aside.sidebar .side-link.active .side-count { background: #fb7185 !important; color: #ffffff !important; }",
+        "aside.sidebar .sidebar-footer { margin-top: auto !important; padding: 12px 10px 4px !important; border-top: 1px solid #e2e8f0 !important; }"
       ].join("\n");
       (doc.head || doc.documentElement).appendChild(st);
+    }
+    var sideNav = doc.querySelector("aside.sidebar .side-nav");
+    if (sideNav && !sideNav.getAttribute("data-exec-grouped")) {
+      var navIcons = {
+        overview: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        analytics: '<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+        performance: '<svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+        "team-summary": '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        inactive: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        "task-log": '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+        support: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+      };
+      var navGroups = [
+        { title: "Insights", pages: ["overview", "analytics"] },
+        { title: "Team", pages: ["performance", "team-summary", "inactive"] },
+        { title: "Operations", pages: ["task-log", "support"] }
+      ];
+      var linkMap = {};
+      var allLinks = sideNav.querySelectorAll(".side-link[data-page]");
+      for (var li = 0; li < allLinks.length; li++) {
+        var lnk = allLinks[li];
+        var pg = lnk.getAttribute("data-page");
+        linkMap[pg] = lnk;
+        var icoEl = lnk.querySelector(".side-icon");
+        if (icoEl && navIcons[pg] && !icoEl.getAttribute("data-exec-icon")) {
+          icoEl.innerHTML = navIcons[pg];
+          icoEl.setAttribute("data-exec-icon", "1");
+        }
+      }
+      if (allLinks.length > 0) {
+        navGroups.forEach(function (g) {
+          var gWrap = doc.createElement("div");
+          gWrap.className = "exec-nav-group";
+          var gTitle = doc.createElement("div");
+          gTitle.className = "exec-nav-group-title";
+          gTitle.textContent = g.title;
+          gWrap.appendChild(gTitle);
+          g.pages.forEach(function (pg) {
+            if (linkMap[pg]) {
+              gWrap.appendChild(linkMap[pg]);
+              delete linkMap[pg];
+            }
+          });
+          sideNav.appendChild(gWrap);
+        });
+        Object.keys(linkMap).forEach(function (pg) {
+          sideNav.appendChild(linkMap[pg]);
+        });
+        sideNav.setAttribute("data-exec-grouped", "1");
+      }
     }
     ["categorySummary", "followupReliability"].forEach(function (id) {
       var el = doc.getElementById(id);
@@ -199,6 +264,56 @@
         ".glass-panel:has(#dashClosureVal):hover .relative,.glass-panel:has(#dashSlaVal):hover .relative,.glass-panel:has(#dashHygieneVal):hover .relative,.glass-panel:has(#dashHighPrioVal):hover .relative{scale:1.07!important;}"
       ].join("\n");
       (doc.head || doc.documentElement).appendChild(st);
+    }
+    var sideNav = doc.querySelector("aside.sidebar .side-nav");
+    if (sideNav && !sideNav.getAttribute("data-exec-grouped")) {
+      var navIcons = {
+        overview: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        analytics: '<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+        performance: '<svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+        "team-summary": '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        inactive: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        "task-log": '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+        support: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+      };
+      var navGroups = [
+        { title: "Insights", pages: ["overview", "analytics"] },
+        { title: "Team", pages: ["performance", "team-summary", "inactive"] },
+        { title: "Operations", pages: ["task-log", "support"] }
+      ];
+      var linkMap = {};
+      var allLinks = sideNav.querySelectorAll(".side-link[data-page]");
+      for (var li = 0; li < allLinks.length; li++) {
+        var lnk = allLinks[li];
+        var pg = lnk.getAttribute("data-page");
+        linkMap[pg] = lnk;
+        var icoEl = lnk.querySelector(".side-icon");
+        if (icoEl && navIcons[pg] && !icoEl.getAttribute("data-exec-icon")) {
+          icoEl.innerHTML = navIcons[pg];
+          icoEl.setAttribute("data-exec-icon", "1");
+        }
+      }
+      if (allLinks.length > 0) {
+        navGroups.forEach(function (g) {
+          var gWrap = doc.createElement("div");
+          gWrap.className = "exec-nav-group";
+          var gTitle = doc.createElement("div");
+          gTitle.className = "exec-nav-group-title";
+          gTitle.textContent = g.title;
+          gWrap.appendChild(gTitle);
+          g.pages.forEach(function (pg) {
+            if (linkMap[pg]) {
+              gWrap.appendChild(linkMap[pg]);
+              delete linkMap[pg];
+            }
+          });
+          sideNav.appendChild(gWrap);
+        });
+        Object.keys(linkMap).forEach(function (pg) {
+          sideNav.appendChild(linkMap[pg]);
+        });
+        sideNav.setAttribute("data-exec-grouped", "1");
+      }
     }
 
     try {
