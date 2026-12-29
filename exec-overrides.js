@@ -265,56 +265,6 @@
       ].join("\n");
       (doc.head || doc.documentElement).appendChild(st);
     }
-    var sideNav = doc.querySelector("aside.sidebar .side-nav");
-    if (sideNav && !sideNav.getAttribute("data-exec-grouped")) {
-      var navIcons = {
-        overview: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-        analytics: '<svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-        performance: '<svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
-        "team-summary": '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-        inactive: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-        "task-log": '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-        support: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
-      };
-      var navGroups = [
-        { title: "Insights", pages: ["overview", "analytics"] },
-        { title: "Team", pages: ["performance", "team-summary", "inactive"] },
-        { title: "Operations", pages: ["task-log", "support"] }
-      ];
-      var linkMap = {};
-      var allLinks = sideNav.querySelectorAll(".side-link[data-page]");
-      for (var li = 0; li < allLinks.length; li++) {
-        var lnk = allLinks[li];
-        var pg = lnk.getAttribute("data-page");
-        linkMap[pg] = lnk;
-        var icoEl = lnk.querySelector(".side-icon");
-        if (icoEl && navIcons[pg] && !icoEl.getAttribute("data-exec-icon")) {
-          icoEl.innerHTML = navIcons[pg];
-          icoEl.setAttribute("data-exec-icon", "1");
-        }
-      }
-      if (allLinks.length > 0) {
-        navGroups.forEach(function (g) {
-          var gWrap = doc.createElement("div");
-          gWrap.className = "exec-nav-group";
-          var gTitle = doc.createElement("div");
-          gTitle.className = "exec-nav-group-title";
-          gTitle.textContent = g.title;
-          gWrap.appendChild(gTitle);
-          g.pages.forEach(function (pg) {
-            if (linkMap[pg]) {
-              gWrap.appendChild(linkMap[pg]);
-              delete linkMap[pg];
-            }
-          });
-          sideNav.appendChild(gWrap);
-        });
-        Object.keys(linkMap).forEach(function (pg) {
-          sideNav.appendChild(linkMap[pg]);
-        });
-        sideNav.setAttribute("data-exec-grouped", "1");
-      }
-    }
 
     try {
       var sessionKey = "eloit_sdm_logged_in_user_v1";
