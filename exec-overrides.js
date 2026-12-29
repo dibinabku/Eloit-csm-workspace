@@ -409,6 +409,22 @@
         win.applyLoginSession(currentSession || "EXEC");
       }
     } catch (e) {}
+    try {
+      if (win && !win.__sdmIdTombstonePatched && typeof win.taskFingerprint === "function") {
+        win.__sdmIdTombstonePatched = true;
+        win.taskFingerprint = function (t) {
+          var tid = t && t.id != null ? String(t.id).trim().toLowerCase() : "";
+          if (tid) return "id:" + tid;
+          var d = typeof win.normalizeDateStr === "function" ? win.normalizeDateStr(t && t.date) : (t && t.date);
+          return [d, t && t.taskId, t && t.details, t && t.name].map(function (v) { return String(v || "").trim().toLowerCase(); }).join("|");
+        };
+        var oldT = JSON.parse(win.localStorage.getItem("eloit_sdm_deleted_v1") || "[]");
+        if (Array.isArray(oldT)) {
+          var cleanT = oldT.filter(function (f) { return typeof f === "string" && f.indexOf("id:") === 0; });
+          if (cleanT.length !== oldT.length) win.localStorage.setItem("eloit_sdm_deleted_v1", JSON.stringify(cleanT));
+        }
+      }
+    } catch (e) {}
     formatSdmTabDecimals(doc);
     updateSdmSyncTime(doc);
   }
