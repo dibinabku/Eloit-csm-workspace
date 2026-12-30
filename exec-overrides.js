@@ -1694,6 +1694,10 @@
     callsFrame.addEventListener("load", styleCallsFrame);
     callsFrame.addEventListener("load", buildCallsLook);
   }
+  // Executive Overview: new look with tabs (exec-look.js). If it does not load, the earlier page shows.
+  var execLook = document.createElement("script");
+  execLook.src = "exec-look.js?v=1";
+  document.head.appendChild(execLook);
   var sdmFrame = document.getElementById("frame-sdm");
   if (sdmFrame) {
     sdmFrame.addEventListener("load", styleSdmFrame);
