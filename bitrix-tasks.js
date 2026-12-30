@@ -7,7 +7,7 @@
   var KEY = "eloit_bitrix_connect_v1", OPEN = "eloit_bitrix_open_v1", THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ROLES = [["", "All my roles"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
-  var data = null, more = false, base = "", syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, NONE = "(no project)";
+  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, NONE = "(no project)";
   var get = function (s, k) { try { return s.getItem(k) || ""; } catch (e) { return ""; } }, put = function (s, k, v) { try { if (v) s.setItem(k, v); else s.removeItem(k); return true; } catch (e) { return false; } };
   var conn = function () { try { var c = JSON.parse(get(localStorage, KEY)); return c && c.url && c.code ? c : null; } catch (e) { return null; } };
   var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -99,12 +99,12 @@
     var c = conn();
     if (!c || busy) return;
     busy = true; bar();
-    var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 60000);
+    var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 150000);
     fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code }), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok) throw { said: (d && d.error) || "No answer from the Google script" };
-        data = (d.tasks || []).map(tidy); more = !!d.more; base = /^https:\/\//.test(d.base || "") ? d.base : ""; syncedAt = Date.now(); error = "";
+        data = (d.tasks || []).map(tidy); since = when(d.since); more = !!d.more; base = /^https:\/\//.test(d.base || "") ? d.base : ""; syncedAt = Date.now(); error = "";
       })
       .catch(function (e) { error = e && e.said ? e.said : "Could not reach the Google script. Check the link and that it is deployed for Anyone."; })
       .then(function () { clearTimeout(t); busy = false; if (after) after(!error); draw(true); });
@@ -165,7 +165,7 @@
     var rest = data.filter(function (t) { return (!role || t.roles.indexOf(role) >= 0) && (!who || t.who === who) && (!find || [t.title, t.who, t.by, t.project, t.id].join(" ").toLowerCase().indexOf(find) >= 0); }), list = proj ? rest.filter(function (t) { return (t.project || NONE) === proj; }) : rest;
     var op = list.filter(isOpen), lt = op.filter(late), soon = op.filter(function (t) { var d = dueOf(t); return d === "today" || d === "week"; }), done = list.filter(function (t) { return t.s === 5; }), month = done.filter(function (t) { return t.closed && t.closed.getTime() >= midnight() - 29 * DAY; });
     q(".bt-hero h2").textContent = !list.length ? "No tasks match" : !op.length ? "Nothing open. All tasks here are completed" : lt.length ? n0(lt.length) + (lt.length === 1 ? " task is" : " tasks are") + " past the deadline" : "Nothing is past its deadline";
-    q(".bt-hero .bt-note").textContent = n0(list.length) + (list.length === 1 ? " task" : " tasks") + " from Bitrix" + (more ? ". Only the newest tasks are shown, older ones are left out" : "");
+    q(".bt-hero .bt-note").textContent = n0(list.length) + (list.length === 1 ? " task" : " tasks") + " from Bitrix" + (since ? ", created since " + since.getDate() + " " + MON[since.getMonth()] + " " + since.getFullYear() : "") + (more ? ". Only the newest tasks are shown, older ones are left out" : "");
     q(".bt-stats").innerHTML = [["open", "Open tasks", op.length, n0(op.filter(function (t) { return t.s === 3; }).length) + " in progress"], ["late", "Overdue", lt.length, lt.length ? "Oldest: " + dmy(lt.slice().sort(function (a, b) { return a.dl - b.dl; })[0].dl) : "Nothing overdue"], ["soon", "Due in 7 days", soon.length, n0(soon.filter(function (t) { return dueOf(t) === "today"; }).length) + " due today"], ["done", "Completed", done.length, n0(month.length) + " in the last 30 days"]]
       .map(function (x) { return '<button type="button" class="bt-stat" data-view="' + x[0] + '"><span>' + x[1] + "</span><b>" + n0(x[2]) + "</b><small>" + x[3] + "</small></button>"; }).join("");
     var one = function (attr, key, label, n, max, cl, sel) { return '<button type="button" class="bt-bar" ' + attr + '="' + esc(key) + '" aria-pressed="' + sel + '" title="' + esc(label) + '"><span>' + esc(label) + '</span><i class="' + cl + '" style="width:' + (n / (max || 1) * 100).toFixed(1) + '%"></i><b>' + n0(n) + "</b></button>"; };
