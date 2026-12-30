@@ -847,7 +847,7 @@
       "#app{position:relative;flex-direction:row;--nv-bg:#fff;--nv-line:#e4e8ef;--nv-tx:#1f2937;--nv-mute:#5b6778;--nv-hover:#f6f7fa;--nv-on:#eef1f6;--nv-ontx:#0f172a;--nv-onbd:transparent;--nv-ic:#4338ca}",
       'html[data-glass="dark"] #app,html.nav-dark #app{--nv-bg:#0d1320;--nv-line:#1e2737;--nv-tx:#c6d0de;--nv-mute:#94a3b8;--nv-hover:#151d2c;--nv-on:#0f2f38;--nv-ontx:#a5f3fc;--nv-onbd:#1f6070;--nv-ic:#67e8f9}',
       "#app>.switcher{flex:0 0 232px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;margin:0;padding:14px 12px;border:0;border-right:1px solid var(--nv-line);border-radius:0;box-shadow:none;background:var(--nv-bg);animation:none;overflow-y:auto;overflow-x:hidden;position:relative}",
-      "#app>.switcher .logo{display:block;margin:0 -12px 10px;padding:4px 48px 16px 20px;border-bottom:1px solid var(--nv-line);font-size:15px;font-weight:700;color:var(--nv-ontx);white-space:nowrap}",
+      "#app>.switcher .logo{display:block;margin:0 -12px 10px;padding:4px 44px 14px 14px;border-bottom:1px solid var(--nv-line);font-size:14px;font-weight:700;color:var(--nv-ontx);white-space:nowrap}",
       "#navToggle{display:grid;place-items:center;position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--nv-mute);cursor:pointer}",
       "#navToggle:hover{background:var(--nv-hover);color:var(--nv-tx)}",
       "#app .seg{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;border-radius:0;background:none;overflow:visible;flex:0 0 auto}",
@@ -914,7 +914,54 @@
     document.documentElement.classList.toggle("nav-dark", dark);
   }
 
+  // Principal Calls: show its own menu as tabs under the page header, so there is only one side panel
+  function styleCallsFrame() {
+    var f = document.getElementById("frame-calls"), doc;
+    try { doc = f && f.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head || doc.getElementById("calls-tabs-style")) return;
+    var st = doc.createElement("style");
+    st.id = "calls-tabs-style";
+    st.textContent = [
+      "@media screen{",
+      "body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto 1fr!important}",
+      "body>header{grid-column:1!important;grid-row:1!important}",
+      "body>.sidebar{grid-column:1!important;grid-row:2!important;position:static!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 16px!important;border:0!important;border-bottom:1px solid var(--g-line)!important;border-radius:0!important;box-shadow:none!important;flex-direction:row;overflow-x:auto}",
+      "body>.filter-ribbon{grid-column:1!important;grid-row:3!important}",
+      "body>main{grid-column:1!important;grid-row:4!important}",
+      ".sidebar-brand,.sidebar-label,.sidebar-footer,.sidebar .side-icon{display:none!important}",
+      ".sidebar nav{flex-direction:row!important}",
+      ".sidebar nav button{width:auto!important;white-space:nowrap!important;padding:8px 14px!important}",
+      ".sidebar nav button.on{box-shadow:none!important;border-color:var(--g-accent)!important}",
+      "}"
+    ].join("\n");
+    doc.head.appendChild(st);
+  }
+
+  // Edisapp cloud logo: browser tab icon and panel heading
+  function applyLogo() {
+    var url = new URL("assets/edisapp-cloud.png", location.href).href;
+    if (!document.querySelector('link[rel="icon"]')) {
+      var link = document.createElement("link");
+      link.rel = "icon";
+      link.type = "image/png";
+      link.href = url;
+      document.head.appendChild(link);
+    }
+    var mark = document.querySelector("#app > .switcher .logo > span");
+    if (mark && !mark.querySelector("img")) {
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = "";
+      img.style.cssText = "display:block;width:26px;height:26px";
+      mark.textContent = "";
+      mark.style.cssText = "vertical-align:middle;margin-right:4px;animation:none";
+      mark.appendChild(img);
+    }
+  }
+
   buildLeftPanel();
+  applyLogo();
+  styleCallsFrame();
   var navSeg = document.querySelector("#app .seg");
   if (navSeg) new MutationObserver(syncNavTheme).observe(navSeg, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
   injectStyles();
@@ -934,6 +981,7 @@
   var callsFrame = document.getElementById("frame-calls");
   if (callsFrame) {
     callsFrame.addEventListener("load", sortCallsCsmList);
+    callsFrame.addEventListener("load", styleCallsFrame);
   }
   var sdmFrame = document.getElementById("frame-sdm");
   if (sdmFrame) {
@@ -941,6 +989,7 @@
   }
   setInterval(function () {
     syncNavTheme();
+    styleCallsFrame();
     cleanTasksFrame();
     sortCallsCsmList();
     updateCallsSyncTime();
