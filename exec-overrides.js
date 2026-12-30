@@ -962,6 +962,34 @@
     doc.head.appendChild(st);
   }
 
+  // Task entry tables: hide Remarks and Result. Remarks reappears if an old draft already holds text in it,
+  // and a row that fails to save is marked red, because Result was the only place that showed it.
+  function trimTaskEntry() {
+    var f = document.getElementById("frame-tasks"), doc;
+    try { doc = f && f.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head || !doc.getElementById("bulkTaskRows") || doc.getElementById("tasks-entry-style")) return;
+    var css = [];
+    [["bulkTaskRows", 10, 12], ["inlineBulkRows", 9, 10]].forEach(function (t) {
+      var table = "table:has(> #" + t[0] + ")";
+      var noText = table + ":not(:has([data-field=\"remarks\"]:not(:placeholder-shown)))";
+      css.push(noText + " tr > :nth-child(" + t[1] + ")," + table + " tr > :nth-child(" + t[2] + "){display:none!important}");
+      var body = doc.getElementById(t[0]);
+      if (!body) return;
+      new MutationObserver(function () {
+        body.querySelectorAll("tr[data-school]").forEach(function (row) {
+          var r = row.querySelector(".bulk-result");
+          row.classList.toggle("bulk-row-failed", !!r && r.textContent.trim() === "Failed");
+        });
+      }).observe(body, { childList: true, subtree: true, characterData: true });
+    });
+    css.push("tr.bulk-row-failed > td{background:rgba(225,29,72,.10)!important}");
+    css.push("tr.bulk-row-failed > .bulk-school::after{content:\"Not saved. Try again.\";display:block;margin-top:4px;color:#e11d48;font-size:11px;font-weight:700}");
+    var st = doc.createElement("style");
+    st.id = "tasks-entry-style";
+    st.textContent = css.join("\n");
+    doc.head.appendChild(st);
+  }
+
   // Edisapp cloud logo: browser tab icon and panel heading
   function applyLogo() {
     var url = new URL("assets/edisapp-cloud.png", location.href).href;
@@ -988,6 +1016,7 @@
   applyLogo();
   styleCallsFrame();
   styleTasksMenu();
+  trimTaskEntry();
   var navSeg = document.querySelector("#app .seg");
   if (navSeg) new MutationObserver(syncNavTheme).observe(navSeg, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
   injectStyles();
@@ -1004,6 +1033,7 @@
   if (tasksFrame) {
     tasksFrame.addEventListener("load", cleanTasksFrame);
     tasksFrame.addEventListener("load", styleTasksMenu);
+    tasksFrame.addEventListener("load", trimTaskEntry);
   }
   var callsFrame = document.getElementById("frame-calls");
   if (callsFrame) {
@@ -1019,6 +1049,7 @@
     styleCallsFrame();
     cleanTasksFrame();
     styleTasksMenu();
+    trimTaskEntry();
     sortCallsCsmList();
     updateCallsSyncTime();
     styleSdmFrame();
