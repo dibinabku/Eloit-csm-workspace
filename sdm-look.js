@@ -666,6 +666,57 @@ html body.sl header.sticky{position:static}
     p.querySelectorAll('td[style*="16, 185, 129"],td[style*="16,185,129"]').forEach(function (n) { n.style.background = n.style.background.replace(/16,\s*185,\s*129/, "124,92,255"); });
   }
 
+  // ---------------------------------------------------------------- one entry per ticket per day
+  // The app used to find any earlier entry with the same ticket number, move it to the new date and add the time to it.
+  // Yesterday's record was lost, and one delete removed both days. Now each day keeps its own entry.
+  function field(id) { return String($(id).value || "").trim(); }
+  function realTicket(v) { v = low(v); return v && v !== "na" ? v : ""; }
+  function sameTicket(ticket, name) { return tasks.filter(function (t) { return low(t.taskId) === ticket && (!name || low(t.name) === low(name)); }).sort(newestFirst); }
+
+  window.prefillExistingTicket = function (value) {
+    var ticket = realTicket(value), me = person();
+    if (!ticket) return;
+    var old = sameTicket(ticket, me || field("entryName"))[0] || sameTicket(ticket)[0];
+    if (!old) return;
+    if (!me && old.name) ensureOptionAndSelect("entryName", old.name);
+    [["entryDetails", "details"], ["entryRemarks", "remarks"]].forEach(function (x) { if (old[x[1]] && !field(x[0])) $(x[0]).value = old[x[1]]; });
+    [["entryStatus", "status"], ["entryWorkType", "workType"], ["entryProject", "project"], ["entryPriority", "priority"]].forEach(function (x) { if (old[x[1]]) $(x[0]).value = old[x[1]]; });
+    if (old.dueDate) $("entryDueDate").value = normalizeDateStr(old.dueDate);
+    showToast("Details filled from ticket #" + old.taskId + " (" + formatShortDateLabel(old.date) + "). This will be saved as its own entry for the date you choose.", "info");
+  };
+
+  window.handleQuickTaskSubmit = function (e) {
+    e.preventDefault();
+    var staff = person() || field("entryName") || (currentWorkspace !== "ALL" ? currentWorkspace : lists.staff[0]);
+    var date = normalizeDateStr(field("entryDate")) || getTodayDateStr(), number = field("entryTaskId"), ticket = realTicket(number);
+    var hours = normalizeHoursInput($("entryTimeSpent").value), status = $("entryStatus").value;
+    var mine = ticket ? sameTicket(ticket, staff) : [], sameDay = mine.filter(function (t) { return day(t) === date; })[0], saved;
+    if (sameDay) { // the same ticket twice on one day: add the time to that day's entry
+      saved = sameDay;
+      saved.details = field("entryDetails") || saved.details;
+      saved.timeSpent = minsToHM(hmMinutes(saved.timeSpent) + hmMinutes(hours));
+      saved.status = status;
+      [["workType", "entryWorkType"], ["project", "entryProject"], ["priority", "entryPriority"], ["remarks", "entryRemarks"]].forEach(function (x) { saved[x[0]] = field(x[1]) || saved[x[0]]; });
+      saved.dueDate = normalizeDateStr(field("entryDueDate")) || saved.dueDate;
+    } else {
+      saved = { id: generateNextTaskId(), name: staff, date: date, taskId: number, details: field("entryDetails"), timeSpent: hours, status: status, workType: field("entryWorkType"), project: field("entryProject"), priority: field("entryPriority") || "Medium", dueDate: normalizeDateStr(field("entryDueDate")), remarks: field("entryRemarks") };
+      tasks.unshift(saved);
+      setTombstones(getTombstones().filter(function (f) { return f !== taskFingerprint(saved); }));
+    }
+    // Completing a ticket also completes this person's earlier open entries for it. Their dates and hours do not change.
+    var closed = status === "Completed" ? mine.filter(function (t) { return t !== saved && !done(t) && day(t) <= date; }) : [];
+    closed.forEach(function (t) { t.status = "Completed"; });
+    lastHighlightedTaskId = saved.id;
+    currentPage = 1;
+    saveTasksToStorage();
+    pushSingleTaskToGoogleSheet(sameDay ? "update" : "create", { task: saved });
+    closed.forEach(function (t) { pushSingleTaskToGoogleSheet("update", { task: t }); });
+    ["entryTaskId", "entryDetails", "entryTimeSpent", "entryDueDate", "entryRemarks"].forEach(function (id) { $(id).value = ""; });
+    ensureOptionAndSelect("entryName", currentWorkspace !== "ALL" ? currentWorkspace : staff);
+    if (!gsWebAppUrl) showToast(sameDay ? "Time added to the " + formatShortDateLabel(date) + " entry for ticket #" + saved.taskId + "." : "Added " + saved.id + " for " + staff + ".", "success");
+    renderAll();
+  };
+
   // ---------------------------------------------------------------- hook into the app
   function wrap(name, after, around) {
     var old = window[name];
