@@ -449,8 +449,25 @@
         }
       }
     } catch (e) {}
+    repairSdmCharts(win, doc);
     formatSdmTabDecimals(doc);
     updateSdmSyncTime(doc);
+  }
+
+  // SDM charts need Chart.js from a CDN. If that download failed, load our own copy and redraw.
+  // Keep in step with chartRepair in sdm/index.html.
+  function repairSdmCharts(win, doc) {
+    if (!win || win.Chart || doc.readyState !== "complete" || typeof win.renderDashboard !== "function") return;
+    if (win.__chartRepairAt && Date.now() - win.__chartRepairAt < 15000) return;
+    win.__chartRepairAt = Date.now();
+    var sc = doc.createElement("script");
+    sc.src = new URL("vendor/chart-4.4.1.umd.js", location.href).href;
+    sc.onload = function () {
+      var dash = doc.getElementById("view-dashboard");
+      if (win.Chart && dash && !dash.classList.contains("hidden")) win.renderDashboard();
+    };
+    sc.onerror = function () { sc.remove(); };
+    doc.head.appendChild(sc);
   }
 
   function csmSortBucket(name) {
