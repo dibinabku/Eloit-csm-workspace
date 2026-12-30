@@ -9,7 +9,7 @@
   window.__execLook = true;
 
   var P = "linear-gradient(90deg,#a893ff,#7c5cff)", T = "linear-gradient(90deg,#19b59c,#5fd9c2)", A = "linear-gradient(90deg,#f5a524,#ffc861)", B = "linear-gradient(90deg,#7c5cff,#2b9be6)", RED = "#f0605f";
-  var TABS = [["today", "Overview"], ["schools", "Schools"], ["team", "Team"], ["modules", "Modules"], ["reviews", "Reviews and reports"]];
+  var TABS = [["today", "Overview"], ["schools", "Schools"], ["whatsapp", "WhatsApp"], ["team", "Team"], ["modules", "Modules"], ["reviews", "Reviews and reports"]];
   var showKpi = false, showPack = false, showAll = false, dayPick = "", scroll = 0, acts = [], allTimeNames = null, riskNames = [];
 
   function $(id) { return document.getElementById(id); }
@@ -77,10 +77,8 @@ button.xl-b:hover{background:var(--s)}
 #xl-body,#xl-mid,#xl-end{display:flex!important;flex-direction:column;gap:13px}#xl-mid,#xl-end{padding:0 24px 13px}
 #xl-main{order:1}#xvInsightsPack{order:2}#xl-mid{order:3}#dashboard-kpi-cards{order:4}#xl-end{order:5}#view-exec.xl>.xv-card:not(#xvInsightsPack){order:6}#view-exec.xl>.xv-focusbar{order:1}
 .xl-sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:15px;padding-top:15px;border-top:2px solid var(--e)}.xl-sec h2{margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.02em;color:var(--i)}.xl-sec p{margin:0;font-size:14px;color:var(--m)!important}
+.xl-age{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
 .xl-row.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-.xl-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 20px;border:1px solid var(--e);border-radius:18px;background:linear-gradient(110deg,var(--h1),var(--h2) 52%,var(--h3))}
-.xl-hero h2{margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.02em}.xl-hero p{margin:2px 0 0;color:var(--m)!important}
-.xl-ring{display:flex;align-items:center;gap:11px;flex:none}.xl-ring svg{transform:rotate(-90deg)}.xl-ring b{display:block;font-size:18px;line-height:1.2}.xl-ring span{font-size:12px}
 .xl-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .xl-cards.eight{grid-template-columns:repeat(4,1fr)}
 .xl-part .xl-card{min-width:0;text-align:left;padding:11px 13px;border:1px solid var(--e);border-radius:15px}.xl-part .xl-card:hover{border-color:var(--k)}
@@ -127,11 +125,11 @@ html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color
 #view-exec.xl>.xv-focusbar{margin:14px 24px 13px}#view-exec.xl>.xv-focusbar.xl-on{display:flex}
 #view-exec.xl .xv-focusbar .xv-btn{min-height:42px;border-color:var(--e);background:var(--c);color:var(--i)}
 }
-@media screen and (min-width:1290px){.xl-cards.eight{grid-template-columns:repeat(8,1fr)}}
+@media screen and (min-width:1290px){.xl-cards.eight{grid-template-columns:1fr 1.16fr repeat(6,1fr)}}
 @media screen and (max-width:760px){
 #xl-top{position:static}#xl-bar,#xl-tabs{padding-left:14px;padding-right:14px}#xl-main{padding:12px 12px}#xl-mid,#xl-end{padding:0 12px 13px}
 .xl-cards,.xl-cards.eight{grid-template-columns:repeat(2,minmax(0,1fr))}
-.xl-hero{flex-wrap:wrap;gap:10px;padding:12px 15px}.xl-hero h2{font-size:18px}.xl-k{padding:16px 14px}
+.xl-k{padding:16px 14px}
 .xl-part .xl-al{grid-template-columns:46px minmax(0,1fr)}.xl-al>.xl-src{display:none}
 #xl-menu{right:auto;left:0}
 #view-exec.xl>:is(.xv-card,#dashboard-kpi-cards){margin-left:12px;margin-right:12px}#view-exec.xl>.xv-card{padding:16px 14px}
@@ -198,12 +196,9 @@ html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color
   // ------------------------------------------------------------------ small building blocks
   function pill(t, c, k) { return '<span class="xl-pill" style="background:var(--t' + c + ");color:var(" + k + ')">' + t + "</span>"; }
   function level(n) { return n > 1 ? pill(n, 4, "--red") : n ? pill(n, 3, "--amb") : pill(0, 2, "--grn"); }
-  function hero(h, p, v, l, f) {
-    return '<section class="xl-hero" id="xl-s-today"><div><h2>' + h + "</h2><p>" + p + '</p></div><div class="xl-ring"><svg viewBox="0 0 58 58" width="58" height="58" aria-hidden="true"><circle cx="29" cy="29" r="24" fill="none" stroke="#f5a524" stroke-width="7"/><circle cx="29" cy="29" r="24" fill="none" stroke="var(--ok)" stroke-width="7" stroke-dasharray="150.8" stroke-dashoffset="' + (150.8 * (1 - Math.max(0, Math.min(1, f || 0)))).toFixed(1) + '"/></svg><div><b>' + v + "</b><span>" + l + "</span></div></div></section>";
-  }
   function section(id, title, line) { return '<div class="xl-sec" id="xl-s-' + id + '"><h2>' + title + "</h2><p>" + line + "</p></div>"; }
   function cards(list) {
-    return '<section class="xl-cards' + (list.length === 8 ? " eight" : "") + '">' + list.map(function (c) {
+    return '<section class="xl-cards' + (list.length === 8 ? ' eight" id="xl-s-today' : "") + '">' + list.map(function (c) {
       return '<button type="button" class="xl-card"' + on(c[5]) + ' style="background:linear-gradient(135deg,var(--t' + c[3] + '),var(--c) 130%)"><span style="color:var(' + c[4] + ')">' + c[0] + "</span><b>" + c[1] + "</b><small>" + c[2] + "</small></button>";
     }).join("") + "</section>";
   }
@@ -296,17 +291,14 @@ html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color
   function lastCall(D, r) { var m = r.call.match(/(\d{4}-\d\d-\d\d)/); return m ? Math.max(0, Math.round((new Date(iso(0)) - new Date(m[1])) / 864e5)) : -1; }
   function callText(D, n) { return n < 0 ? (D.range ? "None in these dates" : "Never") : n === 0 ? "Today" : pl(n, "day") + " ago"; }
   function escalate(r) { return '<button type="button" class="xl-b"' + on(function () { var b = qa(".xv-nudge[data-esc-school]")[r.i]; if (b) b.click(); }) + ' aria-label="Escalate ' + esc(r.name) + '">Escalate</button>'; }
-  function change(a, b, time) { return Math.abs(a - b) < 0.01 ? "Same as last week" : '<span style="display:inline;font-size:inherit" class="xl-' + (a > b ? "up" : "dn") + '">' + (a > b ? "up" : "down") + "</span>, was " + (time ? hm(b) : b); }
+  function change(a, b, time) { return Math.abs(a - b) < 0.01 ? "Same as last week" : '<span style="display:inline;font-size:inherit" class="xl-' + (a > b ? "up" : "dn") + '">' + (a > b ? "up" : "down") + "</span>, was " + (time ? hm(b >= 10 ? Math.round(b) : b) : b); }
   function rangeNote(D) { return D.range ? none("Health counts only calls inside the dates you chose. Choose All time for the true score.") : ""; }
 
   function today(D) {
-    var topLate = D.team.slice().sort(function (a, b) { return b.late - a.late; })[0], first = D.reg[0];
-    var h = !D.ready ? "Loading your numbers" : D.risk || D.over ? [D.risk ? pl(D.risk, "school is", "schools are") + " at risk" : "", D.over ? pl(D.over, "follow-up is", "follow-ups are") + " overdue" : ""].filter(Boolean).join(", and ") : "Nothing urgent right now";
-    var p = !D.ready ? "This takes a few seconds." : [first ? "Start with " + esc(first.name) + " (" + esc(first.csm) + ")." : "", topLate && topLate.late ? esc(topLate.n) + " has the most overdue follow-ups (" + topLate.late + ")." : ""].join(" ").trim() || "All follow-ups are on time.";
     var w = D.week, crit = D.esc.filter(function (e) { return e.severity === "Critical"; }).length;
-    var html = hero(h, p, pct(D.done, D.total), "tasks completed", D.total ? D.done / D.total : 0) + cards([
+    var html = cards([
       ["Tasks completed", pct(D.done, D.total), D.done + " of " + D.total, 0, "--blu", function () { openTab("tasks"); }],
-      ["Connected", pct(D.conn, D.schools), D.conn + " of " + D.schools + " schools", 4, "--red", function () { openTab("calls"); }],
+      ["Principal Connected", pct(D.conn, D.schools), D.conn + " of " + D.schools + " schools", 4, "--red", function () { openTab("calls"); }],
       ["Usability score", D.use || "Not ready", esc(D.useT) + (D.useC[2] ? ", " + (D.useC[1] === "▲" ? "up " : "down ") + D.useC[2] : ""), 2, "--grn", function () { press(".xv-usage-link"); }],
       ["SDM completed", pct(D.sdm.done, D.sdm.all), D.sdm.done + " of " + D.sdm.all, 3, "--amb", function () { openTab("sdm"); }],
       ["Tasks this week", w[0][1], change(w[0][1], w[0][2]), 1, "--k", function () { go("team"); }],
@@ -333,7 +325,7 @@ html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color
     return section("modules", "Modules", "The main numbers from each module. Select Open to go there.") + '<section class="xl-row four">' + snap("Task Management", function () { openTab("tasks"); }, [["Open", D.open], ["Overdue", D.over], ["Time logged", hm(D.hours)], ["Tasks per CSM", esc(D.perCsm)]]) +
       snap("Principal Calls", function () { openTab("calls"); }, [["Calls logged", D.calls], ["Call back", D.back], ["Not reachable", D.nr], [D.range ? "Schools not called" : "Never called", D.never]]) +
       snap("SDM Report", function () { openTab("sdm"); }, [["On time", pct(D.sdm.all - D.sdm.late, D.sdm.all)], ["High priority closed", pct(D.sdm.hp, D.sdm.hpAll)], ["Overdue", D.sdm.late], ["Linked to a ticket", pct(D.sdm.tick, D.sdm.tickAll)]]) +
-      snap("WhatsApp Activity", function () { openTab("whatsapp"); }, [["Active groups", D.wa.active + " of " + D.wa.all], ["Silent 30+ days", D.wa.quiet], ["No activity date", D.wa.unknown], ["Silent 60+ days", D.wa.bands[3] || 0]]) + "</section>" +
+      snap("Usage", function () { press(".xv-usage-link"); }, [["Usability score", D.use || "Not ready"], ["Below 40% usage", D.low], ["Schools improved", D.up], ["Schools declined", D.down]]) + "</section>" +
       more("Show every number from each module", "Hide the module numbers", showKpi, function () { showKpi = !showKpi; paint(); });
   }
   function more(a, b, open, fn) { return '<div><button type="button" class="xl-b" aria-expanded="' + open + '"' + on(fn) + ">" + (open ? b : a) + "</button></div>"; }
@@ -372,13 +364,24 @@ html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color
     var chips = function (l, c, k) { return l.length ? '<div class="xl-chips">' + l.slice(0, 10).map(function (n) { return pill(esc(n), c, k); }).join("") + (l.length > 10 ? '<span class="xl-n">and ' + (l.length - 10) + " more</span>" : "") + "</div>" : '<span class="xl-n">None</span>'; };
     var ch = '<div class="xl-k"><h2>What changed</h2>' + (D.prev ? '<div class="xl-n">Compared with ' + nice(D.prev) + "</div><h3>Newly at risk</h3>" + chips(D.fresh, 4, "--red") + "<h3>Recovered</h3>" + chips(D.back2, 2, "--grn") : none(D.range || D.csm ? "Choose All time and All CSMs to compare with last week." : "The comparison starts once this browser has a saved list that is 6 days old.")) +
       "<h3>Low usage, now improving</h3>" + (D.better.length ? table(["School", "Before", "Now"], D.better.slice(0, 4).map(function (r) { return [esc(r[0]), esc(r[2]), '<b class="xl-up">' + esc(r[3]) + "</b>"]; }), 260) : '<span class="xl-n">None in the latest usage report</span>') + "</div>";
-    var b = D.wa.bands, wa = '<div class="xl-k"><div class="xl-hd"><h2>WhatsApp group activity</h2><button type="button" class="xl-b"' + on(function () { openTab("whatsapp"); }) + ' aria-label="Open WhatsApp Activity">Open</button></div><div class="xl-n">' + pl(D.wa.all, "group") + ", by days since the last message</div>" + (D.wa.all ? '<div style="margin-top:12px">' + bars([["0 to 7 days", b[0] || 0, T], ["8 to 29 days", b[1] || 0, B], ["30 to 59 days", b[2] || 0, A], ["60+ days", b[3] || 0, RED], ["No date", D.wa.unknown, "#c9c5da"]]) + "</div>" : none("No WhatsApp report in this browser yet.")) + "</div>";
     var un = D.alerts.filter(function (a) { return a.key === "unmatched-task-schools"; })[0];
     var fix = '<div class="xl-k"><h2>Data to fix</h2><div class="xl-n">These can make the numbers wrong</div><div style="margin-top:6px">' + [
       [un ? un.n : 0, "Unknown school names", "Used in tasks" + (D.match ? ". " + D.match + " of tasks match a school" : ""), "Map names", function () { press("#xvOpenNameMapperBtn"); }],
       [D.silent, "Schools with no calls or tasks", "In the last 30 days", "See list", D.silent ? alertGo(D, "silent-active-schools") : null],
       [D.impl, "Schools being set up", "Not counted in usage", "", null]].map(function (r) { return '<div class="xl-al">' + pill(r[0], r[0] && r[3] ? 3 : 5, r[0] && r[3] ? "--amb" : "--m") + "<span><b>" + r[1] + '</b><span class="xl-n">' + r[2] + "</span></span>" + (r[4] ? '<button type="button" class="xl-b"' + on(r[4]) + ">" + r[3] + "</button>" : "<span></span>") + "</div>"; }).join("") + "</div></div>";
-    return html + '<section class="xl-row three">' + ch + wa + fix + "</section>";
+    return html + '<section class="xl-row">' + ch + fix + "</section>";
+  }
+
+  function whatsapp(D) {
+    var w = D.wa, b = w.bands, parts = [["Active", w.active, "#19b59c"], ["Inactive", w.quiet, RED], ["No activity date", w.unknown, "#a9a4c0"]];
+    var openWa = function () { openTab("whatsapp"); }, band = function (n) { return function () { var e = q('#wa-exec-card .wa-band[data-band="' + n + '"]'); if (e) e.click(); else openWa(); }; };
+    return section("whatsapp", "WhatsApp group activity", w.all ? "Current status. The date and CSM filters do not change it." : "No WhatsApp report in this browser yet.") + cards([
+      ["Groups monitored", w.all, "School groups", 0, "--blu", openWa],
+      ["Active", w.active, "Under 30 days", 2, "--grn", openWa],
+      ["Inactive", w.quiet, "30+ days", 4, "--red", openWa],
+      ["Days unavailable", w.unknown, "No activity date", 5, "--m", openWa]]) +
+      '<section class="xl-row"><div class="xl-k"><div class="xl-hd"><h2>Active and inactive groups</h2><button type="button" class="xl-b"' + on(openWa) + ' aria-label="Open WhatsApp Activity">Open</button></div><div class="xl-sp">' + parts.map(function (x) { return x[1] ? '<span style="flex:' + x[1] + ";background:" + x[2] + '"></span>' : ""; }).join("") + '</div><div class="xl-key" style="margin-top:10px">' + parts.map(function (x) { return '<span><i style="background:' + x[2] + '"></i>' + x[0] + " " + x[1] + (w.all ? " (" + pct(x[1], w.all) + ")" : "") + "</span>"; }).join("") + "</div></div>" +
+      '<div class="xl-k"><div class="xl-hd"><h2>Inactivity age</h2><span class="xl-n">Days since the last message</span></div><div class="xl-age">' + [["0 to 7 days", 0, 2, "--grn"], ["8 to 29 days", 8, 3, "--amb"], ["30 to 59 days", 30, 4, "--red"], ["60+ days", 60, 4, "--red"]].map(function (x, i) { return '<button type="button" class="xl-card"' + on(band(x[1])) + ' style="background:linear-gradient(135deg,var(--t' + x[2] + '),var(--c) 130%)"><span style="color:var(' + x[3] + ')">' + x[0] + "</span><b>" + (b[i] || 0) + "</b></button>"; }).join("") + "</div></div></section>";
   }
 
   function reviews(D) {
@@ -439,7 +442,7 @@ html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color
     [["xl-from", D.from], ["xl-to", D.to]].forEach(function (x) { var e = $(x[0]); if (e && document.activeElement !== e) e.value = x[1]; });
     qa("[data-preset-x]", main).forEach(function (b) { var o = q('.xv-slicer .xv-pill[data-preset="' + b.getAttribute("data-preset-x") + '"]'), is = !!o && o.classList.contains("on"); b.classList.toggle("on", is); b.setAttribute("aria-pressed", String(is)); });
     acts = [];
-    put($("xl-body"), today(D) + schools(D) + team(D));
+    put($("xl-body"), today(D) + schools(D) + whatsapp(D) + team(D));
     put(mid, modules(D));
     put(end, reviews(D));
     mark();
