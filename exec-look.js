@@ -119,6 +119,7 @@ button.xl-b:hover{background:var(--s)}
 #view-exec.xl .xv-card .xv-pill.on{background:#5b3fd6;border-color:#5b3fd6;color:#fff}
 #view-exec.xl .xv-card .xv-go{min-height:32px;color:var(--k);font-size:13px}
 #view-exec.xl .xv-card :is(.xv-tbl-wrap,.xv-tbl td){border-color:var(--l)}#view-exec.xl .xv-card .xv-tbl{font-size:13.5px}#view-exec.xl .xv-card .xv-tbl th{background:var(--s)}
+html[data-glass=dark] #view-exec.xl .wa-pill{background:var(--s)!important;color:var(--i)!important}
 #view-exec.xl .xv-badge{padding:3px 10px;font-size:12px}#view-exec.xl .xv-b-crit{background:var(--t4);color:var(--red)}#view-exec.xl .xv-b-warn{background:var(--t3);color:var(--amb)}#view-exec.xl .xv-b-ok{background:var(--t2);color:var(--grn)}
 #view-exec.xl>.xv-focusbar{margin:14px 24px 13px}#view-exec.xl>.xv-focusbar.xl-on{display:flex}
 #view-exec.xl .xv-focusbar .xv-btn{min-height:42px;border-color:var(--e);background:var(--c);color:var(--i)}
