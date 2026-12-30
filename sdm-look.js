@@ -666,9 +666,10 @@ html body.sl header.sticky{position:static}
     p.querySelectorAll('td[style*="16, 185, 129"],td[style*="16,185,129"]').forEach(function (n) { n.style.background = n.style.background.replace(/16,\s*185,\s*129/, "124,92,255"); });
   }
 
-  // ---------------------------------------------------------------- one entry per ticket per day
-  // The app used to find any earlier entry with the same ticket number, move it to the new date and add the time to it.
-  // Yesterday's record was lost, and one delete removed both days. Now each day keeps its own entry.
+  // ---------------------------------------------------------------- adding never changes another entry
+  // Rule: "Add task" always makes a new row. It must never look for an earlier entry and change it, not even for the
+  // same ticket on the same day. Entries were lost that way twice. Only Edit, the status list and Delete change an
+  // existing entry, and only the one that was chosen.
   function field(id) { return String($(id).value || "").trim(); }
   function realTicket(v) { v = low(v); return v && v !== "na" ? v : ""; }
   function sameTicket(ticket, name) { return tasks.filter(function (t) { return low(t.taskId) === ticket && (!name || low(t.name) === low(name)); }).sort(newestFirst); }
@@ -685,36 +686,118 @@ html body.sl header.sticky{position:static}
     showToast("Details filled from ticket #" + old.taskId + " (" + formatShortDateLabel(old.date) + "). This will be saved as its own entry for the date you choose.", "info");
   };
 
+  // Each entry gets an ID that no other open page can also give out (two people may add at the same moment)
+  var CH = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  function code(n) { var r = new Uint32Array(n), o = ""; crypto.getRandomValues(r); for (var i = 0; i < n; i++) o += CH[r[i] % CH.length]; return o; }
+  window.generateNextTaskId = function () {
+    var max = 1000, used = {}, id;
+    tasks.forEach(function (t) { var m = String(t.id || "").match(/^SDM-(\d{1,7})/i); if (m) max = Math.max(max, +m[1]); used[low(t.id)] = 1; });
+    do { id = "SDM-" + (max + 1) + "-" + code(5); } while (used[low(id)]);
+    return id;
+  };
+
   window.handleQuickTaskSubmit = function (e) {
     e.preventDefault();
     var staff = person() || field("entryName") || (currentWorkspace !== "ALL" ? currentWorkspace : lists.staff[0]);
-    var date = normalizeDateStr(field("entryDate")) || getTodayDateStr(), number = field("entryTaskId"), ticket = realTicket(number);
-    var hours = normalizeHoursInput($("entryTimeSpent").value), status = $("entryStatus").value;
-    var mine = ticket ? sameTicket(ticket, staff) : [], sameDay = mine.filter(function (t) { return day(t) === date; })[0], saved;
-    if (sameDay) { // the same ticket twice on one day: add the time to that day's entry
-      saved = sameDay;
-      saved.details = field("entryDetails") || saved.details;
-      saved.timeSpent = minsToHM(hmMinutes(saved.timeSpent) + hmMinutes(hours));
-      saved.status = status;
-      [["workType", "entryWorkType"], ["project", "entryProject"], ["priority", "entryPriority"], ["remarks", "entryRemarks"]].forEach(function (x) { saved[x[0]] = field(x[1]) || saved[x[0]]; });
-      saved.dueDate = normalizeDateStr(field("entryDueDate")) || saved.dueDate;
-    } else {
-      saved = { id: generateNextTaskId(), name: staff, date: date, taskId: number, details: field("entryDetails"), timeSpent: hours, status: status, workType: field("entryWorkType"), project: field("entryProject"), priority: field("entryPriority") || "Medium", dueDate: normalizeDateStr(field("entryDueDate")), remarks: field("entryRemarks") };
-      tasks.unshift(saved);
-      setTombstones(getTombstones().filter(function (f) { return f !== taskFingerprint(saved); }));
-    }
-    // Completing a ticket also completes this person's earlier open entries for it. Their dates and hours do not change.
-    var closed = status === "Completed" ? mine.filter(function (t) { return t !== saved && !done(t) && day(t) <= date; }) : [];
-    closed.forEach(function (t) { t.status = "Completed"; });
-    lastHighlightedTaskId = saved.id;
+    var number = field("entryTaskId"), ticket = realTicket(number), status = $("entryStatus").value;
+    var entry = { id: generateNextTaskId(), name: staff, date: normalizeDateStr(field("entryDate")) || getTodayDateStr(), taskId: number, details: field("entryDetails"), timeSpent: normalizeHoursInput($("entryTimeSpent").value), status: status, workType: field("entryWorkType"), project: field("entryProject"), priority: field("entryPriority") || "Medium", dueDate: normalizeDateStr(field("entryDueDate")), remarks: field("entryRemarks") };
+    var open = ticket && status === "Completed" ? sameTicket(ticket, staff).filter(function (t) { return !done(t); }).length : 0;
+    tasks.unshift(entry);
+    lastHighlightedTaskId = entry.id;
     currentPage = 1;
     saveTasksToStorage();
-    pushSingleTaskToGoogleSheet(sameDay ? "update" : "create", { task: saved });
-    closed.forEach(function (t) { pushSingleTaskToGoogleSheet("update", { task: t }); });
+    pushSingleTaskToGoogleSheet("create", { task: entry });
     ["entryTaskId", "entryDetails", "entryTimeSpent", "entryDueDate", "entryRemarks"].forEach(function (id) { $(id).value = ""; });
     ensureOptionAndSelect("entryName", currentWorkspace !== "ALL" ? currentWorkspace : staff);
-    if (!gsWebAppUrl) showToast(sameDay ? "Time added to the " + formatShortDateLabel(date) + " entry for ticket #" + saved.taskId + "." : "Added " + saved.id + " for " + staff + ".", "success");
+    if (!gsWebAppUrl) showToast("Added " + entry.id + " for " + staff + ".", "success");
+    if (open) showToast(plural(open, "earlier entry", "earlier entries") + " for ticket #" + number + (open === 1 ? " is" : " are") + " still open. Complete " + (open === 1 ? "it" : "them") + " from the list if the work is finished.", "info");
     renderAll();
+  };
+
+  // Older rows can share one ID. The sheet changes the first row with that ID, so an edit could replace the wrong entry.
+  // Give each of them its own ID on the page, and remember what the row looked like in the sheet.
+  function separateIds() {
+    var by = {};
+    tasks.forEach(function (t) { var k = low(t.id); (by[k] = by[k] || []).push(t); });
+    Object.keys(by).forEach(function (k) {
+      if (by[k].length < 2) return;
+      by[k].forEach(function (t, i) {
+        var was = { id: t.id, name: t.name, date: t.date, taskId: t.taskId, details: t.details, _rowIndex: t._rowIndex };
+        Object.defineProperty(t, "__was", { value: was, writable: true, configurable: true });
+        was.twin = by[k].some(function (o) { return o !== t && low(o.details) === low(t.details); });
+        t.id = was.id + "-R" + (t._rowIndex || i + 1);
+      });
+    });
+  }
+  var send = window.pushSingleTaskToGoogleSheet;
+  function toSheet(body, blind) { return fetch(gsWebAppUrl, { method: "POST", mode: blind ? "no-cors" : "cors", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); }
+  async function ask(body) { var d = await (await toSheet(body)).json(); if (!d || d.status !== "ok") throw new Error("no clear reply"); return d; }
+  function told(message, bad) {
+    updateGoogleSheetsUIState(bad ? "error" : "connected", message);
+    if (!bad && $("gsLastSyncTime")) $("gsLastSyncTime").textContent = "Last Sync: " + new Date().toLocaleTimeString();
+    showToast(message, bad ? "error" : "success");
+  }
+  // The app used to send again whenever the reply was unclear. For a delete that could remove a second, similar entry,
+  // and for a new entry it could save it twice. These check before they send again.
+  async function sheetAdd(t) {
+    updateGoogleSheetsUIState("syncing");
+    try { await ask({ action: "create", task: t }); }
+    catch (e) {
+      var there = null;
+      try { var all = JSON.parse(await (await fetch(gsWebAppUrl, { cache: "no-store" })).text()); there = all.tasks.some(function (x) { return low(x.id) === low(t.id); }); } catch (e2) {}
+      if (there === false) { try { await ask({ action: "create", task: t }); there = true; } catch (e3) {} }
+      if (!there) {
+        try { if (there === null) await toSheet({ action: "create", task: t }, true); else throw e; }
+        catch (e4) { told("Not saved to the Google Sheet. Check your internet before you refresh, or this entry may be lost.", true); return false; }
+        updateGoogleSheetsUIState("connected", "Sent to Google Sheets."); showToast("Sent to the Google Sheet. Press Refresh to check it.", "info"); return false;
+      }
+    }
+    told("Saved " + t.id + " to Google Sheets.");
+    return true;
+  }
+  async function sheetDelete(first, second, victim) {
+    updateGoogleSheetsUIState("syncing");
+    try {
+      var d = await ask({ action: "delete", id: first.id, task: first.task });
+      if (!(d.deleted > 0) && second) { // not found by ID: only a row that has no ID in the sheet may be taken instead
+        var all = JSON.parse(await (await fetch(gsWebAppUrl, { cache: "no-store" })).text()), hit = all.tasks.filter(function (x) { return !low(x.id) && low(x.name) === low(second.name) && normalizeDateStr(x.date) === normalizeDateStr(second.date) && low(x.taskId) === low(second.taskId) && low(x.details) === low(second.details); })[0];
+        if (hit) d = await ask({ action: "delete", id: "none", task: { taskId: hit.taskId, details: hit.details, _rowIndex: hit._rowIndex } });
+      }
+      if (victim) setTombstones(getTombstones().filter(function (f) { return f !== taskFingerprint(victim); }));
+      told(d.deleted > 0 ? "Deleted from Google Sheets." : "This entry was already gone from the Google Sheet.");
+      return true;
+    } catch (e) { told("The Google Sheet did not confirm the delete. Press Refresh to check it.", true); return false; }
+  }
+  window.pushSingleTaskToGoogleSheet = async function (action, data) {
+    var t = data && data.task, was = t && t.__was;
+    if (!gsWebAppUrl || !t) return send(action, data);
+    var exact = was || t, row = { name: exact.name, date: exact.date, taskId: exact.taskId, details: exact.details };
+    if (action === "create") return sheetAdd(t);
+    if (action === "delete" && was) return sheetDelete({ id: "none", task: row }, null, t); // found by staff, date, ticket and text together
+    if (action === "delete") return sheetDelete({ id: data.id, task: { details: t.details } }, row, t);
+    if (action !== "update" || !was) return send(action, data);
+    if (was.twin) {
+      showToast("Not saved, to protect your data: another entry has the same ID and the same text. Delete the copy you do not need, or change it in the Google Sheet.", "error");
+      return syncFromGoogleSheet(false);
+    }
+    t.__was = null;
+    t.id = generateNextTaskId(); // save the changed entry as its own row first; take away the old row only when that is confirmed
+    saveTasksToStorage();
+    row._rowIndex = was._rowIndex;
+    if (await sheetAdd(t)) return sheetDelete({ id: was.id, task: row }, null, null);
+  };
+
+  // A delete that the sheet has not confirmed is remembered. It must match the whole entry, so it can never remove another one.
+  window.__sdmIdTombstonePatched = true;
+  window.taskFingerprint = function (t) { return "id:" + [t && t.id, normalizeDateStr(t && t.date), t && t.taskId, t && t.details, t && t.name].map(low).join("|"); };
+
+  // "Push All" replaces every row in the sheet with this browser's copy, so it must never happen by one click
+  var pushAll = window.pushAllToGoogleSheet;
+  window.pushAllToGoogleSheet = function () {
+    if (!gsWebAppUrl) return pushAll();
+    if (person()) { showToast("Push All is turned off here, because it replaces everyone's entries in the Google Sheet. Your tasks are already saved one by one.", "error"); return; }
+    closeSyncModal();
+    openConfirmModal("Replace the whole Google Sheet?", "This removes every row in the sheet and puts this browser's " + tasks.length + " entries in its place. Entries that others added since your last refresh will be lost. Press Refresh first, and continue only if you are sure.", function () { pushAll(); });
   };
 
   // ---------------------------------------------------------------- hook into the app
@@ -727,6 +810,7 @@ html body.sl header.sticky{position:static}
       return r;
     };
   }
+  wrap("renderAll", null, function (old, self, args) { try { separateIds(); } catch (e) {} return old.apply(self, args); });
   wrap("renderKPIs", function () {
     paintFrame();
     paintTop();

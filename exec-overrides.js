@@ -525,7 +525,7 @@
     if (win.__sdmLookAt && Date.now() - win.__sdmLookAt < 15000) return;
     win.__sdmLookAt = Date.now();
     var sc = doc.createElement("script");
-    sc.src = new URL("sdm-look.js?v=3", location.href).href;
+    sc.src = new URL("sdm-look.js?v=4", location.href).href;
     sc.onerror = function () { sc.remove(); };
     doc.body.appendChild(sc);
   }
