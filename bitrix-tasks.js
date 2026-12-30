@@ -7,7 +7,7 @@
   var KEY = "eloit_bitrix_connect_v1", OPEN = "eloit_bitrix_open_v1", THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ROLES = [["", "All my roles"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
-  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, fresh = true, NONE = "(no project)";
+  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, fresh = true, back = 0, took = 0, details = false, texts = {}, NONE = "(no project)";
   var get = function (s, k) { try { return s.getItem(k) || ""; } catch (e) { return ""; } }, put = function (s, k, v) { try { if (v) s.setItem(k, v); else s.removeItem(k); return true; } catch (e) { return false; } };
   var conn = function () { try { var c = JSON.parse(get(localStorage, KEY)); return c && c.url && c.code ? c : null; } catch (e) { return null; } };
   var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -48,6 +48,8 @@
     "#view-bitrix .bt-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0 4px}#view-bitrix .bt-big b{font-size:26px;font-weight:750}#view-bitrix .bt-bar.t{grid-template-columns:130px minmax(0,1fr) 128px}#view-bitrix .bt-bar.t>b{font-variant-numeric:tabular-nums}#view-bitrix .bt-bar.t small{color:var(--m);font-weight:400}#view-bitrix .bt-track{height:13px;border-radius:0 7px 7px 0;background:var(--l);overflow:hidden}",
     "#view-bitrix :is(.bt-stat,.bt-p){transition:transform .16s ease,box-shadow .16s ease}#view-bitrix :is(.bt-stat,.bt-p):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,40,110,.14)}",
     "@keyframes btUp{from{opacity:0;transform:translateY(10px)}}@keyframes btGrow{from{transform:scaleX(0)}}@keyframes btRise{from{transform:scaleY(0)}}@media screen and (prefers-reduced-motion:no-preference){#view-bitrix .bt-in>*{animation:btUp .45s ease backwards}#view-bitrix .bt-in>:nth-child(3){animation-delay:.06s}#view-bitrix .bt-in>:nth-child(4){animation-delay:.12s}#view-bitrix .bt-in>:nth-child(n+5){animation-delay:.18s}#view-bitrix .bt-in :is(.bt-bar i,.sp){transform-origin:left;animation:btGrow .7s cubic-bezier(.22,.9,.3,1) .2s backwards}#view-bitrix .bt-in .bt-m i{transform-origin:bottom;animation:btRise .7s cubic-bezier(.22,.9,.3,1) .25s backwards}}@media(prefers-reduced-motion:reduce){#view-bitrix *{transition:none!important}#view-bitrix :is(.bt-stat,.bt-p):hover{transform:none}}",
+    "#view-bitrix .bt-shade{position:fixed;inset:0;z-index:20;background:rgba(20,14,40,.42)}#view-bitrix .bt-pane{position:fixed;top:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;width:min(560px,100vw);background:var(--c);box-shadow:-14px 0 40px rgba(30,18,70,.25)}#view-bitrix .bt-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;background:linear-gradient(100deg,#271538,#41215e);color:#fff}#view-bitrix .bt-ph h2{font-size:17px;line-height:1.35;font-weight:700;color:#fff;overflow-wrap:anywhere}#view-bitrix .bt-ph p{margin-top:2px;font-size:12.5px;color:#d9cdea}#view-bitrix .bt-ph button{flex:none;min-height:34px;padding:0 13px;border:1px solid #6d5488;border-radius:9px;background:#4a2f66;color:#fff;font-size:13px;font-weight:600;cursor:pointer}",
+    "#view-bitrix .bt-pb{flex:1;overflow:auto;padding:16px 20px 24px}#view-bitrix .bt-pb dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0;padding:14px 16px;border-radius:13px;background:var(--s)}#view-bitrix .bt-pb dt{color:var(--m)}#view-bitrix .bt-pb dd{margin:0;font-weight:600;overflow-wrap:anywhere}#view-bitrix .bt-pb h3{margin:18px 0 6px;font-size:15px;font-weight:700}#view-bitrix .bt-desc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}#view-bitrix .bt-desc a{color:var(--k)}#view-bitrix .bt-pf{padding:12px 20px;border-top:1px solid var(--e)}#view-bitrix .bt-pf a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;background:#0b7d6b;color:#fff;font-weight:650;text-decoration:none}@media screen and (prefers-reduced-motion:no-preference){#view-bitrix .bt-pane{animation:btSide .24s ease}#view-bitrix .bt-shade{animation:btFade .24s ease}}@media(max-width:700px){#view-bitrix .bt-pane{width:calc(100vw - 64px)}#view-bitrix .bt-ph,#view-bitrix .bt-pb,#view-bitrix .bt-pf{padding-left:14px;padding-right:14px}#view-bitrix .bt-pb dl{grid-template-columns:92px minmax(0,1fr);padding:12px}}@keyframes btSide{from{transform:translateX(40px);opacity:0}}@keyframes btFade{from{opacity:0}}",
     "@media(max-width:1000px){#view-bitrix .bt-lists{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-bar.t{grid-template-columns:92px minmax(0,1fr) 112px}#view-bitrix .bt-plot{margin-left:32px}}",
     "@media(max-width:1000px){#view-bitrix .bt-stats{grid-template-columns:1fr 1fr}#view-bitrix .bt-two{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-body{padding:12px 10px 24px}#view-bitrix .bt-top{padding:12px}#view-bitrix .bt-tools select{flex:1 1 130px;min-width:0}#view-bitrix .bt-card{padding:14px 12px}#view-bitrix .bt-bar{grid-template-columns:104px minmax(0,1fr) 34px;gap:8px}}",
     "@media print{html.bt-on #view-bitrix{position:static;overflow:visible;background:#fff}}"
@@ -61,7 +63,7 @@
   tasksTab.insertAdjacentElement("afterend", tab);
   var box = document.createElement("section");
   box.id = "view-bitrix"; box.hidden = true; box.setAttribute("aria-label", "Bitrix Tasks");
-  box.innerHTML = '<div class="bt-top"><div><h1>Bitrix Tasks</h1><p>View only. Open a task to change it in Bitrix.</p></div><div class="bt-act"></div></div><div class="bt-body"></div>';
+  box.innerHTML = '<div class="bt-top"><div><h1>Bitrix Tasks</h1><p>View only. Select a task to see it, or change it in Bitrix.</p></div><div class="bt-act"></div></div><div class="bt-body"></div>';
   main.appendChild(box);
   var body = box.querySelector(".bt-body"), act = box.querySelector(".bt-act"), themeBtn = document.getElementById("themeBtn"), on = false;
 
@@ -86,7 +88,7 @@
   }
   function close() {
     if (!on) return;
-    on = false; fresh = true;
+    on = false; fresh = true; shut();
     box.hidden = true;
     tab.setAttribute("aria-selected", "false");
     document.documentElement.classList.remove("bt-on");
@@ -107,12 +109,12 @@
     var c = conn();
     if (!c || busy) return;
     busy = true; bar();
-    var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 150000);
+    var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 330000), began = Date.now();
     fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code }), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok) throw { said: (d && d.error) || "No answer from the Google script" };
-        data = (d.tasks || []).map(tidy); since = when(d.since); more = !!d.more; base = /^https:\/\//.test(d.base || "") ? d.base : ""; syncedAt = Date.now(); error = "";
+        data = (d.tasks || []).map(tidy); since = when(d.since); more = !!d.more; details = !!d.details; texts = {}; base = /^https:\/\//.test(d.base || "") ? d.base : ""; syncedAt = Date.now(); took = syncedAt - began; error = "";
       })
       .catch(function (e) { error = e && e.said ? e.said : "Could not reach the Google script. Check the link and that it is deployed for Anyone."; })
       .then(function () { clearTimeout(t); busy = false; if (after) after(!error); draw(true); });
@@ -149,7 +151,7 @@
     bar();
     if (!on) return;
     if (!conn()) { if (!keep || !body.querySelector("form")) form(""); return; }
-    if (!data) { body.innerHTML = '<div class="bt-card"><h3>' + (error ? "Tasks could not be loaded" : "Loading your Bitrix tasks…") + "</h3>" + (error ? '<div class="bt-err" role="alert">' + esc(error) + "</div>" : "") + "</div>"; return; }
+    if (!data) { body.innerHTML = '<div class="bt-card"><h3>' + (error ? "Tasks could not be loaded" : "Loading your Bitrix tasks… This can take a few minutes") + "</h3>" + (error ? '<div class="bt-err" role="alert">' + esc(error) + "</div>" : "") + "</div>"; return; }
     if (!body.querySelector(".bt-list")) {
       body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><h2></h2><div class="bt-note"></div></div><div class="bt-stats"></div><div class="bt-card bt-att"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
         '<div class="bt-two"><div class="bt-card bt-months"></div><div class="bt-card bt-time"></div></div><div class="bt-card bt-pcard"></div><div class="bt-card bt-list"><h3>Tasks</h3><div class="bt-tools"><div class="bt-tabs" role="group" aria-label="Show"></div><input type="search" id="btFind" placeholder="Search task, person or project" aria-label="Search tasks"><select id="btRole" aria-label="My role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + "</option>"; }).join("") + '</select><select id="btProj" aria-label="Project"></select><select id="btWho" aria-label="Responsible person"></select><button type="button" class="bt-btn" data-do="clear">Reset</button></div><div class="bt-out"></div></div>';
@@ -210,11 +212,11 @@
       (due && view === "open" ? '<p class="bt-note" style="margin-top:10px">Showing: ' + DUE.filter(function (d) { return d[0] === due; })[0][1] + '. <button type="button" class="bt-btn" data-due="" style="min-height:30px;padding:0 10px">Show all open</button></p>' : "") +
       '<div class="bt-wrap"><table><thead><tr><th>Task</th><th>Status</th><th>Deadline</th><th>Responsible</th><th>Created by</th><th>Project</th><th>' + (view === "done" ? "Completed" : "Created") + "</th></tr></thead><tbody>" + rows.slice(0, shown).map(function (t) {
         var name = esc(t.title), l = late(t);
-        return "<tr><td>" + (base ? '<a href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer">' + name + "</a>" : "<b>" + name + "</b>") + '<div class="bt-note">No. ' + esc(t.id) + (t.high ? ", high priority" : "") + '</div></td><td><span class="bt-tag s' + t.s + '">' + STATUS[t.s] + "</span></td><td style=\"white-space:nowrap\">" + dmy(t.dl) + (l ? '<br><span class="bt-tag late">' + ago(t.dl) + "</span>" : "") + "</td><td>" + esc(t.who || "–") + "</td><td>" + esc(t.by || "–") + "</td><td>" + esc(t.project || "–") + '</td><td style="white-space:nowrap">' + dmy(view === "done" ? t.closed : t.made) + "</td></tr>";
+        return "<tr><td>" + (base ? '<a data-task="' + esc(t.id) + '" href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer">' + name + "</a>" : "<b>" + name + "</b>") + '<div class="bt-note">No. ' + esc(t.id) + (t.high ? ", high priority" : "") + '</div></td><td><span class="bt-tag s' + t.s + '">' + STATUS[t.s] + "</span></td><td style=\"white-space:nowrap\">" + dmy(t.dl) + (l ? '<br><span class="bt-tag late">' + ago(t.dl) + "</span>" : "") + "</td><td>" + esc(t.who || "–") + "</td><td>" + esc(t.by || "–") + "</td><td>" + esc(t.project || "–") + '</td><td style="white-space:nowrap">' + dmy(view === "done" ? t.closed : t.made) + "</td></tr>";
       }).join("") + "</tbody></table></div>" + (rows.length > shown ? '<button type="button" class="bt-btn" data-do="more" style="margin-top:12px">Show 50 more of ' + n0(rows.length) + "</button>" : "");
   }
 
-  var link = function (t) { return base ? '<a href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer" title="' + esc(t.title) + '">' + esc(t.title) + "</a>" : '<span class="nm" title="' + esc(t.title) + '">' + esc(t.title) + "</span>"; };
+  var link = function (t) { return base ? '<a data-task="' + esc(t.id) + '" href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer" title="' + esc(t.title) + '">' + esc(t.title) + "</a>" : '<span class="nm" title="' + esc(t.title) + '">' + esc(t.title) + "</span>"; };
   // ---- Needs attention: what to act on first
   function attention(e, lt, op) {
     var a = lt.slice().sort(function (x, y) { return x.dl - y.dl; }), b = op.filter(function (t) { return !t.dl; }).sort(function (x, y) { return (x.made || 0) - (y.made || 0); }), day = midnight() + DAY - 1;
@@ -224,17 +226,18 @@
   }
   // ---- Created and completed, month by month
   function months(e, list) {
-    var now = new Date(), M = [], at = {};
-    for (var i = 11; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1); at[d.getFullYear() * 12 + d.getMonth()] = M.length; M.push({ d: d, a: 0, b: 0 }); }
+    var now = new Date(), M = [], at = {}, early = new Date(now.getFullYear(), now.getMonth() - 11, 1), older = since && since < new Date(early.getFullYear(), early.getMonth() - 1, 1);
+    if (!older) back = 0;
+    for (var i = 11; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i - back, 1); at[d.getFullYear() * 12 + d.getMonth()] = M.length; M.push({ d: d, a: 0, b: 0 }); }
     var put_ = function (d, k) { var x = d && M[at[d.getFullYear() * 12 + d.getMonth()]]; if (x) x[k]++; };
     list.forEach(function (t) { put_(t.made, "a"); if (t.s === 5) put_(t.closed, "b"); });
     var mx = Math.max.apply(null, M.map(function (x) { return Math.max(x.a, x.b); })) || 1, step = Math.pow(10, Math.floor(Math.log(mx) / Math.LN10));
     step = Math.max(1, mx / step <= 2 ? step / 2 : mx / step <= 5 ? step : step * 2);
     var top = Math.ceil(mx / step) * step, lines = "", A = 0, B = 0, pick = pickM >= 0 ? pickM : 11;
     for (var v = step; v <= top; v += step) lines += '<div class="ln" style="bottom:' + (v / top * 100).toFixed(2) + '%"><span>' + n0(v) + "</span></div>";
-    M.slice(9).forEach(function (x) { A += x.a; B += x.b; });
-    var name = function (x) { return MON[x.d.getMonth()] + " " + x.d.getFullYear(); }, say = function (n) { var x = M[n]; return "<b>" + name(x) + (n === 11 ? " so far" : "") + ":</b> " + n0(x.a) + " created, " + n0(x.b) + " completed"; };
-    e.innerHTML = '<h3>Created and completed each month</h3><div class="bt-note">' + (A === B ? "As many tasks were completed as created" : A > B ? n0(A - B) + " more created than completed" : n0(B - A) + " more completed than created") + " since " + name(M[9]) + '</div><div class="bt-key"><span><i style="background:#7c5cff"></i>Created</span><span><i style="background:#0fa58e"></i>Completed</span></div><div class="bt-say" aria-live="polite">' + say(pick) + '</div><div class="bt-plot">' + lines + '<div class="bt-cols">' + M.map(function (x, n) {
+    (back ? M : M.slice(9)).forEach(function (x) { A += x.a; B += x.b; });
+    var name = function (x) { return MON[x.d.getMonth()] + " " + x.d.getFullYear(); }, say = function (n) { var x = M[n]; return "<b>" + name(x) + (n === 11 && !back ? " so far" : "") + ":</b> " + n0(x.a) + " created, " + n0(x.b) + " completed"; };
+    e.innerHTML = '<div class="bt-head"><div><h3>Created and completed each month</h3><div class="bt-note">' + (A === B ? "As many tasks were completed as created" : A > B ? n0(A - B) + " more created than completed" : n0(B - A) + " more completed than created") + (back ? " from " + name(M[0]) + " to " + name(M[11]) : " since " + name(M[9])) + "</div></div>" + (older ? '<div class="bt-tabs" role="group" aria-label="Period">' + [[12, "Year before"], [0, "Last 12 months"]].map(function (x) { return '<button type="button" data-back="' + x[0] + '" aria-pressed="' + (back === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" : "") + '</div><div class="bt-key"><span><i style="background:#7c5cff"></i>Created</span><span><i style="background:#0fa58e"></i>Completed</span></div><div class="bt-say" aria-live="polite">' + say(pick) + '</div><div class="bt-plot">' + lines + '<div class="bt-cols">' + M.map(function (x, n) {
       var h = function (v, c) { return '<i class="' + c + '" style="height:' + (v / top * 100).toFixed(2) + '%"></i>'; }, t = name(x) + ": " + n0(x.a) + " created, " + n0(x.b) + " completed";
       return '<button type="button" class="bt-m" data-month="' + n + '" aria-pressed="' + (n === pick) + '" aria-label="' + t + '" title="' + t + '">' + h(x.a, "a") + h(x.b, "b") + "<span>" + MON[x.d.getMonth()] + "</span></button>";
     }).join("") + '</div></div><div class="bt-note bt-foot">' + (since ? "Older tasks completed in these months are not counted. " : "") + "Select a month to see its numbers.</div>";
@@ -251,6 +254,60 @@
       rows.map(function (x) { var l = x.k === NONE ? "No project" : x.k; return '<button type="button" class="bt-bar t" ' + (who ? "data-who" : "data-proj") + '="' + esc(x.k) + '" data-to="done" aria-pressed="' + (sel === x.k) + '" title="' + esc(l + ": " + n0(x.y) + " of " + n0(x.n) + " on time") + '"><span>' + esc(l) + '</span><div class="bt-track"><i class="grn" style="width:' + (x.y / x.n * 100).toFixed(1) + '%"></i></div><b>' + pc(x.y, x.n) + " <small>of " + n0(x.n) + "</small></b></button>"; }).join("") +
       '<div class="bt-note" style="margin-top:8px">' + (rows.length ? "Lowest first" + (few.length > 6 ? ", 6 of " + n0(few.length) + " shown" : "") + ". Only those with 5 or more such tasks. " : L.length ? "No " + (who ? "person" : "project") + " has 5 or more such tasks yet. " : "") + (skip ? n0(skip) + " completed without a deadline " + (skip === 1 ? "is" : "are") + " left out." : "") + "</div>";
   }
+  // ---- One task: its details, and its description read from Bitrix when it is opened
+  var pane = null, came = null;
+  function plain(v, bb) {
+    var s = String(v || "").replace(/\r\n?/g, "\n");
+    if (bb) {
+      s = s.replace(/\[url=([^\]]+)\]([\s\S]*?)\[\/url\]/gi, function (m, u, t) { return t.trim() === u.trim() || !t.trim() ? u : t + " (" + u + ")"; })
+        .replace(/\[img[^\]]*\][\s\S]*?\[\/img\]/gi, "(picture: see Bitrix)").replace(/\[disk file[^\]]*\]/gi, "(file: see Bitrix)").replace(/\[video[^\]]*\][\s\S]*?\[\/video\]/gi, "(video: see Bitrix)")
+        .replace(/\[\*\]\s*/g, "\n• ").replace(/\[\/(p|tr|quote|list)\]/gi, "\n").replace(/\[\/t[dh]\]/gi, "   ").replace(/\[\/?(b|i|u|s|p|url|user|project|department|list|quote|code|color|size|font|table|tr|td|th|left|right|center|justify|spoiler|background|email|sub|sup|heading\d?)(=[^\]]*)?\]/gi, "");
+      var e = document.createElement("textarea"); e.innerHTML = s.replace(/</g, "&lt;"); s = e.value; // &quot; and the like become plain characters
+    } else s = new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<\/(p|div|li|tr|h\d)>/gi, "\n").replace(/<li[^>]*>/gi, "• "), "text/html").body.textContent;
+    return s.replace(/[ \t]+\n/g, "\n").replace(/\n{2,}•/g, "\n•").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  var linked = function (s) { return s.split(/(https?:\/\/[^\s<>"')]+)/).map(function (x, i) { return i % 2 ? '<a href="' + esc(x) + '" target="_blank" rel="noopener noreferrer">' + esc(x) + "</a>" : esc(x); }).join(""); };
+  function shut() { if (!pane) return; pane.remove(); pane = null; if (came && came.isConnected) came.focus({ preventScroll: true }); came = null; }
+  function describe(id) {
+    var out = function (h) { var e = pane && pane.getAttribute("data-id") === id && pane.querySelector(".bt-desc"); if (e) e.innerHTML = h; };
+    if (texts[id] !== undefined) return out(texts[id] ? linked(texts[id]) : '<span class="bt-note">This task has no description.</span>');
+    out('<span class="bt-note" role="status">Loading the description…</span>');
+    var c = conn(), fail = function (m) { out('<div class="bt-err" role="alert" style="margin:0;white-space:normal">' + esc(m) + '</div><button type="button" class="bt-btn" data-again style="margin-top:10px">Try again</button>'); };
+    if (!c) return shut();
+    var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 45000);
+    fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code, task: id }), signal: stop ? stop.signal : undefined }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.task || String(d.task.id) !== id) throw { said: d && d.error };
+      texts[id] = plain(d.task.text, d.task.bb); describe(id);
+    }).catch(function (e) { fail((e && e.said) || "The description could not be loaded. You can still open the task in Bitrix."); }).then(function () { clearTimeout(t); });
+  }
+  function show(id, from) {
+    var t = data && data.filter(function (x) { return x.id === id; })[0];
+    if (!t) return false;
+    shut(); came = from;
+    pane = document.createElement("div"); pane.setAttribute("data-id", id);
+    var row = function (k, v) { return "<dt>" + k + "</dt><dd>" + v + "</dd>"; };
+    pane.innerHTML = '<div class="bt-shade" data-shut></div><div class="bt-pane" role="dialog" aria-modal="true" aria-labelledby="btName"><div class="bt-ph"><div><h2 id="btName">' + esc(t.title) + "</h2><p>No. " + esc(t.id) + (t.high ? ", high priority" : "") + '</p></div><button type="button" data-shut>Close</button></div><div class="bt-pb"><dl>' +
+      row("Status", '<span class="bt-tag s' + t.s + '">' + STATUS[t.s] + "</span>") + row("Deadline", dmy(t.dl) + (late(t) ? ' <span class="bt-tag late">' + ago(t.dl) + "</span>" : "")) + row("Responsible", esc(t.who || "–")) + row("Created by", esc(t.by || "–")) + row("Project", esc(t.project || "–")) + row("Created", dmy(t.made)) + (t.s === 5 ? row("Completed", dmy(t.closed)) : "") +
+      '</dl><h3>Description</h3><div class="bt-desc"></div></div>' + (base ? '<div class="bt-pf"><a href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer">Open in Bitrix</a></div>' : "") + "</div>";
+    box.appendChild(pane);
+    pane.querySelector("button[data-shut]").focus({ preventScroll: true });
+    describe(id);
+    return true;
+  }
+  box.addEventListener("click", function (e) {
+    if (e.target.closest("[data-shut]")) return shut();
+    if (pane && e.target.closest("[data-again]")) return describe(pane.getAttribute("data-id"));
+    var a = e.target.closest("a[data-task]");
+    // Ctrl or middle click still opens Bitrix in a new tab, as does any click until the Google script can send descriptions
+    if (a && details && !e.ctrlKey && !e.metaKey && !e.shiftKey && show(a.getAttribute("data-task"), a)) e.preventDefault();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!pane) return;
+    if (e.key === "Escape") return shut();
+    if (e.key !== "Tab") return;
+    var f = pane.querySelectorAll("button,a[href]"), a = f[0], z = f[f.length - 1], now = document.activeElement;
+    if (!pane.contains(now) || (e.shiftKey && now === a)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } else if (!e.shiftKey && now === z) { e.preventDefault(); a.focus(); }
+  });
   // Soft entrance, once each time the page is opened. The final numbers are always the real ones
   function enter() {
     if (!fresh || !on || !data || !body.querySelector(".bt-list")) return;
@@ -270,11 +327,11 @@
     if (!t) return;
     var a = t.getAttribute("data-do"), jump = t.classList.contains("bt-stat") || t.classList.contains("bt-bar") || t.classList.contains("bt-p") || t.hasAttribute("data-jump");
     if (a === "refresh") return load();
-    if (a === "forget") { if (window.confirm("Disconnect Bitrix on this browser? You will need the Google script link and access code to connect again.")) { put(localStorage, KEY, ""); data = null; base = ""; syncedAt = 0; error = ""; draw(); } return; }
+    if (a === "forget") { if (window.confirm("Disconnect Bitrix on this browser? You will need the Google script link and access code to connect again.")) { shut(); put(localStorage, KEY, ""); data = null; texts = {}; base = ""; syncedAt = 0; error = ""; draw(); } return; }
     if (a === "projects") { allProj = !allProj; return fill(); }
-    if (t.hasAttribute("data-time") || t.hasAttribute("data-month")) {
-      var at = t.hasAttribute("data-time") ? "data-time" : "data-month", v = t.getAttribute(at);
-      if (at === "data-time") timeBy = v; else pickM = +v;
+    if (t.hasAttribute("data-time") || t.hasAttribute("data-month") || t.hasAttribute("data-back")) {
+      var at = ["data-time", "data-month", "data-back"].filter(function (x) { return t.hasAttribute(x); })[0], v = t.getAttribute(at);
+      if (at === "data-time") timeBy = v; else if (at === "data-back") { back = +v; pickM = -1; } else pickM = +v;
       fill();
       var again = body.querySelector("[" + at + '="' + v + '"]'); if (again) again.focus({ preventScroll: true });
       return;
@@ -301,7 +358,7 @@
     draw();
     load(function (ok) { if (!ok) { var m = error; put(localStorage, KEY, ""); error = ""; form(m); } });
   });
-  // New tasks every 5 minutes while the page is open
-  timer = setInterval(function () { if (on && !document.hidden && conn()) load(); }, 300000);
+  // New tasks every 5 minutes while the page is open, or every 30 minutes when a full read takes over 30 seconds
+  timer = setInterval(function () { if (on && !document.hidden && conn() && (took < 30000 || Date.now() - syncedAt > 1790000)) load(); }, 300000);
   if (get(sessionStorage, OPEN)) { var app = document.getElementById("app"), tries = 0, wait = setInterval(function () { if (app.hidden && ++tries < 40) return; clearInterval(wait); if (!app.hidden) open(); }, 250); }
 })();
