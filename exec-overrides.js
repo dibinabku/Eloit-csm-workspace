@@ -1008,6 +1008,21 @@
     doc.head.appendChild(st);
   }
 
+  // Task Management un-hides the Support report on every data refresh. Keep it on its own tab only.
+  function keepSupportOnItsTab() {
+    var f = document.getElementById("frame-tasks"), doc;
+    try { doc = f && f.contentDocument; } catch (e) { return; }
+    var page = doc && doc.getElementById("page-support");
+    if (!page || page.getAttribute("data-tab-guard")) return;
+    page.setAttribute("data-tab-guard", "1");
+    var check = function () {
+      var active = doc.querySelector(".side-link.active");
+      if (!page.hidden && active && active.getAttribute("data-page") !== "support") page.hidden = true;
+    };
+    new MutationObserver(check).observe(page, { attributes: true, attributeFilter: ["hidden"] });
+    check();
+  }
+
   // Edisapp cloud logo: browser tab icon and panel heading
   function applyLogo() {
     var url = new URL("assets/edisapp-cloud.png", location.href).href;
@@ -1035,6 +1050,7 @@
   styleCallsFrame();
   styleTasksMenu();
   trimTaskEntry();
+  keepSupportOnItsTab();
   var navSeg = document.querySelector("#app .seg");
   if (navSeg) new MutationObserver(syncNavTheme).observe(navSeg, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
   injectStyles();
@@ -1052,6 +1068,7 @@
     tasksFrame.addEventListener("load", cleanTasksFrame);
     tasksFrame.addEventListener("load", styleTasksMenu);
     tasksFrame.addEventListener("load", trimTaskEntry);
+    tasksFrame.addEventListener("load", keepSupportOnItsTab);
   }
   var callsFrame = document.getElementById("frame-calls");
   if (callsFrame) {
@@ -1068,6 +1085,7 @@
     cleanTasksFrame();
     styleTasksMenu();
     trimTaskEntry();
+    keepSupportOnItsTab();
     sortCallsCsmList();
     updateCallsSyncTime();
     styleSdmFrame();
