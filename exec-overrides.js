@@ -937,6 +937,29 @@
     doc.head.appendChild(st);
   }
 
+  // Task Management: same idea, its grouped menu becomes one row of tabs under the header
+  function styleTasksMenu() {
+    var f = document.getElementById("frame-tasks"), doc;
+    try { doc = f && f.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head || !doc.getElementById("tasks-overrides-style") || doc.getElementById("tasks-tabs-style")) return;
+    var st = doc.createElement("style");
+    st.id = "tasks-tabs-style";
+    st.textContent = [
+      "@media screen{",
+      "body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important}",
+      "body>header.topbar{grid-column:1!important;grid-row:1!important}",
+      "body>main{grid-column:1!important;grid-row:3!important;width:100%!important;max-width:none!important;margin:0!important}",
+      "aside.sidebar{grid-column:1!important;grid-row:2!important;position:static!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 18px!important;border:0!important;border-bottom:1px solid var(--g-line)!important;border-radius:0!important;box-shadow:none!important;overflow-x:auto!important;scrollbar-width:none}",
+      "aside.sidebar::-webkit-scrollbar{display:none}",
+      "aside.sidebar .side-nav,aside.sidebar .exec-nav-group{display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;width:max-content!important}",
+      "aside.sidebar .exec-nav-group-title,aside.sidebar .sidebar-footer{display:none!important}",
+      "aside.sidebar .side-link{width:auto!important;white-space:nowrap!important;padding:8px 13px!important}",
+      "aside.sidebar .side-link .side-count:not([hidden]){margin-left:2px!important}",
+      "}"
+    ].join("\n");
+    doc.head.appendChild(st);
+  }
+
   // Edisapp cloud logo: browser tab icon and panel heading
   function applyLogo() {
     var url = new URL("assets/edisapp-cloud.png", location.href).href;
@@ -962,6 +985,7 @@
   buildLeftPanel();
   applyLogo();
   styleCallsFrame();
+  styleTasksMenu();
   var navSeg = document.querySelector("#app .seg");
   if (navSeg) new MutationObserver(syncNavTheme).observe(navSeg, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
   injectStyles();
@@ -977,6 +1001,7 @@
   var tasksFrame = document.getElementById("frame-tasks");
   if (tasksFrame) {
     tasksFrame.addEventListener("load", cleanTasksFrame);
+    tasksFrame.addEventListener("load", styleTasksMenu);
   }
   var callsFrame = document.getElementById("frame-calls");
   if (callsFrame) {
@@ -991,6 +1016,7 @@
     syncNavTheme();
     styleCallsFrame();
     cleanTasksFrame();
+    styleTasksMenu();
     sortCallsCsmList();
     updateCallsSyncTime();
     styleSdmFrame();
