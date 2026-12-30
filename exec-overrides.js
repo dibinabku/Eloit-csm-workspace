@@ -928,6 +928,8 @@
       "body>.sidebar{grid-column:1!important;grid-row:2!important;position:static!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 16px!important;border:0!important;border-bottom:1px solid var(--g-line)!important;border-radius:0!important;box-shadow:none!important;flex-direction:row;overflow-x:auto}",
       "body>.filter-ribbon{grid-column:1!important;grid-row:3!important}",
       "body>main{grid-column:1!important;grid-row:4!important}",
+      ".header-inner,.filter-inner,body>main{max-width:none!important;margin-left:0!important;margin-right:0!important}",
+      ".school-warn[hidden]{display:none!important}",
       ".sidebar-brand,.sidebar-label,.sidebar-footer,.sidebar .side-icon{display:none!important}",
       ".sidebar nav{flex-direction:row!important}",
       ".sidebar nav button{width:auto!important;white-space:nowrap!important;padding:8px 14px!important}",
