@@ -557,6 +557,16 @@
     }
     if (!doc) return null;
 
+    // 0. Completed / Total from the cards themselves. Read from their labels, which hold the final numbers while
+    //    the visible ones are still counting up. The bars below follow the clicked card (Pending gave 0%).
+    var cardCount = function (key) {
+      var c = doc.querySelector('#metrics .metric[data-metric="' + key + '"]');
+      var m = c && /:\s*([\d.,\s\u00a0\u202f']+)\.\s/.exec(c.getAttribute("aria-label") || "");
+      return m ? parseInt(m[1].replace(/\D/g, ""), 10) : NaN;
+    };
+    var allTasks = cardCount("total"), doneTasks = cardCount("completed");
+    if (allTasks > 0 && doneTasks >= 0) return (doneTasks / allTasks) * 100;
+
     // 1. Primary: sum exact "X completed, Y open" across #taskStatusChart bars
     var titles = doc.querySelectorAll("#taskStatusChart g.chart-bar title");
     var doneSum = 0, totalSum = 0;
@@ -1385,6 +1395,62 @@
     try { if (f && f.contentDocument) buildTaskAnalytics(f.contentWindow, f.contentDocument); } catch (e) {}
   }
 
+  // Task Management > Overview: cards and panels in the same look as Analytics (styles only)
+  function styleTaskOverview() {
+    var f = document.getElementById("frame-tasks"), doc;
+    try { doc = f && f.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head || !doc.getElementById("tasks-overrides-style") || doc.getElementById("tasks-overview-style")) return;
+    var M = "#metrics .metric", css = [];
+    var icon = function (d, color) {
+      return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>") + '")';
+    };
+    var timer = '<path d="M12 8v5l3 2M9 2h6M12 5a8 8 0 100 16 8 8 0 000-16z"/>', people = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18 14.800c2 .7 3.200 2.400 3.500 5.200"/>';
+    // key, light tint, light ink, dark tint, dark ink, icon
+    [["total", "#e0f1ff", "#1267a8", "#143450", "#8fd0fa", '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
+     ["completed", "#dcf7ef", "#0a7564", "#12392f", "#5fe0c6", '<circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/>'],
+     ["pending", "#fff4dd", "#a35f00", "#3b2e14", "#ffc861", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+     ["in-progress", "#e9e2ff", "#5b3fd6", "#2c2352", "#b9a8ff", '<path d="M20 11a8 8 0 00-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0014.500 3.500L20 15M20 20v-5h-5"/>'],
+     ["rate", "#dcf7ef", "#0a7564", "#12392f", "#5fe0c6", '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>'],
+     ["hours", "#d8f3f7", "#0b6b7a", "#103841", "#7fdbe8", '<circle cx="12" cy="12" r="9"/><path d="M12 6.500V12l-3.500 2.500"/>'],
+     ["overdue", "#ffe5e6", "#b83240", "#43202a", "#ff9d9d", '<path d="M6 3v18M6 4h12l-3 4 3 4H6"/>'],
+     ["average", "#e9e2ff", "#5b3fd6", "#2c2352", "#b9a8ff", people],
+     ["average-hours", "#e0f1ff", "#1267a8", "#143450", "#8fd0fa", timer]
+    ].forEach(function (c) {
+      var s = M + '[data-metric="' + c[0] + '"]';
+      css.push(s + "{--t:" + c[1] + ";--q:" + c[2] + "}" + s + "::before{background-image:" + icon(c[5], c[2]) + "!important}",
+        "html[data-glass=dark] " + s + "{--t:" + c[3] + ";--q:" + c[4] + "}html[data-glass=dark] " + s + "::before{background-image:" + icon(c[5], c[4]) + "!important}");
+    });
+    css.push(
+      "#metrics{--c:#fff;--e:#e6e0f0;--i:#1c1830;--m:#5d5a72;grid-template-columns:repeat(20,minmax(0,1fr))!important;gap:16px!important;margin:6px 0 18px!important}",
+      "html[data-glass=dark] #metrics{--c:#171c29;--e:#2b3246;--i:#f3f4fb;--m:#aab3c9}",
+      // five cards on the first row, four wider ones on the second, so no gap is left at the end
+      M + "{grid-column:span 4}" + M + ":nth-child(n+6){grid-column:span 5}",
+      "@media(max-width:1180px){#metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important}" + M + "," + M + ":nth-child(n+6){grid-column:auto}}",
+      "@media(max-width:700px){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}" + M + ":nth-child(9){grid-column:1/-1}}",
+      M + "{display:grid!important;grid-template-columns:42px minmax(0,1fr);column-gap:14px;align-content:start;min-height:112px!important;padding:18px 18px!important;border:1px solid var(--e)!important;border-radius:18px!important;background:linear-gradient(135deg,var(--t),var(--c) 130%)!important;box-shadow:0 8px 24px rgba(60,40,110,.08)!important;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}",
+      "html[data-glass=dark] " + M + "{box-shadow:none!important}",
+      M + "::before{display:block!important;content:''!important;position:static!important;grid-column:1;grid-row:1/4;width:42px!important;height:42px!important;border-radius:13px;background-color:var(--c)!important;background-position:center!important;background-repeat:no-repeat!important;background-size:21px 21px!important;transition:none!important}",
+      M + ">span{grid-column:2;min-width:0}",
+      M + " .metric-label{color:var(--q)!important;font-size:14px!important;line-height:1.45!important;font-weight:600!important}",
+      M + " .metric-value{margin:0!important;color:var(--i)!important;font-size:30px!important;line-height:1.35!important;font-weight:750!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums}",
+      M + " .metric-foot{margin:0!important;color:var(--m)!important;font-size:13px!important;line-height:1.4!important}",
+      M + ":hover," + M + "[aria-pressed=true]{border-color:var(--q)!important}" + M + ":hover{box-shadow:0 12px 28px rgba(60,40,110,.16)!important}",
+      M + "[aria-pressed=true]:not([data-metric=total]){box-shadow:0 0 0 2px var(--q)!important}" + M + ":focus-visible{outline:2px solid var(--q)!important;outline-offset:2px}",
+      "@media(max-width:700px){" + M + "{grid-template-columns:minmax(0,1fr);padding:14px!important;row-gap:2px}" + M + "::before{grid-row:auto;margin-bottom:6px}" + M + ">span{grid-column:1}" + M + " .metric-value{font-size:25px!important}}",
+      // the panels under the cards
+      "@media(max-width:700px){#overviewInsights{display:grid!important;grid-template-columns:minmax(0,1fr)!important}}",
+      "#overviewInsights .panel{border-radius:18px!important;padding:22px!important}#overviewInsights h3{font-size:17px!important}#overviewInsights .panel-heading p{font-size:13px!important}",
+      "#overviewInsights .priority-table{font-size:14px!important}#overviewInsights .priority-swatch{width:10px!important;height:10px!important}",
+      "#overviewInsights .workload-card{border:0!important;border-radius:14px!important;padding:16px 18px!important;background:linear-gradient(110deg,#e9e2ff,#dff1ff)!important}#overviewInsights .workload-card+.workload-card{background:linear-gradient(110deg,#fff4dd,#ffe9e2)!important}",
+      "#overviewInsights .workload-label{color:#5d5a72!important;font-size:13px!important}#overviewInsights .workload-name{color:#1c1830!important;font-size:17px!important}#overviewInsights .workload-count{color:#5b3fd6!important;font-size:27px!important}#overviewInsights .workload-card+.workload-card .workload-count{color:#a35f00!important}",
+      "html[data-glass=dark] #overviewInsights .workload-card{background:linear-gradient(110deg,#2c2352,#17324a)!important}html[data-glass=dark] #overviewInsights .workload-card+.workload-card{background:linear-gradient(110deg,#3b2e14,#43202a)!important}html[data-glass=dark] #overviewInsights .workload-label{color:#c9d2e6!important}html[data-glass=dark] #overviewInsights .workload-name{color:#f3f4fb!important}html[data-glass=dark] #overviewInsights .workload-count{color:#b9a8ff!important}html[data-glass=dark] #overviewInsights .workload-card+.workload-card .workload-count{color:#ffc861!important}"
+    );
+    var st = doc.createElement("style");
+    st.id = "tasks-overview-style";
+    st.textContent = css.join("\n");
+    doc.head.appendChild(st);
+  }
+
   // Edisapp cloud logo: browser tab icon and panel heading
   function applyLogo() {
     var url = new URL("assets/edisapp-cloud.png", location.href).href;
@@ -1432,6 +1498,7 @@
     tasksFrame.addEventListener("load", trimTaskEntry);
     tasksFrame.addEventListener("load", keepSupportOnItsTab);
     tasksFrame.addEventListener("load", applyTaskAnalytics);
+    tasksFrame.addEventListener("load", styleTaskOverview);
   }
   var callsFrame = document.getElementById("frame-calls");
   if (callsFrame) {
@@ -1450,6 +1517,7 @@
     trimTaskEntry();
     keepSupportOnItsTab();
     applyTaskAnalytics();
+    styleTaskOverview();
     sortCallsCsmList();
     updateCallsSyncTime();
     styleSdmFrame();
