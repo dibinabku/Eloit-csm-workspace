@@ -385,26 +385,34 @@
       st.textContent = [
         "#loginGateOverlay { display: none !important; }",
         "#loggedInUserBadge button[onclick*=\"logoutPortal\"] { display: none !important; }",
-        "body { background: #f6f3f8 !important; }",
-        "header.sticky { background: linear-gradient(135deg, #271538 0%, #41215e 100%) !important; border-bottom: 3px solid transparent !important; border-image: linear-gradient(90deg, #9333ea, #ec4899, #f59e0b, #14b8a6) 1 !important; box-shadow: 0 4px 18px rgba(39, 21, 56, 0.2) !important; }",
-        "header.sticky h1, header.sticky h2 { color: #fdf4ff !important; }",
-        "header.sticky p, header.sticky .text-slate-500, header.sticky .text-slate-600 { color: #e9d5ff !important; }",
-        "header.sticky #execWorkspaceSwitcherGroup .ws-btn.text-slate-600 { color: #3b264e !important; }",
-        "header.sticky #execWorkspaceSwitcherGroup .ws-btn.text-slate-600:hover { color: #271538 !important; background: #f5effa !important; }",
-        "header.sticky #gsHeaderStatusBtn { background: rgba(255,255,255,0.12) !important; border-color: rgba(255,255,255,0.22) !important; color: #fdf4ff !important; }",
-        "header.sticky #gsHeaderStatusBtn:hover { background: rgba(255,255,255,0.2) !important; }",
-        "header.sticky #gsHeaderStatusBtn svg { color: #e9d5ff !important; }",
-        "header.sticky #sdmHeaderSyncTime { color: #e9d5ff !important; }",
-        "header.sticky #loggedInUserBadge { background: rgba(20,184,166,0.2) !important; border-color: rgba(94,234,212,0.4) !important; color: #ccfbf1 !important; }",
-        ".glass-panel:has(#kpiTotalTasks),.glass-panel:has(#dashClosureVal),.glass-panel:has(#sumKpiTasks){background:linear-gradient(135deg,#f0fdfa 0%,#ffffff 100%)!important;border-color:#99f6e4!important;border-top:3.5px solid #0d9488!important;}",
-        ".glass-panel:has(#kpiTotalHours),.glass-panel:has(#dashSlaVal),.glass-panel:has(#sumKpiHours){background:linear-gradient(135deg,#faf5ff 0%,#ffffff 100%)!important;border-color:#e9d5ff!important;border-top:3.5px solid #9333ea!important;}",
-        ".glass-panel:has(#dashHygieneVal){background:linear-gradient(135deg,#fdf2f8 0%,#ffffff 100%)!important;border-color:#fbcfe8!important;border-top:3.5px solid #db2777!important;}",
-        ".glass-panel:has(#kpiOpenTasks),.glass-panel:has(#sumKpiOpen){background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%)!important;border-color:#fde68a!important;border-top:3.5px solid #d97706!important;}",
-        ".glass-panel:has(#kpiIncompleteCount),.glass-panel:has(#dashHighPrioVal),.glass-panel:has(#sumKpiAttention){background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%)!important;border-color:#fde68a!important;border-top:3.5px solid #b45309!important;}",
-        ".glass-panel:has(#execAvgDailyHrs){background:linear-gradient(135deg,#f0fdfa 0%,#ffffff 100%)!important;border-color:#99f6e4!important;border-top:3px solid #0d9488!important;}",
-        ".glass-panel:has(#execAvgMins){background:linear-gradient(135deg,#faf5ff 0%,#ffffff 100%)!important;border-color:#e9d5ff!important;border-top:3px solid #9333ea!important;}",
-        ".glass-panel:has(#execTicketRatio){background:linear-gradient(135deg,#fdf2f8 0%,#ffffff 100%)!important;border-color:#fbcfe8!important;border-top:3px solid #db2777!important;}",
-        ".glass-panel:has(#execPeakDay){background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%)!important;border-color:#fde68a!important;border-top:3px solid #b45309!important;}",
+        // Clean SDM theme, light and dark. Keep identical to kpiCardColors in sdm/index.html.
+        "@media screen{",
+        "html:not(.dark) body{background:#f7f8fb!important;}",
+        "html:not(.dark) header.sticky{background:#ffffff!important;border-bottom:1px solid #e4e8ef!important;box-shadow:none!important;}",
+        "html:not(.dark) .glass-panel{background:#ffffff!important;border:1px solid #e4e8ef!important;box-shadow:0 1px 2px rgba(15,23,42,0.05)!important;}",
+        "html:not(.dark) header.sticky h1,html:not(.dark) header.sticky h2{color:#0f172a!important;}",
+        "html:not(.dark) header.sticky p,html:not(.dark) header.sticky #sdmHeaderSyncTime{color:#5b6778!important;}",
+        "html:not(.dark) header.sticky #gsHeaderStatusBtn{background:#ffffff!important;border-color:#dbe1ea!important;color:#1f2937!important;}",
+        "html:not(.dark) header.sticky #gsHeaderStatusBtn:hover{background:#f6f7fa!important;}",
+        "html:not(.dark) header.sticky #gsHeaderStatusBtn svg{color:#5b6778!important;}",
+        "html:not(.dark) header.sticky #loggedInUserBadge{background:#f1f4f8!important;border-color:#dbe1ea!important;color:#1f2937!important;}",
+        "html:not(.dark) header.sticky #loggedInUserBadge button[onclick*=\"logoutPortal\"]{color:#334155!important;}",
+        "html.dark body{background:#0b1120!important;}",
+        "html.dark header.sticky{background:#0d1320!important;border-bottom:1px solid #1e2737!important;box-shadow:none!important;}",
+        "html.dark .glass-panel{background:#151d2c!important;border:1px solid #263145!important;box-shadow:none!important;}",
+        "html.dark header.sticky h1,html.dark header.sticky h2{color:#f1f5f9!important;}",
+        "html.dark header.sticky p,html.dark header.sticky #sdmHeaderSyncTime{color:#a3b2c8!important;}",
+        "html.dark header.sticky #execWorkspaceSwitcherGroup .ws-btn.text-slate-600{color:#cbd5e1!important;}",
+        "html.dark header.sticky #execWorkspaceSwitcherGroup .ws-btn.text-slate-600:hover{color:#ffffff!important;background:#1e293b!important;}",
+        "html.dark header.sticky #gsHeaderStatusBtn{background:#151d2c!important;border-color:#263145!important;color:#e2e8f0!important;}",
+        "html.dark header.sticky #gsHeaderStatusBtn:hover{background:#1e293b!important;}",
+        "html.dark header.sticky #gsHeaderStatusBtn svg{color:#a3b2c8!important;}",
+        "html.dark header.sticky #loggedInUserBadge{background:#0f2f38!important;border-color:#1f6070!important;color:#a5f3fc!important;}",
+        "html.dark header.sticky #loggedInUserBadge button[onclick*=\"logoutPortal\"]{color:#e2e8f0!important;}",
+        "header.sticky #loggedInUserBadge button[onclick*=\"logoutPortal\"]:hover{color:#e11d48!important;}",
+        "html.dark #view-dashboard .bg-sky-100{background:#0c3448!important;}",
+        ".ambient-blob{display:none!important;}",
+        "}",
               ".glass-panel:has(#dashClosureVal),.glass-panel:has(#dashSlaVal),.glass-panel:has(#dashHygieneVal),.glass-panel:has(#dashHighPrioVal){transition:translate 0.25s cubic-bezier(0.22,1,0.36,1),scale 0.25s cubic-bezier(0.22,1,0.36,1),box-shadow 0.25s ease,border-color 0.25s ease!important;}",
         ".glass-panel:has(#dashClosureVal):hover,.glass-panel:has(#dashSlaVal):hover,.glass-panel:has(#dashHygieneVal):hover,.glass-panel:has(#dashHighPrioVal):hover{translate:0 -5px!important;scale:1.015!important;}",
         ".glass-panel:has(#dashClosureVal):hover{border-color:#0d9488!important;box-shadow:0 16px 32px -8px rgba(13,148,136,0.26),0 0 0 3px rgba(13,148,136,0.14)!important;}",
@@ -781,6 +789,134 @@
     formatTasksTabDecimals();
   }
 
+  // ---------- Left navigation panel (all screen sizes; on phones it starts collapsed and opens over the page) ----------
+  var NAV_COLLAPSED_KEY = "eloit_nav_collapsed_v1";
+  var NAV_ICONS = {
+    "tab-exec": '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    "tab-tasks": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',
+    "tab-calls": '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    "tab-usage": '<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"/>',
+    "tab-sdm": '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/>',
+    "tab-whatsapp": '<path d="M21 12a9 9 0 0 1-13.2 7.9L3 21l1.2-4.6A9 9 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 14h4"/>',
+    "latestUsageLink": '<path d="M5 20v-6M12 20V4M19 20v-9"/>',
+    "logoutBtn": '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+    "navToggle": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'
+  };
+  function navSvg(id) {
+    return '<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[id] + "</svg>";
+  }
+  function setNavCollapsed(on) {
+    document.documentElement.classList.toggle("nav-collapsed", on);
+    var b = document.getElementById("navToggle");
+    if (b) {
+      b.setAttribute("aria-expanded", String(!on));
+      b.title = on ? "Expand menu" : "Collapse menu";
+      b.setAttribute("aria-label", b.title);
+    }
+  }
+  function buildLeftPanel() {
+    var bar = document.querySelector("#app > .switcher");
+    if (!bar || document.getElementById("navToggle")) return;
+    Object.keys(NAV_ICONS).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var label = (el.textContent || "").replace(/^[^A-Za-z]+/, "").trim();
+      el.innerHTML = navSvg(id) + '<span class="nav-tx"></span>';
+      el.lastChild.textContent = label;
+      if (!el.title) el.title = label;
+    });
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "navToggle";
+    btn.innerHTML = navSvg("navToggle");
+    btn.addEventListener("click", function () {
+      var on = !document.documentElement.classList.contains("nav-collapsed");
+      setNavCollapsed(on);
+      try { localStorage.setItem(NAV_COLLAPSED_KEY, on ? "1" : "0"); } catch (e) {}
+    });
+    var logo = bar.querySelector(".logo");
+    if (logo) logo.insertAdjacentElement("afterend", btn);
+    else bar.insertBefore(btn, bar.firstChild);
+    var st = document.createElement("style");
+    st.id = "left-panel-style";
+    st.textContent = [
+      ".nav-ic{width:18px;height:18px;flex:0 0 auto}",
+      "#navToggle,.bar-btn .nav-ic{display:none}",
+      "@media screen{",
+      ".bar-btn .nav-ic{display:block}",
+      "#app{position:relative;flex-direction:row;--nv-bg:#fff;--nv-line:#e4e8ef;--nv-tx:#1f2937;--nv-mute:#5b6778;--nv-hover:#f6f7fa;--nv-on:#eef1f6;--nv-ontx:#0f172a;--nv-onbd:transparent;--nv-ic:#4338ca}",
+      'html[data-glass="dark"] #app,html.nav-dark #app{--nv-bg:#0d1320;--nv-line:#1e2737;--nv-tx:#c6d0de;--nv-mute:#94a3b8;--nv-hover:#151d2c;--nv-on:#0f2f38;--nv-ontx:#a5f3fc;--nv-onbd:#1f6070;--nv-ic:#67e8f9}',
+      "#app>.switcher{flex:0 0 232px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;margin:0;padding:14px 12px;border:0;border-right:1px solid var(--nv-line);border-radius:0;box-shadow:none;background:var(--nv-bg);animation:none;overflow-y:auto;overflow-x:hidden;position:relative}",
+      "#app>.switcher .logo{display:block;margin:0 -12px 10px;padding:4px 48px 16px 20px;border-bottom:1px solid var(--nv-line);font-size:15px;font-weight:700;color:var(--nv-ontx);white-space:nowrap}",
+      "#navToggle{display:grid;place-items:center;position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--nv-mute);cursor:pointer}",
+      "#navToggle:hover{background:var(--nv-hover);color:var(--nv-tx)}",
+      "#app .seg{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;border-radius:0;background:none;overflow:visible;flex:0 0 auto}",
+      "#app .seg .ind{display:none}",
+      "#app .seg .tab,#app #latestUsageLink{display:flex;align-items:center;gap:11px;min-height:40px;padding:8px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--nv-tx);font-size:14px;font-weight:550;text-align:left;text-decoration:none;white-space:nowrap;animation:none;transform:none}",
+      "#app .seg .tab .nav-ic,#app #latestUsageLink .nav-ic{color:var(--nv-mute)}",
+      "#app .seg .tab:hover:not([aria-selected=\"true\"]),#app #latestUsageLink:hover{background:var(--nv-hover)}",
+      "#app .seg .tab[aria-selected=\"true\"]{background:var(--nv-on)!important;border-color:var(--nv-onbd)!important;color:var(--nv-ontx)!important;font-weight:650}",
+      "#app .seg .tab[aria-selected=\"true\"] .nav-ic{color:var(--nv-ic)}",
+      "#app>.switcher .spacer{flex:1 0 12px}",
+      "#app>.switcher .user-chip{order:1;margin:0 -12px;padding:14px 14px 8px;border:0;border-top:1px solid var(--nv-line);border-radius:0;background:none;color:var(--nv-tx)}",
+      "#app>.switcher .user-chip .avatar{width:34px;height:34px;border-radius:50%}",
+      "#app>.switcher .user-chip small{display:block;color:var(--nv-mute);line-height:1.3;margin-top:2px}",
+      "#app>.switcher .nav-row{order:2;display:flex;gap:6px}",
+      "#app>.switcher .nav-row #themeBtn{flex:1}",
+      "#app>.switcher #logoutBtn{order:3}",
+      "#app>.switcher #themeBtn,#app>.switcher #pinBtn,#app>.switcher #logoutBtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;border:1px solid var(--nv-line);border-radius:9px;background:transparent;color:var(--nv-tx);font-size:13px;font-weight:600}",
+      "#app>.switcher #themeBtn:hover,#app>.switcher #pinBtn:hover,#app>.switcher #logoutBtn:hover{background:var(--nv-hover)}",
+      "#app>.switcher #themeBtn[hidden]+#pinBtn{flex:1}",
+      "#app>.switcher #logoutBtn .nav-ic{width:16px;height:16px}",
+      "#app>.frames{flex:1 1 0;min-width:0;margin-top:0}",
+      "#app>.switcher :focus-visible{outline:2px solid var(--nv-ic);outline-offset:1px}",
+      ".nav-collapsed #app>.switcher{flex-basis:64px;padding:14px 10px}",
+      ".nav-collapsed #app>.switcher .logo,.nav-collapsed #app .nav-tx,.nav-collapsed #app>.switcher .user-chip>span:last-child{display:none}",
+      ".nav-collapsed #app #navToggle{position:static;width:44px;height:36px;margin-bottom:10px}",
+      ".nav-collapsed #app .seg .tab,.nav-collapsed #app #latestUsageLink{justify-content:center;padding:8px 0}",
+      ".nav-collapsed #app>.switcher .user-chip{justify-content:center;margin:0 -10px;padding:12px 0 6px}",
+      ".nav-collapsed #app>.switcher .nav-row{flex-direction:column}",
+      ".nav-collapsed #app>.switcher .nav-row #themeBtn{flex:none;justify-content:flex-start;overflow:hidden;padding:0 0 0 13px;letter-spacing:24px}",
+      ".nav-collapsed #app>.switcher .nav-row #pinBtn{padding:0}",
+      "}",
+      "@media screen and (max-width:700px){",
+      "#app>.switcher{position:absolute;top:0;bottom:0;left:0;width:232px;z-index:60}",
+      "html:not(.nav-collapsed) #app>.switcher{box-shadow:0 0 40px rgba(15,23,42,.35)}",
+      ".nav-collapsed #app>.switcher{width:64px}",
+      "#app>.frames{margin-left:64px}",
+      "}"
+    ].join("\n");
+    document.head.appendChild(st);
+    // Theme and passcode buttons share one row; moving them keeps their click handlers
+    var theme = document.getElementById("themeBtn"), pin = document.getElementById("pinBtn");
+    if (theme && pin) {
+      var row = document.createElement("div");
+      row.className = "nav-row";
+      bar.insertBefore(row, theme);
+      row.appendChild(theme);
+      row.appendChild(pin);
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(NAV_COLLAPSED_KEY); } catch (e) {}
+    setNavCollapsed(window.innerWidth <= 700 || (saved === null ? window.innerWidth < 1000 : saved === "1"));
+    bar.addEventListener("click", function (e) {
+      if (window.innerWidth <= 700 && e.target.closest && e.target.closest(".seg .tab")) setNavCollapsed(true);
+    });
+  }
+
+  // The SDM page has its own Dark button; the panel follows it while that tab is open
+  function syncNavTheme() {
+    var dark = false;
+    try {
+      var tab = document.getElementById("tab-sdm"), f = document.getElementById("frame-sdm");
+      dark = tab.getAttribute("aria-selected") === "true" && f.contentDocument.documentElement.classList.contains("dark");
+    } catch (e) {}
+    document.documentElement.classList.toggle("nav-dark", dark);
+  }
+
+  buildLeftPanel();
+  var navSeg = document.querySelector("#app .seg");
+  if (navSeg) new MutationObserver(syncNavTheme).observe(navSeg, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
   injectStyles();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", applyOverrides);
@@ -804,6 +940,7 @@
     sdmFrame.addEventListener("load", styleSdmFrame);
   }
   setInterval(function () {
+    syncNavTheme();
     cleanTasksFrame();
     sortCallsCsmList();
     updateCallsSyncTime();
