@@ -1,0 +1,224 @@
+// Bitrix Tasks: a page in the left menu. View only. It reads tasks through the owner's Google script, which keeps the Bitrix link.
+// Nothing private is in this file: the script link and access code are typed once and stay in that browser.
+(function () {
+  if (document.getElementById("view-bitrix")) return;
+  var seg = document.querySelector("#app .seg"), main = document.querySelector("#app .frames"), tasksTab = document.getElementById("tab-tasks");
+  if (!seg || !main || !tasksTab) return;
+  var KEY = "eloit_bitrix_connect_v1", OPEN = "eloit_bitrix_open_v1", THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var ROLES = [["", "All my roles"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
+  var data = null, more = false, base = "", syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0;
+  var get = function (s, k) { try { return s.getItem(k) || ""; } catch (e) { return ""; } }, put = function (s, k, v) { try { if (v) s.setItem(k, v); else s.removeItem(k); return true; } catch (e) { return false; } };
+  var conn = function () { try { var c = JSON.parse(get(localStorage, KEY)); return c && c.url && c.code ? c : null; } catch (e) { return null; } };
+  var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var n0 = function (v) { return Math.round(v).toLocaleString("en-IN"); };
+
+  var st = document.createElement("style");
+  st.textContent = [
+    "#view-bitrix{--c:#fff;--e:#e6e0f0;--l:#eeeaf5;--i:#1c1830;--m:#5d5a72;--s:#f3f0fa;--k:#5b3fd6;--sh:0 8px 24px rgba(60,40,110,.08);position:absolute;inset:0;z-index:2;overflow:auto;background:#f8f7fc;color:var(--i);font:400 14px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}",
+    "html[data-glass=dark] #view-bitrix{--c:#171c29;--e:#2b3246;--l:#262d3e;--i:#f3f4fb;--m:#aab3c9;--s:#222a3c;--k:#b9a8ff;--sh:none;background:#0f141d;color-scheme:dark}",
+    "#view-bitrix[hidden],#view-bitrix [hidden]{display:none!important}#view-bitrix *{box-sizing:border-box}#view-bitrix :is(h1,h2,h3,p){margin:0}",
+    "#view-bitrix :is(button,input,select){font:inherit;color:inherit}#view-bitrix :is(button,a,input,select):focus-visible{outline:2px solid var(--k);outline-offset:2px}",
+    "#view-bitrix .bt-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 22px;background:linear-gradient(100deg,#271538,#41215e);color:#fff;border-bottom:3px solid #7c5cff}",
+    "#view-bitrix .bt-top h1{font-size:17px;font-weight:700;color:#fff}#view-bitrix .bt-top p{font-size:12.5px;color:#d9cdea}#view-bitrix .bt-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
+    "#view-bitrix .bt-pill{padding:5px 12px;border-radius:99px;background:#0b7d6b;color:#fff;font-size:12.5px;font-weight:650}#view-bitrix .bt-pill.bad{background:#b83240}#view-bitrix .bt-pill.wait{background:#5d4a78}",
+    "#view-bitrix .bt-top :is(button,a){min-height:34px;display:inline-flex;align-items:center;padding:0 13px;border:1px solid #6d5488;border-radius:9px;background:#4a2f66;color:#fff;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}#view-bitrix .bt-top :is(button,a):hover{background:#5b3d7b}#view-bitrix button:disabled{opacity:.6;cursor:default}",
+    "#view-bitrix .bt-body{display:flex;flex-direction:column;gap:14px;max-width:1700px;padding:16px 22px 30px}",
+    "#view-bitrix .bt-hero{padding:11px 20px;border:1px solid var(--e);border-radius:16px;box-shadow:var(--sh);background:linear-gradient(110deg,#e9e2ff 0%,#dff1ff 52%,#d9f7ee 100%)}html[data-glass=dark] #view-bitrix .bt-hero{background:linear-gradient(110deg,#2c2352 0%,#17324a 52%,#12403a 100%)}#view-bitrix .bt-hero h2{font-size:19px;line-height:1.3;font-weight:750;letter-spacing:-.01em}#view-bitrix .bt-note{color:var(--m);font-size:13px}",
+    "#view-bitrix .bt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}",
+    "#view-bitrix .bt-stat{--t:#e0f1ff;--q:#1267a8;padding:12px 16px;border:1px solid var(--e);border-radius:15px;box-shadow:var(--sh);background:linear-gradient(135deg,var(--t),var(--c) 130%);text-align:left;cursor:pointer}#view-bitrix .bt-stat:nth-child(2){--t:#ffe5e6;--q:#b83240}#view-bitrix .bt-stat:nth-child(3){--t:#fff4dd;--q:#955600}#view-bitrix .bt-stat:nth-child(4){--t:#dcf7ef;--q:#0a7564}",
+    "html[data-glass=dark] #view-bitrix .bt-stat{--t:#143450;--q:#8fd0fa}html[data-glass=dark] #view-bitrix .bt-stat:nth-child(2){--t:#43202a;--q:#ff9d9d}html[data-glass=dark] #view-bitrix .bt-stat:nth-child(3){--t:#3b2e14;--q:#ffc861}html[data-glass=dark] #view-bitrix .bt-stat:nth-child(4){--t:#12392f;--q:#5fe0c6}",
+    "#view-bitrix .bt-stat span{display:block;font-weight:650;color:var(--q)}#view-bitrix .bt-stat b{display:block;font-size:26px;line-height:1.25;font-weight:750}#view-bitrix .bt-stat small{color:var(--m);font-size:12.5px}",
+    "#view-bitrix .bt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#view-bitrix .bt-card{min-width:0;padding:16px 18px;border:1px solid var(--e);border-radius:16px;box-shadow:var(--sh);background:var(--c)}#view-bitrix .bt-card h3{font-size:16px;font-weight:700}",
+    "#view-bitrix .bt-bar{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:12px;align-items:center;width:100%;min-height:32px;padding:0 6px;border:0;border-radius:8px;background:none;text-align:left;font-size:13.5px;cursor:pointer}#view-bitrix .bt-bar:hover,#view-bitrix .bt-bar[aria-pressed=true]{background:var(--s)}#view-bitrix .bt-bar[aria-pressed=true] span{font-weight:700;color:var(--k)}#view-bitrix .bt-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#view-bitrix .bt-bar i{display:block;height:13px;min-width:0;border-radius:0 7px 7px 0}#view-bitrix .bt-bar b{text-align:right}",
+    "#view-bitrix .red{background:linear-gradient(90deg,#f0605f,#ff938a)}#view-bitrix .amb{background:linear-gradient(90deg,#f5a524,#ffc861)}#view-bitrix .grn{background:linear-gradient(90deg,#0fa58e,#3fcfb4)}#view-bitrix .sky{background:linear-gradient(90deg,#2b9be6,#7cc9f8)}#view-bitrix .gry{background:#b9b4cb}#view-bitrix .pur{background:linear-gradient(90deg,#7c5cff,#a893ff)}",
+    "#view-bitrix .bt-tools{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin-top:12px}#view-bitrix .bt-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--s);overflow-x:auto}#view-bitrix .bt-tabs button{min-height:34px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--m);font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}#view-bitrix .bt-tabs button[aria-pressed=true]{background:#5b3fd6;color:#fff}",
+    "#view-bitrix :is(.bt-tools,.bt-form) :is(input,select){min-height:40px;padding:0 12px;border:1px solid var(--e);border-radius:10px;background:var(--c)}#view-bitrix .bt-tools input{flex:1 1 200px;min-width:0}#view-bitrix .bt-tools select{max-width:230px}",
+    "#view-bitrix .bt-btn{min-height:40px;padding:0 16px;border:1px solid var(--e);border-radius:10px;background:var(--c);font-size:13px;font-weight:650;cursor:pointer}#view-bitrix .bt-btn:hover{background:var(--s)}#view-bitrix .bt-btn.main{border-color:#0b7d6b;background:#0b7d6b;color:#fff}#view-bitrix .bt-btn.main:hover{background:#096758}",
+    "#view-bitrix .bt-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--e);border-radius:13px}#view-bitrix table{width:100%;border-collapse:collapse;font-size:13.5px}#view-bitrix :is(th,td){padding:10px 12px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}#view-bitrix th{background:var(--s);color:var(--m);font-size:12.5px;font-weight:650;white-space:nowrap}#view-bitrix tr:last-child td{border-bottom:0}#view-bitrix td:first-child{min-width:240px}#view-bitrix td a{color:var(--k);font-weight:650;text-decoration:none;overflow-wrap:anywhere}#view-bitrix td a:hover{text-decoration:underline}",
+    "#view-bitrix .bt-tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:650;white-space:nowrap;background:#eeecf4;color:#5d5a72}#view-bitrix .bt-tag.s3{background:#e9e2ff;color:#5b3fd6}#view-bitrix .bt-tag.s4{background:#fff0d2;color:#8a5000}#view-bitrix .bt-tag.s5{background:#d9f5ec;color:#0a6656}#view-bitrix .bt-tag.late{background:#ffe5e6;color:#a82536}",
+    "#view-bitrix .bt-form{max-width:560px;margin:10px auto 0;padding:24px}#view-bitrix .bt-form label{display:block;margin:14px 0 5px;font-weight:650}#view-bitrix .bt-form input{width:100%}#view-bitrix .bt-form .bt-btn{margin-top:18px;width:100%}#view-bitrix .bt-err{margin-top:12px;padding:10px 14px;border-radius:10px;background:#ffe5e6;color:#8f1d2c;font-weight:550}",
+    "@media(max-width:1000px){#view-bitrix .bt-stats{grid-template-columns:1fr 1fr}#view-bitrix .bt-two{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-body{padding:12px 10px 24px}#view-bitrix .bt-top{padding:12px}#view-bitrix .bt-tools select{flex:1 1 130px;min-width:0}#view-bitrix .bt-card{padding:14px 12px}#view-bitrix .bt-bar{grid-template-columns:104px minmax(0,1fr) 34px;gap:8px}}",
+    "@media print{html.bt-on #view-bitrix{position:static;overflow:visible;background:#fff}}"
+  ].join("\n");
+  document.head.appendChild(st);
+
+  var tab = document.createElement("button");
+  tab.type = "button"; tab.id = "tab-bitrix"; tab.className = "tab"; tab.title = "Bitrix Tasks";
+  tab.setAttribute("role", "tab"); tab.setAttribute("aria-selected", "false");
+  tab.innerHTML = '<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.500 1.500L8 5M4 12.500L5.500 14 8 11.500M4 19l1.500 1.500L8 18M12 6h8M12 12.500h8M12 19h8"/></svg><span class="nav-tx">Bitrix Tasks</span>';
+  tasksTab.insertAdjacentElement("afterend", tab);
+  var box = document.createElement("section");
+  box.id = "view-bitrix"; box.hidden = true; box.setAttribute("aria-label", "Bitrix Tasks");
+  box.innerHTML = '<div class="bt-top"><div><h1>Bitrix Tasks</h1><p>View only. Open a task to change it in Bitrix.</p></div><div class="bt-act"></div></div><div class="bt-body"></div>';
+  main.appendChild(box);
+  var body = box.querySelector(".bt-body"), act = box.querySelector(".bt-act"), themeBtn = document.getElementById("themeBtn"), on = false;
+
+  // ---- Opening and closing. The workspace's own menu keeps working as before
+  function theme(t) {
+    document.documentElement.setAttribute("data-glass", t);
+    if (themeBtn) { themeBtn.hidden = false; themeBtn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark"; themeBtn.title = "Switch Bitrix Tasks to " + (t === "dark" ? "light" : "dark") + " mode"; }
+  }
+  var others = function () { return [].filter.call(seg.querySelectorAll(".tab"), function (t) { return t !== tab; }); };
+  function open() {
+    if (on) return;
+    on = true;
+    others().forEach(function (t) { t.setAttribute("aria-selected", "false"); });
+    [].forEach.call(main.children, function (e) { if (e !== box && (e.tagName === "IFRAME" || /^view-/.test(e.id))) e.hidden = true; });
+    tab.setAttribute("aria-selected", "true");
+    box.hidden = false;
+    document.documentElement.classList.add("bt-on");
+    theme(get(localStorage, THEME) === "dark" ? "dark" : "light");
+    put(sessionStorage, OPEN, "1");
+    draw();
+    if (conn() && Date.now() - syncedAt > 60000) load();
+  }
+  function close() {
+    if (!on) return;
+    on = false;
+    box.hidden = true;
+    tab.setAttribute("aria-selected", "false");
+    document.documentElement.classList.remove("bt-on");
+    put(sessionStorage, OPEN, "");
+  }
+  tab.addEventListener("click", open);
+  // Whenever the workspace opens one of its own pages, by a click, a card or the address, this page steps aside
+  new MutationObserver(function () { if (on && others().some(function (t) { return t.getAttribute("aria-selected") === "true"; })) close(); }).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+  if (themeBtn) themeBtn.addEventListener("click", function (e) {
+    if (!on) return;
+    e.stopImmediatePropagation();
+    var t = document.documentElement.getAttribute("data-glass") === "dark" ? "light" : "dark";
+    put(localStorage, THEME, t); theme(t);
+  }, true);
+
+  // ---- Reading tasks
+  function load(after) {
+    var c = conn();
+    if (!c || busy) return;
+    busy = true; bar();
+    var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 60000);
+    fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code }), signal: stop ? stop.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw { said: (d && d.error) || "No answer from the Google script" };
+        data = (d.tasks || []).map(tidy); more = !!d.more; base = /^https:\/\//.test(d.base || "") ? d.base : ""; syncedAt = Date.now(); error = "";
+      })
+      .catch(function (e) { error = e && e.said ? e.said : "Could not reach the Google script. Check the link and that it is deployed for Anyone."; })
+      .then(function () { clearTimeout(t); busy = false; if (after) after(!error); draw(true); });
+  }
+  var when = function (v) { var d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; };
+  var STATUS = { 1: "Not started", 2: "Not started", 3: "In progress", 4: "Waiting for review", 5: "Completed", 6: "Deferred", 7: "Declined" };
+  function tidy(t) {
+    var s = +t.status || 2;
+    return { id: String(t.id), title: t.title || "Untitled task", s: s < 1 || !STATUS[s] ? 2 : s, high: String(t.priority) === "2", dl: when(t.deadline), made: when(t.created), closed: when(t.closed), who: t.responsible || "", by: t.creator || "", project: t.project || "", roles: t.roles || [] };
+  }
+  var midnight = function () { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  var isOpen = function (t) { return t.s !== 5 && t.s !== 7; };
+  var late = function (t) { return isOpen(t) && t.dl && t.dl.getTime() < Date.now(); };
+  function dueOf(t) {
+    if (!t.dl) return "none";
+    var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1); var tm = d.getTime(); d.setDate(d.getDate() + 6);
+    return late(t) ? "late" : t.dl.getTime() < tm ? "today" : t.dl.getTime() < d.getTime() ? "week" : "later";
+  }
+  var DUE = [["late", "Overdue", "red"], ["today", "Due today", "amb"], ["week", "Next 6 days", "sky"], ["later", "Later", "grn"], ["none", "No deadline", "gry"]];
+  var dmy = function (d) { return d ? d.getDate() + " " + MON[d.getMonth()] + (d.getFullYear() === new Date().getFullYear() ? "" : " " + d.getFullYear()) : "–"; };
+  var hm = function (d) { var h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " am" : " pm"); };
+  var ago = function (d) { var n = Math.floor((midnight() + DAY - 1 - d.getTime()) / DAY); return n < 1 ? "late today" : n + (n === 1 ? " day late" : " days late"); };
+
+  // ---- Drawing
+  function bar() {
+    var c = conn();
+    act.innerHTML = !c ? '<span class="bt-pill wait">Not connected</span>' :
+      '<span class="bt-pill' + (busy ? " wait" : error ? " bad" : "") + '" role="status">' + (busy ? "Updating…" : error ? "Not updated" : syncedAt ? "Synced " + hm(new Date(syncedAt)) : "Connected") + '</span><button type="button" data-do="refresh"' + (busy ? " disabled" : "") + '>Refresh</button>' + (base ? '<a href="' + esc(base.replace(/task\/view\/$/, "")) + '" target="_blank" rel="noopener noreferrer">Open Bitrix</a>' : "") + '<button type="button" data-do="forget" title="Remove the saved link and code from this browser">Disconnect</button>';
+  }
+  function form(msg) {
+    body.innerHTML = '<form class="bt-card bt-form"><h3>Connect to Bitrix</h3><p class="bt-note" style="margin-top:4px">You need to do this only once on this browser. Your Bitrix link stays in your Google script and is never kept here.</p><label for="btUrl">Google script link</label><input id="btUrl" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><label for="btCode">Access code</label><input id="btCode" type="password" required autocomplete="off">' + (msg ? '<div class="bt-err" role="alert">' + esc(msg) + "</div>" : "") + '<button class="bt-btn main" type="submit">Connect</button></form>';
+  }
+  function draw(keep) {
+    bar();
+    if (!on) return;
+    if (!conn()) { if (!keep || !body.querySelector("form")) form(""); return; }
+    if (!data) { body.innerHTML = '<div class="bt-card"><h3>' + (error ? "Tasks could not be loaded" : "Loading your Bitrix tasks…") + "</h3>" + (error ? '<div class="bt-err" role="alert">' + esc(error) + "</div>" : "") + "</div>"; return; }
+    if (!body.querySelector(".bt-list")) {
+      body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><h2></h2><div class="bt-note"></div></div><div class="bt-stats"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
+        '<div class="bt-card bt-list"><h3>Tasks</h3><div class="bt-tools"><div class="bt-tabs" role="group" aria-label="Show"></div><input type="search" id="btFind" placeholder="Search task, person or project" aria-label="Search tasks"><select id="btRole" aria-label="My role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + "</option>"; }).join("") + '</select><select id="btProj" aria-label="Project"></select><select id="btWho" aria-label="Responsible person"></select><button type="button" class="bt-btn" data-do="clear">Reset</button></div><div class="bt-out"></div></div>';
+    }
+    fill();
+  }
+  var val = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
+  function options(id, first, list) {
+    var e = document.getElementById(id), v = e.value, seen = {};
+    list.forEach(function (x) { if (x) seen[x] = 1; });
+    var h = '<option value="">' + first + "</option>" + Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); }).map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("");
+    if (e.__h !== h) { e.__h = h; e.innerHTML = h; e.value = seen[v] ? v : ""; }
+  }
+  function fill() {
+    var q = function (s) { return body.querySelector(s); }, er = q(".bt-err");
+    er.hidden = !error; er.textContent = error ? error.replace(/\.$/, "") + ". Showing the tasks from " + hm(new Date(syncedAt)) + "." : "";
+    options("btProj", "All projects", data.map(function (t) { return t.project; })); options("btWho", "Everyone", data.map(function (t) { return t.who; }));
+    [].forEach.call(document.getElementById("btRole").options, function (o) { o.hidden = !!o.value && !data.some(function (t) { return t.roles.indexOf(o.value) >= 0; }); });
+    var find = val("btFind").trim().toLowerCase(), role = val("btRole"), proj = val("btProj"), who = val("btWho");
+    // The search, role, project and person filters apply to the whole page, so every number agrees
+    var list = data.filter(function (t) { return (!role || t.roles.indexOf(role) >= 0) && (!proj || t.project === proj) && (!who || t.who === who) && (!find || [t.title, t.who, t.by, t.project, t.id].join(" ").toLowerCase().indexOf(find) >= 0); });
+    var op = list.filter(isOpen), lt = op.filter(late), soon = op.filter(function (t) { var d = dueOf(t); return d === "today" || d === "week"; }), done = list.filter(function (t) { return t.s === 5; }), month = done.filter(function (t) { return t.closed && t.closed.getTime() >= midnight() - 29 * DAY; });
+    q(".bt-hero h2").textContent = !list.length ? "No tasks match" : !op.length ? "Nothing open. All tasks here are completed" : lt.length ? n0(lt.length) + (lt.length === 1 ? " task is" : " tasks are") + " past the deadline" : "Nothing is past its deadline";
+    q(".bt-hero .bt-note").textContent = n0(list.length) + (list.length === 1 ? " task" : " tasks") + " from Bitrix" + (more ? ". Only the newest tasks are shown, older ones are left out" : "");
+    q(".bt-stats").innerHTML = [["open", "Open tasks", op.length, n0(op.filter(function (t) { return t.s === 3; }).length) + " in progress"], ["late", "Overdue", lt.length, lt.length ? "Oldest: " + dmy(lt.slice().sort(function (a, b) { return a.dl - b.dl; })[0].dl) : "Nothing overdue"], ["soon", "Due in 7 days", soon.length, n0(soon.filter(function (t) { return dueOf(t) === "today"; }).length) + " due today"], ["done", "Completed", done.length, n0(month.length) + " in the last 30 days"]]
+      .map(function (x) { return '<button type="button" class="bt-stat" data-view="' + x[0] + '"><span>' + x[1] + "</span><b>" + n0(x[2]) + "</b><small>" + x[3] + "</small></button>"; }).join("");
+    var one = function (attr, key, label, n, max, cl, sel) { return '<button type="button" class="bt-bar" ' + attr + '="' + esc(key) + '" aria-pressed="' + sel + '" title="' + esc(label) + '"><span>' + esc(label) + '</span><i class="' + cl + '" style="width:' + (n / (max || 1) * 100).toFixed(1) + '%"></i><b>' + n0(n) + "</b></button>"; };
+    var cnt = DUE.map(function (d) { return op.filter(function (t) { return dueOf(t) === d[0]; }).length; }), mx = Math.max.apply(null, cnt);
+    q(".bt-due").innerHTML = DUE.map(function (d, i) { return one("data-due", d[0], d[1], cnt[i], mx, d[2], view === "open" && due === d[0]); }).join("");
+    // By person when several people hold tasks, otherwise by project
+    var people = {}; data.forEach(function (t) { if (t.who) people[t.who] = 1; });
+    var byWho = Object.keys(people).length > 2, g = {};
+    op.forEach(function (t) { var k = byWho ? t.who || "Nobody" : t.project || "No project"; g[k] = (g[k] || 0) + 1; });
+    var top = Object.keys(g).sort(function (a, b) { return g[b] - g[a] || a.localeCompare(b); }).slice(0, 5);
+    q(".bt-two .bt-card:last-child h3").textContent = byWho ? "Who has the most open tasks" : "Projects with the most open tasks";
+    q(".bt-proj").innerHTML = top.length ? top.map(function (k) { return one(byWho ? "data-who" : "data-proj", k, k, g[k], g[top[0]], "pur", (byWho ? who : proj) === k); }).join("") : '<p class="bt-note">No open tasks here.</p>';
+    var V = { open: op, late: lt, soon: soon, done: done, all: list };
+    q(".bt-tabs").innerHTML = [["open", "Open"], ["late", "Overdue"], ["soon", "Due in 7 days"], ["done", "Completed"], ["all", "All"]].map(function (v) { return '<button type="button" data-view="' + v[0] + '" aria-pressed="' + (view === v[0]) + '">' + v[1] + " " + n0(V[v[0]].length) + "</button>"; }).join("");
+    var rows = V[view].slice();
+    if (view === "open" && due) rows = rows.filter(function (t) { return dueOf(t) === due; });
+    var far = 8.64e15;
+    rows.sort(view === "done" || view === "all" ? function (a, b) { return +b.id - +a.id; } : function (a, b) { return (a.dl ? a.dl.getTime() : far) - (b.dl ? b.dl.getTime() : far) || +b.id - +a.id; });
+    if (view === "done") rows.sort(function (a, b) { return (b.closed ? b.closed.getTime() : 0) - (a.closed ? a.closed.getTime() : 0); });
+    q(".bt-out").innerHTML = !rows.length ? '<p class="bt-note" style="padding:22px 4px 8px">No tasks to show here.</p>' :
+      (due && view === "open" ? '<p class="bt-note" style="margin-top:10px">Showing: ' + DUE.filter(function (d) { return d[0] === due; })[0][1] + '. <button type="button" class="bt-btn" data-due="" style="min-height:30px;padding:0 10px">Show all open</button></p>' : "") +
+      '<div class="bt-wrap"><table><thead><tr><th>Task</th><th>Status</th><th>Deadline</th><th>Responsible</th><th>Created by</th><th>Project</th><th>' + (view === "done" ? "Completed" : "Created") + "</th></tr></thead><tbody>" + rows.slice(0, shown).map(function (t) {
+        var name = esc(t.title), l = late(t);
+        return "<tr><td>" + (base ? '<a href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer">' + name + "</a>" : "<b>" + name + "</b>") + '<div class="bt-note">No. ' + esc(t.id) + (t.high ? ", high priority" : "") + '</div></td><td><span class="bt-tag s' + t.s + '">' + STATUS[t.s] + "</span></td><td style=\"white-space:nowrap\">" + dmy(t.dl) + (l ? '<br><span class="bt-tag late">' + ago(t.dl) + "</span>" : "") + "</td><td>" + esc(t.who || "–") + "</td><td>" + esc(t.by || "–") + "</td><td>" + esc(t.project || "–") + '</td><td style="white-space:nowrap">' + dmy(view === "done" ? t.closed : t.made) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" + (rows.length > shown ? '<button type="button" class="bt-btn" data-do="more" style="margin-top:12px">Show 50 more of ' + n0(rows.length) + "</button>" : "");
+  }
+
+  box.addEventListener("click", function (e) {
+    var t = e.target.closest("button");
+    if (!t) return;
+    var a = t.getAttribute("data-do"), jump = t.classList.contains("bt-stat") || t.classList.contains("bt-bar");
+    if (a === "refresh") return load();
+    if (a === "forget") { if (window.confirm("Disconnect Bitrix on this browser? You will need the Google script link and access code to connect again.")) { put(localStorage, KEY, ""); data = null; base = ""; syncedAt = 0; error = ""; draw(); } return; }
+    if (a === "more") { shown += 50; return fill(); }
+    if (a === "clear") { ["btFind", "btRole", "btProj", "btWho"].forEach(function (i) { document.getElementById(i).value = ""; }); view = "open"; due = ""; }
+    else if (t.hasAttribute("data-view")) { view = t.getAttribute("data-view"); due = ""; }
+    else if (t.hasAttribute("data-due")) { var d = t.getAttribute("data-due"); due = view === "open" && due === d ? "" : d; view = "open"; }
+    else if (t.hasAttribute("data-who") || t.hasAttribute("data-proj")) {
+      var w = t.hasAttribute("data-who"), s = document.getElementById(w ? "btWho" : "btProj"), k = t.getAttribute(w ? "data-who" : "data-proj"), has = [].some.call(s.options, function (o) { return o.value === k; });
+      if (!has) return; // "No project" has no filter of its own
+      s.value = s.value === k ? "" : k; view = "open"; due = "";
+    } else return;
+    shown = 50; fill();
+    if (jump) body.querySelector(".bt-list").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  box.addEventListener("input", function (e) { if (/^bt(Find|Role|Proj|Who)$/.test(e.target.id)) { shown = 50; fill(); } });
+  box.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var url = val("btUrl").trim(), code = val("btCode").trim();
+    if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/.+\/exec$/.test(url)) return form("That is not a Google script link. It starts with https://script.google.com/macros/ and ends with /exec. Do not paste the Bitrix link here.");
+    if (!put(localStorage, KEY, JSON.stringify({ url: url, code: code }))) return form("This browser does not allow saving. Turn off private browsing and try again.");
+    draw();
+    load(function (ok) { if (!ok) { var m = error; put(localStorage, KEY, ""); error = ""; form(m); } });
+  });
+  // New tasks every 5 minutes while the page is open
+  timer = setInterval(function () { if (on && !document.hidden && conn()) load(); }, 300000);
+  if (get(sessionStorage, OPEN)) { var app = document.getElementById("app"), tries = 0, wait = setInterval(function () { if (app.hidden && ++tries < 40) return; clearInterval(wait); if (!app.hidden) open(); }, 250); }
+})();
