@@ -961,7 +961,8 @@
       "body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important}",
       "body>header.topbar{grid-column:1!important;grid-row:1!important}",
       "body>main.container{grid-column:1!important;grid-row:3!important;width:100%!important;max-width:none!important;margin:0!important}",
-      "aside.sidebar{grid-column:1!important;grid-row:2!important;position:static!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 18px!important;border:0!important;border-bottom:1px solid var(--g-line)!important;border-radius:0!important;box-shadow:none!important;overflow-x:auto!important;scrollbar-width:none}",
+      "aside.sidebar{grid-column:1!important;grid-row:2!important;position:sticky!important;top:var(--tabs-top,63px)!important;z-index:9!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 18px!important;border:0!important;border-bottom:1px solid var(--g-line)!important;border-radius:0!important;box-shadow:none!important;overflow-x:auto!important;scrollbar-width:none}",
+      "#overview,#metrics,#teamSummary,#hoursChart,#taskPanel,.ta-side{scroll-margin-top:calc(var(--tabs-top,63px) + 66px)!important}",
       "aside.sidebar::-webkit-scrollbar{display:none}",
       "aside.sidebar .side-nav,aside.sidebar .exec-nav-group{display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;width:max-content!important}",
       "aside.sidebar .exec-nav-group-title,aside.sidebar .sidebar-footer{display:none!important}",
@@ -970,6 +971,15 @@
       "}"
     ].join("\n");
     doc.head.appendChild(st);
+    // The menu stays just under the header while scrolling, whatever the header's height
+    var win = f.contentWindow, head = doc.querySelector("body>header.topbar"), menu = doc.querySelector("aside.sidebar");
+    var place = function () { if (head && head.offsetHeight) doc.documentElement.style.setProperty("--tabs-top", head.offsetHeight + "px"); };
+    place();
+    if (head && win.ResizeObserver) new win.ResizeObserver(place).observe(head);
+    // Clicking a tab opens that section from its top (clicks made by the page itself keep their own position)
+    if (menu) menu.addEventListener("click", function (e) {
+      if (e.isTrusted && e.target.closest(".side-link")) win.scrollTo(0, 0);
+    });
   }
 
   // Task entry tables: hide Remarks and Result. Remarks reappears if an old draft already holds text in it,
