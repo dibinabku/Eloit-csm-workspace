@@ -1461,6 +1461,156 @@
     doc.head.appendChild(st);
   }
 
+  // Principal Calls: same look as Task Management (banner, pastel cards, tidier top bar). The page's own buttons and
+  // calculations are untouched; this only styles them, moves a few into a menu, and adds a banner that reads the cards.
+  function buildCallsLook() {
+    var f = document.getElementById("frame-calls"), doc, win;
+    try { doc = f && f.contentDocument; win = f && f.contentWindow; } catch (e) { return; }
+    if (!doc || !doc.head || !doc.getElementById("calls-tabs-style") || !doc.querySelector(".sidebar") || !doc.querySelector("#kpis .kpi") || doc.getElementById("calls-look-style")) return;
+    var svg = function (d, color) {
+      return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>") + '")';
+    };
+    var D = ":root[data-theme=dark] ", css = [
+      ":root{--g-text:#1c1830;--g-muted:#5d5a72;--g-card:#fff;--g-card-strong:#fff;--g-border:#e6e0f0;--g-line:#eeeaf5;--g-th:#f3f0fa;--g-hover:#f7f4fc;--g-shadow:0 8px 24px rgba(60,40,110,.08);--g-accent:#5b3fd6;--g-accent-soft:#eee9ff;--g-base:#f5f3f9;--g-blob1:transparent;--g-blob2:transparent;--g-blob3:transparent;--g-blob4:transparent;--ok:#0a7564;--ok-bg:#dcf7ef;--wa:#a35f00;--wa-bg:#fff4dd;--er:#b83240;--er-bg:#ffe5e6;--nc:#5d5a72;--nc-bg:#eeecf4;--h1:#e9e2ff;--h2:#dff1ff;--h3:#d9f7ee}",
+      ":root[data-theme=dark]{--g-text:#f3f4fb;--g-muted:#aab3c9;--g-card:#171c29;--g-card-strong:#171c29;--g-border:#2b3246;--g-line:#262d3e;--g-input:#111624;--g-th:#222a3c;--g-hover:#1c2232;--g-shadow:none;--g-accent:#b9a8ff;--g-accent-soft:#2c2352;--g-base:#0f141d;--ok:#5fe0c6;--ok-bg:#12392f;--wa:#ffc861;--wa-bg:#3b2e14;--er:#ff9d9d;--er-bg:#43202a;--nc:#aab3c9;--nc-bg:#262c3b;--h1:#2c2352;--h2:#17324a;--h3:#12403a}",
+      "body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif!important}",
+      // top bar and tabs, both fixed while scrolling
+      "body>header{background:linear-gradient(115deg,#271538,#41215e)!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:50}",
+      ".header-inner{padding:12px 22px!important}body>header h1{color:#fff;font-size:18px}body>header .sub{color:#e2d3f3!important;font-size:13px!important}",
+      "body>header .sync-badge{background:rgba(20,184,166,.18)!important;border-color:rgba(94,234,212,.4)!important;box-shadow:none!important;color:#a7f3e4;font-size:12px;padding:7px 12px}",
+      "body>header .h-actions{gap:8px}body>header .h-actions .btn{min-height:38px;padding:0 14px!important;font-size:13px!important;box-shadow:none!important}",
+      "body>header .h-actions>.btn.s,body>header .calls-menu>.btn{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.24)!important;color:#fff!important}body>header .h-actions>.btn.s:hover,body>header .calls-menu>.btn:hover{background:rgba(255,255,255,.24)!important}",
+      ".calls-menu{position:relative}.calls-menu>div{position:absolute;right:0;top:calc(100% + 7px);min-width:225px;padding:6px;border:1px solid var(--g-border);border-radius:13px;background:var(--g-card);box-shadow:0 16px 38px rgba(20,10,40,.3);display:none}.calls-menu.open>div{display:grid;gap:2px}",
+      ".calls-menu>div .btn.s{width:100%;justify-content:flex-start;border:0!important;background:transparent!important;color:var(--g-text)!important;font-weight:600!important}.calls-menu>div .btn.s:hover{background:var(--g-hover)!important}",
+      "body>.sidebar{position:sticky!important;top:var(--calls-top,63px)!important;z-index:45!important;padding:8px 22px!important;background:var(--g-card)!important}",
+      ".sidebar nav button{min-height:40px;padding:0 16px!important;font-size:14px!important;font-weight:600}.sidebar nav button.on{background:linear-gradient(135deg,#271538,#41215e)!important;border-color:transparent!important;color:#fff!important}",
+      // filters
+      "body>.filter-ribbon{padding:16px 22px 0!important;border:0!important}.filter-inner{padding:0!important}.preset-group{padding:4px!important;gap:4px!important;border-radius:13px!important;box-shadow:none!important}",
+      ".preset-btn{min-height:36px;padding:0 13px!important;border-radius:9px!important;font-size:13px!important}.preset-btn.active{background:#5b3fd6!important;color:#fff!important}",
+      ".filter-ribbon select,.filter-ribbon .btn{min-height:40px!important;padding:0 12px!important;font-size:13px!important;box-shadow:none!important}.filter-ribbon select{min-width:130px}",
+      "body>main{padding:16px 22px 30px!important}#s-dash .grid{gap:18px}#s-dash>.grid.g2,#s-dash>.card{margin-top:18px!important}",
+      // banner
+      "#calls-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:18px;padding:22px 28px;border:1px solid var(--g-border);border-radius:18px;background:linear-gradient(110deg,var(--h1),var(--h2) 52%,var(--h3))}",
+      "#calls-hero h2{margin:0;font-size:27px;line-height:1.25;font-weight:750;letter-spacing:-.02em;text-wrap:balance}#calls-hero p{margin:7px 0 0;font-size:15px;color:var(--g-muted)}",
+      "#calls-hero .ring{position:relative;flex:none;width:116px;height:116px;display:grid;place-items:center;text-align:center}#calls-hero svg{position:absolute;inset:0;transform:rotate(-90deg)}#calls-hero circle{fill:none;stroke-width:10}#calls-hero .a{stroke:var(--g-card)}#calls-hero .b{stroke:#0f9f89;stroke-linecap:round;transition:stroke-dashoffset .9s ease}#calls-hero .ring b{display:block;font-size:19px;line-height:1.2}#calls-hero .ring span{font-size:12px}",
+      // cards
+      "#kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0!important}@media(max-width:1000px){#kpis{grid-template-columns:1fr 1fr!important}}",
+      "#kpis .kpi{min-height:108px;padding:17px 18px 15px 76px!important;border-radius:18px!important;border:1px solid var(--g-border)!important;background:linear-gradient(135deg,var(--t),var(--g-card) 130%)!important;box-shadow:var(--g-shadow)!important}",
+      "#kpis .kpi::before{content:'';position:absolute;left:18px;top:18px;width:42px;height:42px;border-radius:13px;background:var(--g-card) center/21px 21px no-repeat}",
+      "#kpis .k-title{color:var(--q)!important;font-size:14px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;margin:0!important;line-height:1.45}#kpis .k-title::first-letter{text-transform:uppercase}",
+      "#kpis .k-val{font-size:30px!important;line-height:1.35!important;font-weight:750!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#kpis .k-sub{font-size:13px!important;margin:0!important}",
+      // the card counts calls, the ring counts schools: say so
+      "#kpis .k-red .k-sub{font-size:0!important}#kpis .k-red .k-sub::after{content:'Calls to retry';font-size:13px}",
+      // charts
+      "#s-dash .card{padding:22px!important;border-radius:18px!important;margin-bottom:0!important}#s-dash .card-hdr{border:0!important;padding:0!important;margin-bottom:14px}#s-dash .card-title{font-size:17px!important;color:var(--g-text)!important}#s-dash .card-hdr .sub{font-size:13px!important}",
+      "#donut,#donutLg,#bycsm{--ok:#0f9f89;--wa:#f5a524;--er:#e85655;--nc:#a9a4c0}" + D + "#donutLg," + D + "#donut{--ok:#22b89f;--nc:#6f7793}",
+      ".donut-wrap{flex-direction:row!important;gap:26px;justify-content:flex-start!important;padding-top:6px!important}.donut{flex:none;width:164px!important;height:164px!important}.donut-inner{inset:28px!important}.donut-inner b{font-size:27px!important}.donut-inner span{font-size:13px!important;text-transform:none!important}",
+      ".donut-lg{grid-template-columns:1fr!important;gap:11px!important;margin:0!important;font-size:14px!important}.donut-lg>div{gap:9px!important}.donut-lg>div>span:first-child{width:11px!important;height:11px!important;border-radius:4px!important}",
+      ".days{height:176px!important;gap:6px!important;padding:0!important}.day-col{font-size:12px!important}.day-col span:first-child{font-size:13px!important;color:var(--g-text);margin-bottom:4px}.day-bar{max-width:24px;border-radius:6px 6px 2px 2px!important;background:linear-gradient(180deg,#a893ff,#7c5cff)!important}.day-bar.today{background:linear-gradient(180deg,#5fd9c2,#0f9f89)!important}.days+div{font-size:12px!important}",
+      "#bycsm{max-height:206px!important}#bycsm .row{gap:10px;margin:0 0 9px;font-size:14px!important}#bycsm .row .n{width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bycsm .row .bar{height:11px;background:var(--g-th)!important}#bycsm .row .bar div{border-radius:99px;background:linear-gradient(90deg,#7c5cff,#2b9be6)!important}#bycsm .row>span:last-child{width:86px!important;font-size:13px!important}",
+      // tables
+      "table{font-size:14px!important}th{padding:10px 12px!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}td{padding:11px 12px!important}td>div{font-size:13px!important}td b+div{margin-top:1px}",
+      "#retry,#acts{max-height:560px;overflow:auto!important}#retry th,#acts th{position:sticky;top:0;z-index:1}#s-dash .table-container{overflow-x:auto!important}#recentActivity table{min-width:1040px}#recentActivity td:nth-child(6){min-width:220px}@media(max-width:760px){.table-container{overflow-x:auto!important}#retry table,#acts table{min-width:540px}}",
+      ".pill{font-size:12px!important;font-weight:600!important;padding:4px 11px!important}.pill-dot{display:none}",
+      // buttons
+      ".btn{border-radius:11px!important;font-weight:600!important}.btn.ok{background:#0b7d6b!important;box-shadow:none!important}.btn.ok:hover{background:#086456!important}#savePingBtn{background:#1f7a45!important}",
+      ".btn:not(.s):not(.ok){background:#5b3fd6!important;color:#fff!important;box-shadow:none!important}#delModal .btn:not(.s){background:#b83240!important}",
+      "main .btn.s,.modal .btn.s{box-shadow:none!important}.btn:focus-visible,.preset-btn:focus-visible,nav button:focus-visible,.btn-wa:focus-visible,.btn-em:focus-visible,.fab:focus-visible{outline:2px solid var(--g-accent)!important;outline-offset:2px}",
+      "td.col-act .btn.t{min-height:36px;padding:0 13px!important;margin-top:0!important}#s-dash .col-act{width:auto}#st .col-act{white-space:normal;width:270px}#st .col-act .btn.t{margin:2px 0!important}",
+      ".btn-wa,.btn-em{min-height:36px;padding:0 11px!important;border-radius:11px!important;font-weight:600!important}.btn-wa{background:var(--ok-bg)!important;color:var(--ok)!important}.btn-em{background:var(--wa-bg)!important;color:var(--wa)!important}",
+      "#acts .col-act button,main .btn-ico{width:38px;height:38px;min-height:0;padding:0!important;font-size:0!important;border:0!important;background:var(--g-th) center/18px 18px no-repeat!important}#acts .col-act button:hover{filter:brightness(.95)}" + D + "#acts .col-act button:hover{filter:brightness(1.25)}",
+      ".fab{background:#5b3fd6!important;color:#fff!important;box-shadow:0 10px 28px rgba(91,63,214,.4)!important;border-color:rgba(255,255,255,.35)!important;padding:12px 19px!important}",
+      ".school-warn{margin-bottom:14px}.card{border-radius:18px!important}#s-log .card,#s-sch .card{padding:20px 22px!important;margin-bottom:18px!important}#s-log .card-title,#s-sch .card-title{font-size:17px!important}#s-log label,#s-sch label,.modal label{font-size:12.5px!important;font-weight:600;text-transform:none!important;margin-bottom:4px}#s-log input:not([type=checkbox]),#s-log select,#s-sch input,#s-sch select{min-height:40px}#escOn{width:auto!important}",
+      "body button,body select,body input,body textarea{font-family:inherit!important}body>header .sync-dot.on{background:#2dd4bf!important}#retry td:nth-child(3),#acts td:nth-child(3){white-space:nowrap}",
+      "main .btn,.modal .btn{min-height:38px;padding:0 15px!important}#s-dash .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}",
+      "@media(max-width:700px){.days{gap:2px!important}.day-col{min-width:0;font-size:10.5px!important}body>header{position:relative!important}body>.sidebar{top:0!important}#calls-hero{flex-direction:column;align-items:flex-start;padding:18px}#calls-hero h2{font-size:22px}#kpis{gap:10px!important}#kpis .kpi{padding:66px 14px 14px!important}#kpis .kpi::before{left:14px;top:14px}#kpis .k-val{font-size:25px!important}.header-inner,.filter-ribbon,body>main{padding-left:14px!important;padding-right:14px!important}.donut-wrap{gap:16px}.donut{width:130px!important;height:130px!important}}"
+    ];
+    // class, light tint, light ink, dark tint, dark ink, icon
+    [["blue", "#e0f1ff", "#1267a8", "#143450", "#8fd0fa", '<path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/>'],
+     ["indigo", "#e9e2ff", "#5b3fd6", "#2c2352", "#b9a8ff", '<path d="M5 3h4l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2"/>'],
+     ["green", "#dcf7ef", "#0a7564", "#12392f", "#5fe0c6", '<path d="M21 12a9 9 0 11-5-8M8 12l3 3 9-10"/>'],
+     ["amber", "#fff4dd", "#a35f00", "#3b2e14", "#ffc861", '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>'],
+     ["red", "#ffe5e6", "#b83240", "#43202a", "#ff9d9d", '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>'],
+     ["slate", "#eeecf4", "#5d5a72", "#262c3b", "#aab3c9", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+     ["purple", "#e9e2ff", "#5b3fd6", "#2c2352", "#b9a8ff", '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
+     ["rose", "#ffe5e6", "#b83240", "#43202a", "#ff9d9d", '<path d="M6 3v18M6 4h12l-3 4 3 4H6"/>']
+    ].forEach(function (c) {
+      var s = "#kpis .k-" + c[0];
+      css.push(s + "{--t:" + c[1] + ";--q:" + c[2] + "}" + s + "::before{background-image:" + svg(c[5], c[2]) + "!important}", D + s + "{--t:" + c[3] + ";--q:" + c[4] + "}" + D + s + "::before{background-image:" + svg(c[5], c[4]) + "!important}");
+    });
+    [['[title="Mark Done"]', "#0a7564", "#5fe0c6", '<path d="M5 13l4 4L19 7"/>'], ['[title="Edit Log"]', "#1c1830", "#f3f4fb", '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+     [".btn-wa", "#0a7564", "#5fe0c6", '<path d="M4 20l1.500-4A8 8 0 1112 20a8 8 0 01-4-1zM9 10h6M9 13h4"/>'], [".btn-em", "#a35f00", "#ffc861", '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>']
+    ].forEach(function (b) {
+      ["#acts .col-act button" + b[0]].concat(b[0].charAt(0) === "." ? ["main " + b[0] + ".btn-ico"] : []).forEach(function (s) {
+        css.push(s + "{background-image:" + svg(b[3], b[1]) + "!important}", D + s + "{background-image:" + svg(b[3], b[2]) + "!important}");
+      });
+    });
+    var st = doc.createElement("style");
+    st.id = "calls-look-style";
+    st.textContent = css.join("\n");
+    doc.head.appendChild(st);
+
+    var q = function (s) { return doc.querySelector(s); }, text = function (e) { return e ? e.textContent.trim() : ""; };
+    // The tabs sit just under the header, whatever its height
+    var head = q("body>header"), place = function () { if (head.offsetHeight) doc.documentElement.style.setProperty("--calls-top", head.offsetHeight + "px"); };
+    place();
+    if (win.ResizeObserver) new win.ResizeObserver(place).observe(head);
+
+    // Settings, export, backup and restore move into one menu (the same buttons, not copies)
+    var bar = q(".h-actions"), find = function (s) { return [].filter.call(bar.querySelectorAll("button"), function (b) { return (b.getAttribute("onclick") || "").indexOf(s) === 0; })[0]; };
+    var items = [find("openSettings"), find("csv("), find("bk("), find("$('imp')")];
+    if (items.every(Boolean)) {
+      var menu = doc.createElement("div");
+      menu.className = "calls-menu";
+      menu.innerHTML = '<button type="button" class="btn s" aria-haspopup="true" aria-expanded="false">Data and settings</button><div></div>';
+      var trigger = menu.firstChild, openMenu = function (on) { menu.classList.toggle("open", on); trigger.setAttribute("aria-expanded", on ? "true" : "false"); };
+      bar.insertBefore(menu, find("logFor"));
+      items.forEach(function (b) { b.removeAttribute("style"); menu.lastChild.appendChild(b); });
+      items[0].textContent = "Google Sheets settings";
+      trigger.addEventListener("click", function (e) { e.stopPropagation(); openMenu(!menu.classList.contains("open")); });
+      doc.addEventListener("click", function () { openMenu(false); });
+      doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("open")) { openMenu(false); trigger.focus(); } });
+      bar.insertBefore(find("openWeeklyPlan"), menu);
+    }
+    var refresh = find("fetchFromSheets");
+    if (refresh) { refresh.removeAttribute("style"); refresh.textContent = "Refresh data"; }
+    var feed = doc.getElementById("teamFeedBadge").parentNode.querySelector(".card-title");
+    feed.textContent = "Latest calls across the team";
+
+    var hero = doc.createElement("div");
+    hero.id = "calls-hero";
+    hero.innerHTML = '<div><h2></h2><p></p></div><div class="ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="a" cx="58" cy="58" r="48"></circle><circle class="b" cx="58" cy="58" r="48" stroke-dasharray="301.6"></circle></svg><div><b></b><span>connected</span></div></div>';
+    doc.getElementById("s-dash").insertBefore(hero, doc.getElementById("kpis"));
+
+    // After each of the page's own redraws: refresh the banner, scale the 14-day bars, move the action buttons to the end of each row
+    function lastCell(id) {
+      [].forEach.call(doc.querySelectorAll("#" + id + " tr"), function (tr) { if (!tr.hasAttribute("data-moved")) { tr.setAttribute("data-moved", ""); tr.appendChild(tr.firstElementChild); } });
+    }
+    function update() {
+      var n = {};
+      [].forEach.call(doc.querySelectorAll("#kpis .kpi"), function (k) { n[text(k.querySelector(".k-title")).toLowerCase()] = parseInt(text(k.querySelector(".k-val")).replace(/\D/g, ""), 10) || 0; });
+      var all = n.schools, wait = n["not called"], late = n.overdue, pct = all ? n.connected / all : 0, csm = doc.getElementById("gf"), sch = doc.getElementById("sf");
+      hero.querySelector("h2").textContent = !all ? "No schools to show" : all === 1 ? (wait ? "This school is waiting for its first call" : "This school has had its first call") :
+        !wait ? "All " + all + " schools have had a first call" : wait + " of " + all + " schools " + (wait === 1 ? "is" : "are") + " waiting for " + (wait === 1 ? "its" : "their") + " first call";
+      lastCell("retry"); lastCell("acts");
+      var due = text(doc.querySelector("#acts tbody td"));
+      hero.querySelector("p").textContent = (sch && sch.value ? sch.value + ". " : "") + (csm && csm.value ? "CSM: " + csm.value + ". " : "") +
+        (!late ? "No follow-ups are overdue." : late === 1 ? "1 follow-up is overdue" + (due ? ", due on " + due : "") + "." : late + " follow-ups are overdue." + (due ? " The oldest was due on " + due + "." : ""));
+      hero.querySelector(".ring b").textContent = (pct * 100).toFixed(2) + "%";
+      hero.querySelector(".b").style.strokeDashoffset = (301.6 * (1 - pct)).toFixed(1);
+      hero.querySelector(".b").style.opacity = pct ? 1 : 0;
+      var every = text(doc.getElementById("donutBadge")) === "All Time";
+      doc.getElementById("donutBadge").parentNode.querySelector(".card-title").textContent = every ? "Where every school stands" : "Call results";
+      q(".donut-inner span").textContent = every ? "schools" : "calls";
+      // Buttons that hold only an emoji get a clear icon; ones with a name keep their text
+      [].forEach.call(doc.querySelectorAll("main .btn-wa:not(.btn-ico),main .btn-em:not(.btn-ico)"), function (b) { if (!/[a-z]/i.test(b.textContent)) { b.classList.add("btn-ico"); b.setAttribute("aria-label", b.title); } });
+      [].forEach.call(doc.querySelectorAll("#days .day-bar"), function (b) { if (!b.hasAttribute("data-s")) { b.setAttribute("data-s", ""); b.style.height = Math.max(4, parseFloat(b.style.height) * 1.6) + "px"; } });
+    }
+    update();
+    var watch = new win.MutationObserver(update);
+    ["kpis", "days", "retry", "acts", "recentActivity", "lt"].forEach(function (id) { watch.observe(doc.getElementById(id), { childList: true }); });
+  }
+
   // Edisapp cloud logo: browser tab icon and panel heading
   function applyLogo() {
     var url = new URL("assets/edisapp-cloud.png", location.href).href;
@@ -1514,6 +1664,7 @@
   if (callsFrame) {
     callsFrame.addEventListener("load", sortCallsCsmList);
     callsFrame.addEventListener("load", styleCallsFrame);
+    callsFrame.addEventListener("load", buildCallsLook);
   }
   var sdmFrame = document.getElementById("frame-sdm");
   if (sdmFrame) {
@@ -1522,6 +1673,7 @@
   setInterval(function () {
     syncNavTheme();
     styleCallsFrame();
+    buildCallsLook();
     cleanTasksFrame();
     styleTasksMenu();
     trimTaskEntry();
