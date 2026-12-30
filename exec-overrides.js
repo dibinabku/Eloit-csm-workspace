@@ -1023,6 +1023,368 @@
     check();
   }
 
+  // Task Management > Analytics: summary-first page. Reads the app's own task list and filters, never writes anything.
+  function buildTaskAnalytics(win, doc) {
+    var page = doc && doc.getElementById("page-analytics");
+    if (!page || !win.__getTasksState || doc.getElementById("ta-root")) return;
+    var BY = [["tasks", "Tasks", "Number of tasks"], ["time", "Time", "Hours logged"], ["per", "Time per task", "Average minutes per task"]];
+    var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var DAY = 86400000, by = "tasks", open = "", filterCsm = null, last = null, queued = false;
+
+    var st = doc.createElement("style");
+    st.id = "ta-style";
+    st.textContent = [
+      "#page-analytics>.charts-grid,#page-analytics>.analytics-trend{display:none!important}",
+      "#ta-root{--c:#fff;--e:#e6e0f0;--l:#eeeaf5;--i:#1c1830;--m:#5d5a72;--s:#f3f0fa;--k:#5b3fd6;--ok:#0fa58e;--ok2:#3fcfb4;--wait:#f5a524;--wait2:#ffc861;--go:#7c5cff;--go2:#a893ff;--red:#f0605f;--red2:#ff938a;--sky:#2b9be6;--sky2:#7cc9f8;--sh:0 8px 24px rgba(60,40,110,.08);display:flex;flex-direction:column;gap:18px;margin:6px 0 18px;color:var(--i);font:400 14px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}",
+      "html[data-glass=dark] #ta-root{--c:#171c29;--e:#2b3246;--l:#262d3e;--i:#f3f4fb;--m:#aab3c9;--s:#222a3c;--k:#b9a8ff;--sh:none;background:#0f141d;border-radius:18px;padding:18px}",
+      "#ta-root *{box-sizing:border-box;letter-spacing:normal}",
+      "#ta-root h2,#ta-root h3{margin:0;color:var(--i);font-family:inherit;text-transform:none}",
+      "#ta-root button{font-family:inherit;color:inherit;cursor:pointer}#ta-root button:focus-visible{outline:2px solid var(--k);outline-offset:2px}",
+      "#ta-root .ta-card,#ta-root .ta-hero,#ta-root .ta-stat{border:1px solid var(--e);border-radius:18px;box-shadow:var(--sh);min-width:0}",
+      "#ta-root .ta-card{background:var(--c);padding:22px}#ta-root .ta-card h3{font-size:17px;line-height:1.35;font-weight:700}",
+      "#ta-root .ta-note{color:var(--m);font-size:13px}",
+      "#ta-root .ta-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 26px;background:linear-gradient(110deg,#e9e2ff 0%,#dff1ff 52%,#d9f7ee 100%)}",
+      "html[data-glass=dark] #ta-root .ta-hero{background:linear-gradient(110deg,#2c2352 0%,#17324a 52%,#12403a 100%)}",
+      "#ta-root .ta-h{font-size:27px;line-height:1.25;font-weight:750;letter-spacing:-.02em;max-width:820px;text-wrap:balance}",
+      "#ta-root .ta-sub{margin:7px 0 0;color:var(--m);font-size:14.5px}html[data-glass=dark] #ta-root .ta-sub{color:#c9d2e6}",
+      "#ta-root .ta-ring{position:relative;flex:0 0 112px;width:112px;height:112px;display:grid;place-items:center;text-align:center}#ta-root .ta-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}",
+      "#ta-root .ta-ring circle{fill:none;stroke-width:10}#ta-root .ta-ring .a{stroke:var(--wait)}#ta-root .ta-ring.none .a{stroke:var(--e)}#ta-root .ta-ring .b{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.3,.8,.3,1)}",
+      "#ta-root .ta-ring b{display:block;font-size:19px;line-height:1.15;font-weight:750}#ta-root .ta-ring span{font-size:12px}",
+      "#ta-root .ta-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media(max-width:1000px){#ta-root .ta-stats{grid-template-columns:1fr 1fr}}",
+      "#ta-root .ta-stat{--t:#fff4dd;--q:#a35f00;display:flex;gap:14px;align-items:flex-start;padding:18px 20px;background:linear-gradient(135deg,var(--t),var(--c) 130%)}",
+      "#ta-root .ta-stat:nth-child(2){--t:#dcf7ef;--q:#0a7564}#ta-root .ta-stat:nth-child(3){--t:#e0f1ff;--q:#1267a8}#ta-root .ta-stat:nth-child(4){--t:#ffe5e6;--q:#b83240}",
+      "html[data-glass=dark] #ta-root .ta-stat{--t:#3b2e14;--q:#ffc861}html[data-glass=dark] #ta-root .ta-stat:nth-child(2){--t:#12392f;--q:#5fe0c6}html[data-glass=dark] #ta-root .ta-stat:nth-child(3){--t:#143450;--q:#8fd0fa}html[data-glass=dark] #ta-root .ta-stat:nth-child(4){--t:#43202a;--q:#ff9d9d}",
+      "#ta-root .ta-ico{flex:0 0 42px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--c);color:var(--q)}",
+      "#ta-root .ta-ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
+      "#ta-root .ta-stat div div{font-weight:600;color:var(--q)}#ta-root .ta-stat b{display:block;font-size:31px;line-height:1.3;font-weight:750;letter-spacing:-.02em}",
+      "#ta-root .ta-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:18px}@media(max-width:1000px){#ta-root .ta-two{grid-template-columns:minmax(0,1fr)}}",
+      "#ta-root .ta-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}",
+      "#ta-root .ta-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--s)}",
+      "#ta-root .ta-tabs button{min-height:40px;padding:0 15px;border:0;border-radius:9px;background:transparent;color:var(--m);font-size:13px;font-weight:650}",
+      "#ta-root .ta-tabs button[aria-pressed=true]{background:#5b3fd6;color:#fff}",
+      "#ta-root .ta-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--m);min-height:19px}#ta-root .ta-key span{display:flex;align-items:center;gap:6px}#ta-root .ta-key i{width:10px;height:10px;border-radius:3px}#ta-root .ta-key i.ln{width:18px;height:0;border-top:2.5px solid;border-radius:0}",
+      "#ta-root .ta-scroll{overflow-x:auto;overflow-y:hidden}",
+      "#ta-root .ta-plot{position:relative;height:300px;margin-top:8px}",
+      "#ta-root .ta-lines,#ta-root .ta-cols{position:absolute;left:38px;right:0;top:0;bottom:0}",
+      "#ta-root .ta-lines div{position:absolute;left:0;right:0;height:1px;background:var(--l)}#ta-root .ta-lines span{position:absolute;right:calc(100% + 8px);top:-8px;font-size:11px;line-height:16px;color:var(--m);font-variant-numeric:tabular-nums}",
+      "#ta-root .ta-avg{position:absolute;left:38px;right:0;bottom:26px;border-top:2px dashed var(--k);opacity:.75;transition:transform .75s cubic-bezier(.4,0,.2,1)}",
+      "#ta-root .ta-avg span{position:absolute;right:0;bottom:5px;padding:2px 9px;border-radius:99px;background:var(--k);color:var(--c);font-size:12px;font-weight:650;white-space:nowrap}",
+      "#ta-root .ta-row,#ta-root .ta-w{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;border:0;border-radius:10px;background:transparent;transition:left .75s cubic-bezier(.4,0,.2,1),opacity .3s}",
+      "#ta-root .ta-row:hover,#ta-root .ta-w:hover{background:linear-gradient(transparent,var(--s))}",
+      "#ta-root .ta-val{font-size:13px;font-weight:700;line-height:18px;font-variant-numeric:tabular-nums}#ta-root .ta-row .ta-val,#ta-root .ta-w .ta-val{padding:0 5px;margin-bottom:2px;border-radius:6px;background:var(--c)}",
+      "#ta-root .ta-bar{display:flex;flex-direction:column;justify-content:flex-end;width:min(46px,62%);border-radius:9px 9px 3px 3px;overflow:hidden;transition:height .75s cubic-bezier(.4,0,.2,1)}",
+      "#ta-root .ta-bar i{display:block;flex:0 0 auto;transition:height .75s cubic-bezier(.4,0,.2,1)}",
+      "#ta-root .ok{background:linear-gradient(180deg,var(--ok2),var(--ok))}#ta-root .wait{background:linear-gradient(180deg,var(--wait2),var(--wait))}#ta-root .go{background:linear-gradient(180deg,var(--go2),var(--go))}#ta-root .red{background:linear-gradient(180deg,var(--red2),var(--red))}#ta-root .sky{background:linear-gradient(180deg,var(--sky2),var(--sky))}#ta-root .grey{background:#b9b4cb}",
+      "#ta-root .ta-name{height:26px;line-height:26px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}",
+      "#ta-root .ta-row:hover .ta-name{color:var(--k);text-decoration:underline;text-underline-offset:3px}",
+      "#ta-root .ta-pick .ta-row:not([aria-pressed=true]) .ta-bar{opacity:.38}#ta-root .ta-pick .ta-row[aria-pressed=true] .ta-name{color:var(--k);font-weight:750}",
+      "#ta-root .ta-look>div{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--l)}#ta-root .ta-look>div:last-child{border:0;padding-bottom:0}",
+      "#ta-root .ta-look b{display:block;font-weight:650}#ta-root .ta-look p{margin:0;color:var(--m)}",
+      "#ta-root .ta-look .ta-ico{flex-basis:36px;width:36px;height:36px;border-radius:11px;background:var(--t);color:var(--q)}#ta-root .ta-look .ta-ico svg{width:18px;height:18px}",
+      "#ta-root .c0{--t:#e9e2ff;--q:#5b3fd6}#ta-root .c1{--t:#d9f5ec;--q:#0a7564}#ta-root .c2{--t:#e0f1ff;--q:#1267a8}#ta-root .c3{--t:#fff0d2;--q:#a35f00}#ta-root .c4{--t:#ffe5e6;--q:#b83240}#ta-root .c5{--t:#eeecf4;--q:#5d5a72}",
+      "html[data-glass=dark] #ta-root .ta-look .ta-ico{background:var(--s);color:var(--i)}",
+      "#ta-root .ta-btn{min-height:40px;padding:0 15px;border:1px solid var(--e);border-radius:11px;background:var(--c);font-size:13px;font-weight:650}#ta-root .ta-btn:hover{background:var(--s)}#ta-root .ta-btn.main{background:#5b3fd6;border-color:#5b3fd6;color:#fff}#ta-root .ta-btn.main:hover{background:#4a31b8}",
+      "#ta-root .ta-ava{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c5cff,#2b9be6);color:#fff;font-size:17px;font-weight:700}",
+      "#ta-root .ta-cmp{margin-top:15px}#ta-root .ta-cmp>b{display:block;margin-bottom:6px;font-weight:650}",
+      "#ta-root .ta-cmp>div{display:grid;grid-template-columns:76px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:13px;margin-bottom:5px}#ta-root .ta-cmp>div>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ta-root .ta-cmp>div>i{display:block;height:13px;border-radius:0 7px 7px 0}#ta-root .ta-cmp .ta-val{text-align:right}#ta-root .ta-team{color:var(--m)}",
+      "#ta-root .ta-sch{margin:4px 0 0;padding:0;list-style:none}#ta-root .ta-sch li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13px}#ta-root .ta-sch li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      "#ta-root .ta-w .ta-val{margin-bottom:9px;font-size:12.5px;background:transparent}#ta-root .ta-w .ta-bar{width:min(40px,58%)}#ta-root .ta-w small{height:26px;line-height:26px;font-size:11.5px;color:var(--m);white-space:nowrap}",
+      "#ta-root .ta-w u{position:absolute;left:50%;width:10px;height:10px;margin:0 0 -5px -5px;border-radius:50%;background:var(--c);border:2.5px solid var(--k)}",
+      "#ta-root .ta-curve{position:absolute;left:38px;right:0;bottom:26px;width:calc(100% - 38px);overflow:visible;pointer-events:none}#ta-root .ta-curve .l{fill:none;stroke:var(--k);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}#ta-root .ta-curve .f{fill:url(#taFill)}#ta-root .ta-curve stop{stop-color:var(--k)}",
+      "@media(max-width:600px){#ta-root .ta-hero{flex-direction:column;align-items:flex-start;padding:18px}#ta-root .ta-h{font-size:22px}#ta-root .ta-stats{gap:10px}#ta-root .ta-stat{flex-direction:column;gap:8px;padding:14px}#ta-root .ta-stat b{font-size:25px}#ta-root .ta-card{padding:18px 14px}#ta-root .ta-tabs button{padding:0 10px}}",
+      "#page-analytics .analytics-bar-fill{display:block;background:linear-gradient(90deg,#7c5cff,#2b9be6)!important}",
+      "@media(prefers-reduced-motion:no-preference){#ta-root.ta-in .ta-plot .ta-bar{animation:taUp .75s cubic-bezier(.22,.9,.3,1) backwards;animation-delay:calc(var(--n)*28ms)}#ta-root.ta-in .ta-curve{animation:taDraw 1.2s ease .35s backwards}#ta-root.ta-in .ta-w u{animation:taPop .3s ease backwards;animation-delay:calc(var(--n)*50ms + 400ms)}#ta-root.ta-in .ta-ring .b{animation:taRing 1.1s ease backwards}}",
+      "@keyframes taUp{from{height:0}}@keyframes taDraw{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px 0 -20px 0)}}@keyframes taPop{from{transform:scale(0)}}@keyframes taRing{from{stroke-dashoffset:290}}",
+      "@media(prefers-reduced-motion:reduce){#ta-root *{transition:none!important}}"
+    ].join("\n");
+    doc.head.appendChild(st);
+
+    var root = doc.createElement("div");
+    root.id = "ta-root";
+    root.innerHTML =
+      '<div class="ta-hero"><div><h2 class="ta-h"></h2><p class="ta-sub"></p></div><div class="ta-ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="a" cx="56" cy="56" r="46"></circle><circle class="b" cx="56" cy="56" r="46" stroke-dasharray="289.03"></circle></svg><div><b></b><span>completed</span></div></div></div>' +
+      '<div class="ta-stats"></div>' +
+      '<div class="ta-two"><div class="ta-card"><div class="ta-top"><div><h3 class="ta-rt"></h3><div class="ta-note ta-by"></div></div><div class="ta-tabs" role="group" aria-label="Compare CSMs by">' +
+      BY.map(function (b) { return '<button type="button" data-by="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
+      '</div></div><div class="ta-key ta-rk"></div><div class="ta-scroll"><div class="ta-plot ta-rank"><div class="ta-lines"></div><div class="ta-avg"><span></span></div><div class="ta-cols"></div></div></div><div class="ta-note ta-foot" style="margin-top:8px"></div></div>' +
+      '<div class="ta-card ta-side" aria-live="polite"></div></div>' +
+      '<div class="ta-card"><div class="ta-top" style="margin-bottom:6px"><div><h3 class="ta-wt"></h3><div class="ta-note ta-wn"></div></div><div class="ta-key"><span><i class="ok"></i>Completed</span><span><i class="wait"></i>Pending</span><span><i class="go"></i>In progress</span><span><i class="ln" style="color:var(--k)"></i>Total</span></div></div><div class="ta-scroll"><div class="ta-plot ta-weeks"></div></div></div>';
+    page.insertBefore(root, page.firstChild);
+    var q = function (s) { return root.querySelector(s); };
+    var val = function (id) { var e = doc.getElementById(id); return e ? String(e.value || "").trim() : ""; };
+    var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+    var n0 = function (v) { return Math.round(v).toLocaleString("en-IN"); };
+    var plural = function (n, w) { return n0(n) + " " + w + (n === 1 ? "" : "s"); };
+    var isDate = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(Date.parse(s)); };
+    var ms = function (s) { return Date.parse(s + "T00:00:00Z"); };
+    var iso = function (t) { return new Date(t).toISOString().slice(0, 10); };
+    var dm = function (s) { return +s.slice(8) + " " + MON[+s.slice(5, 7) - 1]; };
+    var dmy = function (s) { return dm(s) + " " + s.slice(0, 4); };
+    var today = function () { var d = new Date(); return iso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };
+    // Same rule as the app: 1.30 means 1 hour 30 minutes
+    var mins = function (v) {
+      var m = /^(\d{1,4})(?:([.:])(\d{1,2}))?$/.exec(String(v == null ? "" : v).trim());
+      if (!m) return null;
+      var x = m[3] || "", t = +m[1] * 60 + (m[2] === "." && x.length === 1 ? +x * 10 : +(x || 0));
+      return t <= 60000 ? t : null;
+    };
+    var H = 236; // drawing height of the bars; the rest of the plot is for labels
+    var ico = function (d) { return '<span class="ta-ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg></span>"; };
+    var IC = { open: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', done: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>', time: '<path d="M12 8v5l3 2M9 2h6M12 5a8 8 0 100 16 8 8 0 000-16z"/>', late: '<path d="M6 3v18M6 4h12l-3 4 3 4H6"/>', fast: '<path d="M13 2L5 13h6l-1 9 8-12h-6z"/>', few: '<path d="M5 20v-5M12 20V9M19 20V4"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', down: '<path d="M3 7l7 7 4-4 7 7M21 11v6h-6"/>', up: '<path d="M3 17l7-7 4 4 7-7M21 13V7h-6"/>', who: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' };
+    var scale = function (max) {
+      var raw = (max || 1) / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), s = [1, 2, 2.5, 5, 10].map(function (k) { return k * p; }).filter(function (k) { return k >= raw - 1e-9; })[0];
+      s = Math.max(1, Math.ceil(s)); return { step: s, top: s * Math.ceil((max || 1) / s) };
+    };
+    var grid = function (sc) { var h = ""; for (var v = 0; v <= sc.top; v += sc.step) h += '<div style="bottom:' + (26 + v / sc.top * H) + 'px"><span>' + n0(v) + "</span></div>"; return h; };
+    // Smooth line that never rises above the real values
+    var curve = function (pts) {
+      var n = pts.length, d = [], m = [], i, o = "M" + pts[0][0] + "," + pts[0][1];
+      for (i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+      for (i = 0; i < n; i++) m.push(i === 0 || i === n - 1 ? 0 : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+      for (i = 0; i < n - 1; i++) { var w = (pts[i + 1][0] - pts[i][0]) / 3; o += "C" + [pts[i][0] + w, pts[i][1] + m[i] * w, pts[i + 1][0] - w, pts[i + 1][1] - m[i + 1] * w, pts[i + 1][0], pts[i + 1][1]].map(function (v) { return v.toFixed(2); }).join(","); }
+      return o;
+    };
+    var hm = function (m) { m = Math.round(m); return (m >= 60 ? n0(Math.floor(m / 60)) + " h " : "") + (m % 60) + " min"; };
+
+    function filtered(all) {
+      var from = val("fromDate"), to = val("toDate"), school = val("schoolFilter").toLowerCase(), status = val("statusFilter"),
+        pr = val("priorityFilter"), wt = val("workTypeFilter"), s = val("searchFilter").toLowerCase();
+      return all.filter(function (t) {
+        if (from && t.date && t.date < from || to && t.date && t.date > to) return false;
+        if (school && String(t.school || "").trim().replace(/[,;\s]+$/, "").replace(/\s+/g, " ").toLowerCase() !== school) return false;
+        if (status && t.status !== status || pr && t.priority !== pr) return false;
+        if (wt === "support" && !t.supportFor || wt === "own" && t.supportFor) return false;
+        return !s || [t.school, t.task, t.csm, t.supportFor, t.ticket, t.remarks, t.leadRemarks, t.category].join(" ").toLowerCase().indexOf(s) >= 0;
+      });
+    }
+
+    function sum(list) {
+      var o = { tasks: list.length, done: 0, pending: 0, prog: 0, late: 0, min: 0, timed: 0 }, d = today();
+      list.forEach(function (t) {
+        if (t.status === "Completed") o.done++;
+        else { if (t.status === "In Progress") o.prog++; else o.pending++; if (isDate(t.followUp) && t.followUp < d) o.late++; }
+        var m = mins(t.hours);
+        if (m !== null) { o.min += m; o.timed++; }
+      });
+      o.open = o.pending + o.prog;
+      o.per = o.timed ? o.min / o.timed : 0;
+      return o;
+    }
+
+    // Days for a short range, weeks (Monday start) for months of data, calendar months beyond that
+    function periods(list) {
+      var dated = list.filter(function (t) { return isDate(t.date); }), out = { list: [], undated: list.length - dated.length };
+      if (!dated.length) return out;
+      var a = dated[0].date, b = a, cap = iso(ms(today()) + 60 * DAY);
+      dated.forEach(function (t) { if (t.date < a) a = t.date; if (t.date > b && t.date <= cap) b = t.date; });
+      var span = (ms(b) - ms(a)) / DAY + 1;
+      out.unit = span <= 14 ? "day" : span <= 294 ? "week" : "month";
+      var start = function (s) {
+        if (out.unit === "month") return s.slice(0, 7) + "-01";
+        return out.unit === "day" ? s : iso(ms(s) - (new Date(ms(s)).getUTCDay() + 6) % 7 * DAY);
+      };
+      var next = function (s) {
+        if (out.unit === "month") { var y = +s.slice(0, 4), m = +s.slice(5, 7); return iso(Date.UTC(y, m, 1)); }
+        return iso(ms(s) + (out.unit === "day" ? 1 : 7) * DAY);
+      };
+      var map = {}, k = start(a), i = 0;
+      while (k <= b && i++ < 600) {
+        var e = iso(ms(next(k)) - DAY);
+        map[k] = { from: k, to: e, n: 0, open: 0, prog: 0, now: k <= today() && e >= today(), label: out.unit === "month" ? MON[+k.slice(5, 7) - 1] + " " + k.slice(2, 4) : dm(k) };
+        out.list.push(map[k]);
+        k = next(k);
+      }
+      dated.forEach(function (t) { var p = map[start(t.date)]; if (p) { p.n++; if (t.status !== "Completed") p.open++; if (t.status === "In Progress") p.prog++; } });
+      out.a = a; out.b = b;
+      if (out.list.length > 36) { out.cut = true; out.list = out.list.slice(-36); }
+      return out;
+    }
+
+    function headline(o, p) {
+      if (!o.tasks) return "No tasks match these filters";
+      if (!o.open) return o.tasks === 1 ? "The one task here is completed" : "All " + n0(o.tasks) + " tasks here are completed";
+      var h = o.open === 1 ? "1 task is still open" : n0(o.open) + " tasks are still open";
+      if (p.list.length < 4 || o.open < 5) return h;
+      var top = p.list.slice().sort(function (a, b) { return b.open - a.open; });
+      var pick = top[0].open > o.open / 2 ? [top[0]] : top[0].open + top[1].open > o.open / 2 ? [top[0], top[1]] : null;
+      if (!pick) return h;
+      pick.sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+      var names = pick.map(function (x, i) { return pick.length === 2 && !i && p.unit !== "month" && x.label.split(" ")[1] === pick[1].label.split(" ")[1] ? x.label.split(" ")[0] : x.label; }).join(" and ");
+      return h + ", mostly from " + (p.unit === "week" ? "the week" + (pick.length > 1 ? "s" : "") + " of " : "") + names;
+    }
+
+    function lookAt(D) {
+      var out = [], r = D.rows, fair = r.filter(function (x) { return x.timed >= 5 && x.tasks >= D.avg.tasks * 0.1; }).sort(function (a, b) { return b.per - a.per; });
+      if (fair.length > 2) {
+        var hi = fair[0], lo = fair[fair.length - 1], d = Math.round(hi.per) - Math.round(D.avg.per);
+        if (d > 0) out.push([hi.name + " spends the longest per task", n0(hi.per) + " min on average, " + d + " min above the team", "time", 0]);
+        if (Math.round(lo.per) < Math.round(D.avg.per)) out.push([lo.name + " handles tasks fastest", n0(lo.per) + " min on average, across " + plural(lo.tasks, "task"), "fast", 1]);
+      }
+      if (r.length > 2) {
+        var f = r.slice().sort(function (a, b) { return a.tasks - b.tasks; });
+        if (f[0].tasks < f[1].tasks) out.push([f[0].name + " has the fewest tasks", plural(f[0].tasks, "task") + (f[0].timed ? ", at " + n0(f[0].per) + " min each" : ""), "few", 2]);
+        var o = r.slice().sort(function (a, b) { return b.open - a.open; });
+        if (o[0].open > o[1].open) out.push([o[0].name + " has the most open tasks", n0(o[0].pending) + " pending, " + n0(o[0].prog) + " in progress", "list", 3]);
+      }
+      var w = D.p.list.filter(function (x) { return x.to < today(); }), a = w[w.length - 2], b = w[w.length - 1];
+      if (a && b && w.length > 2 && !(val("toDate") && val("toDate") < b.to) && a.n >= 10 && Math.abs(b.n - a.n) / a.n >= 0.15) {
+        out.push([(b.n < a.n ? "Fewer" : "More") + " tasks in the latest full " + D.p.unit, n0(a.n) + (b.n < a.n ? " down to " : " up to ") + n0(b.n) + (D.p.unit === "week" ? " in the week of " : " on ").replace(" on ", D.p.unit === "month" ? " in " : " on ") + b.label, b.n < a.n ? "down" : "up", 4]);
+      }
+      if (D.none.length) out.push([D.none.length > 3 ? D.none.length + " CSMs have no tasks here" : D.none.join(" and ") + (D.none.length > 1 ? " have" : " has") + " no tasks here", "Left out of the ranking and averages", "who", 5]);
+      return out.length ? out : [["Not enough tasks to compare", "Widen the dates or reset the filters", "who", 5]];
+    }
+
+    function scorecard(D, x) {
+      var word = function (v, a, more, less, same) { return v > a * 1.08 ? more : v < a * 0.92 ? less : same; };
+      var say = word(x.tasks, D.avg.tasks, "More tasks than most", "Fewer tasks than most", "A typical number of tasks") +
+        (x.timed ? word(x.per, D.avg.per, ", and more time on each one", ", and less time on each one", ", with typical time on each one") : "") + ".";
+      var cmp = function (t, k, f, col) {
+        var max = Math.max.apply(null, D.rows.map(function (r) { return r[k]; }).concat(D.avg[k])) || 1;
+        return '<div class="ta-cmp"><b>' + t + "</b>" + [[x.name, x[k], "", col], ["Team", D.avg[k], "ta-team", "grey"]].map(function (r) {
+          return '<div class="' + r[2] + '"><span>' + esc(r[0]) + '</span><i class="' + r[3] + '" style="width:' + (r[1] / max * 100).toFixed(1) + '%"></i><span class="ta-val">' + f(r[1]) + "</span></div>";
+        }).join("") + "</div>";
+      };
+      var sch = {}, names = [];
+      x.list.forEach(function (t) { var s = String(t.school || "").trim(), k = s.toLowerCase(); if (!s) return; if (!sch[k]) { sch[k] = { s: s, n: 0 }; names.push(sch[k]); } sch[k].n++; });
+      names.sort(function (a, b) { return b.n - a.n || a.s.localeCompare(b.s); });
+      return '<div class="ta-top" style="margin-bottom:8px"><div style="display:flex;align-items:center;gap:12px"><span class="ta-ava" aria-hidden="true">' + esc(x.name.charAt(0)) + '</span><h3 style="font-size:21px">' + esc(x.name) + '</h3></div><button type="button" class="ta-btn" data-back>' + (filterCsm ? "Show team notes" : "Close") + "</button></div>" +
+        '<div style="color:var(--m)">' + say + "</div>" +
+        cmp("Tasks", "tasks", n0, "ok") + cmp("Hours logged", "min", function (v) { return n0(v / 60) + " h"; }, "sky") + cmp("Time per task", "per", function (v) { return n0(v) + " min"; }, "go") +
+        '<div class="ta-cmp"><b>Open tasks: ' + n0(x.open) + '</b><span class="ta-note">' + (x.open ? n0(x.pending) + " pending, " + n0(x.prog) + " in progress" : "Everything here is completed") + "</span></div>" +
+        (names.length ? '<div class="ta-cmp"><b style="margin:0">Busiest schools</b><ul class="ta-sch">' + names.slice(0, 3).map(function (s) { return '<li><span title="' + esc(s.s) + '">' + esc(s.s) + '</span><b class="ta-val" style="white-space:nowrap">' + plural(s.n, "task") + "</b></li>"; }).join("") + "</ul></div>" : "") +
+        '<button type="button" class="ta-btn main chart-bar" data-csm="' + esc(x.name) + '" style="margin-top:14px;width:100%">See ' + esc(x.name) + "'s tasks</button>";
+    }
+
+    function drawRank(D) {
+      var get = { tasks: function (r) { return r.tasks; }, time: function (r) { return r.min / 60; }, per: function (r) { return r.per; } }[by];
+      var fmt = function (v) { return by === "tasks" ? n0(v) : n0(v) + (by === "time" ? " h" : " min"); };
+      var avg = by === "tasks" ? D.avg.tasks : by === "time" ? D.avg.min / 60 : D.avg.per;
+      var rows = D.rows.slice().sort(function (a, b) { return get(b) - get(a) || a.name.localeCompare(b.name); });
+      var sc = scale(rows.length ? Math.max(get(rows[0]), avg) : 1), box = q(".ta-cols"), plot = q(".ta-rank"), keep = {}, n = rows.length || 1;
+      plot.style.minWidth = n * 54 + 38 + "px";
+      q(".ta-lines").innerHTML = grid(sc);
+      plot.classList.toggle("ta-pick", rows.some(function (r) { return r.name === open; }));
+      rows.forEach(function (r, i) {
+        var el = [].filter.call(box.children, function (e) { return e.getAttribute("data-name") === r.name; })[0], h = get(r) / sc.top * H;
+        if (!el) {
+          el = doc.createElement("button");
+          el.type = "button"; el.className = "ta-row"; el.setAttribute("data-name", r.name);
+          el.innerHTML = '<span class="ta-val"></span><span class="ta-bar"><i></i><i></i></span><span class="ta-name"></span>';
+          el.lastChild.textContent = r.name;
+          box.appendChild(el);
+        }
+        keep[r.name] = 1;
+        el.style.left = i * 100 / n + "%"; el.style.width = 100 / n + "%"; el.style.setProperty("--n", i);
+        var bar = el.children[1], late = by === "tasks" ? r.open / (r.tasks || 1) * h : 0;
+        bar.style.height = h.toFixed(1) + "px";
+        bar.children[0].className = "red"; bar.children[0].style.height = late.toFixed(1) + "px";
+        bar.children[1].className = by === "tasks" ? "ok" : by === "time" ? "sky" : "go"; bar.children[1].style.height = (h - late).toFixed(1) + "px";
+        el.firstChild.textContent = by === "tasks" ? n0(get(r)) : by === "time" ? n0(get(r)) + " h" : n0(get(r)) + " min";
+        el.title = r.name + ": " + plural(r.tasks, "task") + ", " + n0(r.open) + " open, " + n0(r.min / 60) + " h logged";
+        el.setAttribute("aria-pressed", r.name === open ? "true" : "false");
+        el.setAttribute("aria-label", el.title + ", number " + (i + 1) + ". Open scorecard");
+      });
+      [].slice.call(box.children).forEach(function (e) { if (!keep[e.getAttribute("data-name")]) e.remove(); });
+      // Keyboard order follows the ranking, once the movement has finished
+      win.setTimeout(function () {
+        if (last !== D || box.contains(doc.activeElement)) return;
+        [].slice.call(box.children).sort(function (a, b) { return parseFloat(a.style.left) - parseFloat(b.style.left); }).forEach(function (e, i) { if (box.children[i] !== e) box.insertBefore(e, box.children[i]); });
+      }, 1900);
+      q(".ta-avg").style.transform = "translateY(" + (-avg / sc.top * H).toFixed(1) + "px)";
+      q(".ta-avg").style.display = rows.length > 1 ? "" : "none";
+      q(".ta-avg span").textContent = "Team average " + fmt(avg);
+      q(".ta-rt").textContent = { tasks: "Task count by CSM", time: "Time spent by CSM", per: "Time per task by CSM" }[by];
+      q(".ta-by").textContent = "Highest first. Select a CSM for details.";
+      q(".ta-rk").innerHTML = by === "tasks" ? '<span><i class="ok"></i>Completed</span><span><i class="red"></i>Open</span>' : by === "time" ? '<span><i class="sky"></i>Hours logged</span>' : '<span><i class="go"></i>Average minutes per task</span>';
+      q(".ta-foot").textContent = !rows.length ? "No CSM has tasks in this view." : D.extra ? plural(D.extra, "task") + " from people not on the current CSM list " + (D.extra === 1 ? "is" : "are") + " not shown here." : "";
+      [].forEach.call(root.querySelectorAll("[data-by]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-by") === by ? "true" : "false"); });
+    }
+
+    function drawSide(D) {
+      var x = D.rows.filter(function (r) { return r.name === open; })[0];
+      q(".ta-side").innerHTML = x ? scorecard(D, x) : '<h3>Worth a look</h3><div class="ta-look">' + lookAt(D).map(function (l) { return '<div class="c' + l[3] + '">' + ico(IC[l[2]]) + "<div><b>" + esc(l[0]) + "</b><p>" + esc(l[1]) + "</p></div></div>"; }).join("") + "</div>";
+    }
+
+    function draw() {
+      queued = false;
+      if (page.hidden) return;
+      var s = win.__getTasksState(), team = filtered(s.tasks || []), csm = val("csmFilter");
+      if (csm !== filterCsm) { open = csm; filterCsm = csm; }
+      var list = csm ? team.filter(function (t) { return t.csm === csm; }) : team, o = sum(list), p = periods(list), D = { p: p, rows: [], none: [], extra: 0 };
+      var by_ = {};
+      team.forEach(function (t) { (by_[t.csm] = by_[t.csm] || []).push(t); });
+      (s.officialCsms || []).forEach(function (n) {
+        if (!by_[n]) { D.none.push(n); return; }
+        var r = sum(by_[n]); r.name = n; r.list = by_[n]; D.rows.push(r);
+      });
+      D.team = sum([].concat.apply([], D.rows.map(function (r) { return r.list; })));
+      D.extra = team.length - D.team.tasks;
+      var c = D.rows.length || 1;
+      D.avg = { tasks: D.team.tasks / c, min: D.team.min / c, per: D.team.per };
+      if (csm) D.p = periods(team);
+      last = D;
+      q(".ta-h").textContent = headline(o, p);
+      var from = val("fromDate") || p.a, to = val("toDate") || (p.b && p.b > today() ? p.b : today());
+      q(".ta-sub").textContent = [csm || "All CSMs", val("schoolFilter"), from ? (from.slice(0, 4) === to.slice(0, 4) ? dm(from) : dmy(from)) + " to " + dmy(to) : ""].filter(Boolean).join(", ");
+      var pct = o.tasks ? o.done / o.tasks : 0;
+      q(".ta-ring b").textContent = (pct * 100).toFixed(2) + "%";
+      q(".ta-ring .b").style.strokeDashoffset = (289.03 * (1 - pct)).toFixed(1);
+      q(".ta-ring .b").style.opacity = pct ? 1 : 0;
+      q(".ta-ring").classList.toggle("none", !o.tasks);
+      q(".ta-stats").innerHTML = [
+        ["Open tasks", n0(o.open), n0(o.pending) + " pending, " + n0(o.prog) + " in progress"],
+        ["Completed", n0(o.done), "of " + plural(o.tasks, "task") + " logged"],
+        ["Average time per task", o.timed ? n0(o.per) + " min" : "–", o.timed ? hm(o.min) + " logged in total" + (o.timed < o.tasks ? ". " + plural(o.tasks - o.timed, "task") + " without a time left out" : "") : "No time recorded"],
+        ["Overdue follow-ups", n0(o.late), o.late ? "Open and past the follow-up date" : "Nothing past its follow-up date"]
+      ].map(function (x, i) { return '<div class="ta-stat">' + ico([IC.open, IC.done, IC.time, IC.late][i]) + "<div><div>" + x[0] + "</div><b>" + x[1] + '</b><span class="ta-note">' + x[2] + "</span></div></div>"; }).join("");
+      drawRank(D);
+      drawSide(D);
+      var sc = scale(Math.max.apply(null, p.list.map(function (w) { return w.n; }).concat(1))), nums = p.list.length <= 26, n = p.list.length;
+      q(".ta-wt").textContent = "Tasks logged each " + (p.unit || "week") + (csm ? ": " + csm : "");
+      q(".ta-wn").textContent = !p.list.length ? "No dated tasks in this view." : (p.unit === "week" ? "Week starting. " : "") + (p.list.some(function (w) { return w.now; }) && p.unit !== "day" ? "The current " + p.unit + " is lower because it isn't finished. " : "") + "Select a bar to see its tasks." + (p.cut ? " Showing the latest 36 months." : "") + (p.undated ? " " + plural(p.undated, "task") + " without a date not shown." : "");
+      var W = q(".ta-weeks");
+      W.style.minWidth = n * 46 + 38 + "px";
+      var pts = p.list.map(function (w, i) { return [(i + 0.5) / n * 1000, H - w.n / sc.top * H]; });
+      var line = n > 1 ? curve(pts) : "", svg = function (inner) { return n > 1 ? '<svg class="ta-curve" height="' + H + '" viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + inner + "</svg>" : ""; };
+      W.innerHTML = !n ? "" : '<div class="ta-lines">' + grid(sc) + "</div>" + svg('<defs><linearGradient id="taFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".22"></stop><stop offset="1" stop-opacity=".03"></stop></linearGradient></defs><path class="f" d="' + line + (n > 1 ? "L" + pts[n - 1][0] + "," + H + "L" + pts[0][0] + "," + H + "Z" : "") + '"></path>') + '<div class="ta-cols">' + p.list.map(function (w, i) {
+        var h = function (v) { return (v / sc.top * H).toFixed(1); }, tip = (p.unit === "week" ? "Week of " : "") + w.label + ": " + plural(w.n, "task") + ", " + n0(w.n - w.open) + " completed, " + n0(w.open - w.prog) + " pending, " + n0(w.prog) + " in progress";
+        return '<button type="button" class="ta-w chart-bar" data-trend-from="' + w.from + '" data-trend-to="' + w.to + '" title="' + tip + '" aria-label="' + tip + '. See these tasks" style="left:' + i * 100 / n + "%;width:" + 100 / n + "%;--n:" + i + '"><span class="ta-val">' + (nums ? n0(w.n) : "") + '</span><span class="ta-bar" style="height:' + h(w.n) + 'px"><i class="go" style="height:' + h(w.prog) + 'px"></i><i class="wait" style="height:' + h(w.open - w.prog) + 'px"></i><i class="ok" style="height:' + h(w.n - w.open) + 'px"></i></span><small>' + w.label + "</small></button>";
+      }).join("") + "</div>" + svg('<path class="l" d="' + line + '"></path>') +
+        '<div class="ta-cols" style="pointer-events:none">' + p.list.map(function (w, i) { return '<span class="ta-w" style="left:' + i * 100 / n + "%;width:" + 100 / n + "%;--n:" + i + '"><u style="bottom:' + (26 + w.n / sc.top * H).toFixed(1) + 'px"></u></span>'; }).join("") + "</div>";
+    }
+    function later() { if (!queued) { queued = true; win.setTimeout(draw, 0); } }
+    function enter() {
+      root.classList.remove("ta-in"); draw(); void root.offsetWidth; root.classList.add("ta-in");
+      win.setTimeout(function () { root.classList.remove("ta-in"); }, 1700);
+    }
+
+    root.addEventListener("click", function (e) {
+      var t = e.target.closest("button");
+      if (!t || !last) return;
+      if (t.hasAttribute("data-by")) { by = t.getAttribute("data-by"); drawRank(last); }
+      else if (t.classList.contains("ta-row")) {
+        var n = t.getAttribute("data-name");
+        open = open === n ? "" : n;
+        drawRank(last); drawSide(last);
+        if (open) q(".ta-side").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else if (t.hasAttribute("data-back")) { open = ""; drawRank(last); drawSide(last); }
+      else if (t.classList.contains("chart-bar")) {
+        // The app picks the tasks itself; clear any earlier pick first (a repeat click would undo it), then show the Task log
+        var c = doc.getElementById("drillClear"), l = doc.querySelector('.side-link[data-page="task-log"]');
+        if (c) c.click();
+        if (l) win.setTimeout(function () { l.click(); var tp = doc.getElementById("taskPanel"); if (tp) tp.scrollIntoView({ block: "start" }); }, 0);
+      }
+    });
+    // The app redraws this box on every refresh and filter change
+    new win.MutationObserver(later).observe(doc.getElementById("backlogAging"), { childList: true });
+    new win.MutationObserver(function () { if (!page.hidden) enter(); }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
+    if (!page.hidden) enter();
+  }
+  function applyTaskAnalytics() {
+    var f = document.getElementById("frame-tasks");
+    try { if (f && f.contentDocument) buildTaskAnalytics(f.contentWindow, f.contentDocument); } catch (e) {}
+  }
+
   // Edisapp cloud logo: browser tab icon and panel heading
   function applyLogo() {
     var url = new URL("assets/edisapp-cloud.png", location.href).href;
@@ -1069,6 +1431,7 @@
     tasksFrame.addEventListener("load", styleTasksMenu);
     tasksFrame.addEventListener("load", trimTaskEntry);
     tasksFrame.addEventListener("load", keepSupportOnItsTab);
+    tasksFrame.addEventListener("load", applyTaskAnalytics);
   }
   var callsFrame = document.getElementById("frame-calls");
   if (callsFrame) {
@@ -1086,6 +1449,7 @@
     styleTasksMenu();
     trimTaskEntry();
     keepSupportOnItsTab();
+    applyTaskAnalytics();
     sortCallsCsmList();
     updateCallsSyncTime();
     styleSdmFrame();
