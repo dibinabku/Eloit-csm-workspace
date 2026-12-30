@@ -1852,7 +1852,7 @@
   if (document.querySelector("#app .seg") && !document.getElementById("bitrix-tasks-js")) {
     var bitrixJs = document.createElement("script");
     bitrixJs.id = "bitrix-tasks-js";
-    bitrixJs.src = "bitrix-tasks.js?v=1";
+    bitrixJs.src = "bitrix-tasks.js?v=2";
     document.head.appendChild(bitrixJs);
   }
   applyLogo();
