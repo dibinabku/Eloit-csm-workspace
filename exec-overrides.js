@@ -41,6 +41,62 @@
       );
     });
     css.push("}");
+    return css.join("\n") + execPastelMore();
+  }
+
+  // Pastel colours and soft animations for the rest of the Executive Overview. Looks only: layout, order and wording stay the same.
+  // Each module keeps the colour of its headline card. Screen only, and still for people who turn animations off.
+  function execPastelMore() {
+    var V = "#view-exec ", D = 'html[data-glass="dark"] ', css = ["\n@media screen {"];
+    var tone = { // light tint, accent rgb (light), accent rgb (dark)
+      blue: ["#e4eeff", "37,99,235", "96,165,250"], rose: ["#ffe6ec", "225,29,72", "251,113,133"], amber: ["#ffeed2", "180,83,9", "251,191,36"],
+      mint: ["#d9f6f0", "13,148,136", "45,212,191"], lilac: ["#ece6ff", "109,74,255", "167,139,250"], sky: ["#def3ff", "2,132,199", "56,189,248"], grey: ["#eceaf3", "93,90,114", "148,163,184"]
+    };
+    function paint(sel, name, soft) {
+      var t = tone[name], a = soft ? [".07", ".26", ".10"] : [".05", ".22", ".08"];
+      css.push(
+        V + sel + "{background:linear-gradient(140deg," + t[0] + (soft ? "" : "b3") + ",#ffffff " + (soft ? "95%" : "55%") + ");border-color:rgba(" + t[1] + ",.2)}",
+        D + V + sel + "{background:linear-gradient(140deg,rgba(" + t[2] + "," + (soft ? ".20" : ".13") + "),rgba(" + t[2] + ",.04) 70%),#151a24;border-color:rgba(" + t[2] + "," + a[1] + ")}"
+      );
+    }
+    var box = "#dashboard-kpi-cards>";
+    [["tasks", "blue"], ["calls", "rose"], ["sdm", "amber"]].forEach(function (x) {
+      var c = box + '.xv-card:has(>h3>[data-go="' + x[0] + '"])';
+      paint(c, x[1]); paint(c + " .xv-k", x[1], 1);
+    });
+    paint(box + "#wa-exec-card", "lilac"); paint(box + "#wa-exec-card .xv-k", "lilac", 1);
+    ["#dashboard-usage-card", "#csm-usage-status"].forEach(function (c) { paint(box + c, "mint"); });
+    paint(box + "#dashboard-usage-card .xv-k", "mint", 1);
+    paint("#daily-tasks-calls-panel", "sky"); paint("#daily-tasks-calls-panel .dtc-col:first-child", "mint", 1); paint("#daily-tasks-calls-panel .dtc-col:last-child", "mint", 1); paint("#daily-tasks-calls-panel .dtc-col:last-child:has(.miss)", "rose", 1);
+    paint(">#daily-tasks-calls-panel+.xv-card", "lilac");
+    paint(">.xv-card:has(.xv-review-head,#xvReviewDownload)", "lilac"); paint(">.xv-card:has(#xvSdmPerson)", "amber"); paint(">.xv-card:has(#xvQuickAddEscalation)", "rose");
+    paint(".xv-review-kpi", "lilac", 1); paint(".xv-esc-item", "rose", 1);
+    paint(">.xv-card:has(.xv-ceo)", "sky");
+    ["rose", "amber", "blue", "mint"].forEach(function (n, i) { paint(".xv-ceo>.xv-ci:nth-child(" + (i + 1) + ")", n, 1); });
+    paint(".xv-card:has(>.xv-attn)", "rose"); paint(".xv-ai.bad", "rose", 1); paint(".xv-ai.warn", "amber", 1); paint(".xv-ai.ok", "mint", 1);
+    paint(".xv-two:not(#dashboard-kpi-cards)>.xv-card:has(.xv-bars):first-child", "mint"); paint(".xv-two:not(#dashboard-kpi-cards)>.xv-card:has(.xv-bars):last-child", "lilac");
+    paint("#xvInsightsPack", "sky"); paint(">.xv-card:has(.xv-nudge[data-esc-school])", "amber");
+    css.push(
+      V + ".xv-slicer{background:linear-gradient(100deg,#f1ecff,#e9f5ff 50%,#e6f8f2);border-color:#dcd6f0}",
+      D + V + ".xv-slicer{background:linear-gradient(100deg,rgba(167,139,250,.14),rgba(56,189,248,.10) 50%,rgba(45,212,191,.12)),#151a24;border-color:rgba(167,139,250,.24)}",
+      D + V + ":is(.xv-ai.bad .n,.xv-b-crit,.wa-d3){color:#ffb3bf!important}", D + V + ":is(.xv-ai.warn .n,.xv-b-warn,.wa-d1,.wa-d2){color:#ffd58a!important}", D + V + ":is(.xv-ai.ok .n,.xv-b-ok,.wa-d0,.dtc-chip.ok){color:#8df0d8!important}",
+      V + ".xv-ci{border-left-width:1px;border-left-color:rgba(93,90,114,.2)!important}",
+      "}",
+      // Soft animations
+      "@media screen and (prefers-reduced-motion:no-preference) {",
+      V + ":is(.xv-card,.xv-k,.xv-ai,.xv-ci,.xv-review-kpi,.dtc-col){transition:translate .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease}",
+      V + ":is(.xv-card,.xv-k,.xv-ai):hover{transform:none}",
+      V + ".xv-pulse>.xv-card:hover{translate:0 -5px}",
+      V + ":is(.xv-k,.xv-ci,.xv-review-kpi):hover{translate:0 -3px;box-shadow:0 8px 18px -6px rgba(60,40,120,.22)}",
+      V + ".xv-ai:hover{translate:5px 0}",
+      V + ".xv-pulse .xv-ring{transition:scale .35s cubic-bezier(.22,1,.36,1)}", V + ".xv-pulse>.xv-card:hover .xv-ring{scale:1.07}",
+      "@keyframes xvSoft{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.28)}60%{box-shadow:0 0 0 7px rgba(225,29,72,0)}}",
+      V + ".xv-ai.bad .n{animation:xvSoft 2.6s ease-out infinite}",
+      "@supports (animation-timeline:view()) {",
+      "@keyframes xvIn{from{opacity:.25;transform:translateY(26px)}to{opacity:1;transform:none}}",
+      "#view-exec>.xv-card,#view-exec .xv-two>.xv-card{animation:xvIn linear both!important;animation-timeline:view()!important;animation-range:entry 0px entry 170px!important;animation-delay:0s!important}",
+      "}", "}"
+    );
     return css.join("\n");
   }
 
