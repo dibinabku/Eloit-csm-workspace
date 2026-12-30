@@ -1179,7 +1179,20 @@
       "#ta-root .ta-w .ta-val{margin-bottom:9px;font-size:12.5px;background:transparent}#ta-root .ta-w .ta-bar{width:min(40px,58%)}#ta-root .ta-w small{height:26px;line-height:26px;font-size:11.5px;color:var(--m);white-space:nowrap}",
       "#ta-root .ta-w u{position:absolute;left:50%;width:10px;height:10px;margin:0 0 -5px -5px;border-radius:50%;background:var(--c);border:2.5px solid var(--k)}",
       "#ta-root .ta-curve{position:absolute;left:38px;right:0;bottom:26px;width:calc(100% - 38px);overflow:visible;pointer-events:none}#ta-root .ta-curve .l{fill:none;stroke:var(--k);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}#ta-root .ta-curve .f{fill:url(#taFill)}#ta-root .ta-curve stop{stop-color:var(--k)}",
-      "@media(max-width:600px){#ta-root .ta-hero{flex-direction:column;align-items:flex-start;padding:18px}#ta-root .ta-h{font-size:22px}#ta-root .ta-stats{gap:10px}#ta-root .ta-stat{flex-direction:column;gap:8px;padding:14px}#ta-root .ta-stat b{font-size:25px}#ta-root .ta-card{padding:18px 14px}#ta-root .ta-tabs button{padding:0 10px}}",
+      "#ta-root .tt-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--e);border-radius:14px}",
+      "#ta-root .tt{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;margin:0}",
+      "#ta-root .tt :is(th,td){padding:7px 10px;border:0;border-bottom:1px solid var(--l);text-align:center;white-space:nowrap;background:var(--c);color:var(--i)}#ta-root .tt tr:last-child>*{border-bottom:0}",
+      "#ta-root .tt thead th{background:var(--s);color:var(--m);font-size:12.5px;font-weight:650;text-transform:none}",
+      "#ta-root .tt :is(th,td):first-child{position:sticky;left:0;z-index:1;text-align:left;border-right:1px solid var(--l)}",
+      "#ta-root .tt small{display:block;font-size:11.5px;line-height:1.3;font-weight:400;color:var(--m)}#ta-root .tt td b{font-weight:700;font-variant-numeric:tabular-nums}",
+      "#ta-root .tt button{padding:2px 0;border:0;background:none;color:var(--i);font-size:13.5px;font-weight:650;text-align:left;white-space:normal;min-width:150px}#ta-root .tt button:hover{color:var(--k);text-decoration:underline;text-underline-offset:3px}",
+      "#ta-root .tt .hi{background:#ffe9cf}#ta-root .tt .hi2{background:#ffd3c9}#ta-root .tt .lo{background:#d8f5ea}#ta-root .tt .few b{color:var(--m);font-weight:500}#ta-root .tt .all{background:var(--s)}#ta-root .tt .nil{color:var(--m)}",
+      "html[data-glass=dark] #ta-root .tt .hi{background:#46351a}html[data-glass=dark] #ta-root .tt .hi2{background:#542a2a}html[data-glass=dark] #ta-root .tt .lo{background:#153f35}",
+      "#ta-root .tt-gap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}#ta-root .tt-gap>div{padding:10px 14px;border-radius:13px;background:var(--s)}#ta-root .tt-gap b{display:block;font-weight:650}",
+      "#ta-root .tt-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px;margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--s)}#ta-root .tt-det>div{min-width:0}#ta-root .tt-det h4{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--i)}",
+      "#ta-root .tt-b{display:grid;grid-template-columns:84px minmax(0,1fr) 132px;gap:10px;align-items:center;min-height:28px;font-size:13px}#ta-root .tt-b i{display:block;height:12px;border-radius:0 7px 7px 0}#ta-root .tt-b span:last-child{text-align:right}",
+      "#ta-root .tt-ex{margin:0;padding:0;list-style:none}#ta-root .tt-ex li{padding:6px 0;border-bottom:1px solid var(--e);font-size:13px;overflow-wrap:anywhere}#ta-root .tt-ex li:last-child{border:0}",
+      "@media(max-width:600px){#ta-root .ta-hero{flex-direction:column;align-items:flex-start;padding:18px}#ta-root .ta-h{font-size:22px}#ta-root .ta-stats{gap:10px}#ta-root .ta-stat{flex-direction:column;gap:8px;padding:14px}#ta-root .ta-stat b{font-size:25px}#ta-root .ta-card{padding:18px 14px}#ta-root .ta-tabs button{padding:0 10px}#ta-root .tt button{min-width:92px;font-size:12.5px}#ta-root .tt-det{padding:14px 12px}#ta-root .tt-b{grid-template-columns:62px minmax(0,1fr) 118px;gap:8px}#ta-root .tt :is(th,td){padding:7px 8px}}",
       "@media(min-width:701px){#ta-root{gap:14px}#ta-root .ta-hero{padding:11px 20px}#ta-root .ta-h{font-size:20px}#ta-root .ta-sub{margin-top:2px;font-size:13.5px}#ta-root .ta-ring{flex:none;width:auto;height:58px;grid-template-columns:58px auto;column-gap:11px;text-align:left}#ta-root .ta-ring svg{position:static;width:58px;height:58px}#ta-root .ta-ring circle{stroke-width:13}#ta-root .ta-ring b{font-size:18px}#ta-root .ta-stats{gap:12px}#ta-root .ta-stat{gap:11px;padding:11px 14px 10px;border-radius:15px}#ta-root .ta-stat .ta-ico{flex-basis:34px;width:34px;height:34px;border-radius:11px}#ta-root .ta-stat .ta-ico svg{width:18px;height:18px}#ta-root .ta-stat div div{font-size:13px}#ta-root .ta-stat b{font-size:23px;line-height:1.25}#ta-root .ta-stat .ta-note{font-size:12px}}",
       "@media(min-width:701px){#ta-root{gap:11px;margin-top:0}#ta-root .ta-hero{padding:7px 18px}#ta-root .ta-hero>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}#ta-root .ta-h{font-size:18px}#ta-root .ta-sub{margin:0;font-size:13px}#ta-root .ta-ring{height:42px;grid-template-columns:42px auto;column-gap:9px}#ta-root .ta-ring svg{width:42px;height:42px}#ta-root .ta-ring circle{stroke-width:15}#ta-root .ta-ring .b{stroke-linecap:butt}#ta-root .ta-ring b{font-size:16px}#ta-root .ta-ring span{font-size:11.5px}#ta-root .ta-stats{gap:10px}#ta-root .ta-stat{padding:8px 12px}#ta-root .ta-stat>div{min-width:0}#ta-root .ta-stat b{font-size:21px;line-height:1.2}#ta-root .ta-stat .ta-note{display:block;line-height:1.35}#ta-root .ta-card:not(.ta-stats){padding:17px 20px}}",
       "#page-analytics .analytics-bar-fill{display:block;background:linear-gradient(90deg,#7c5cff,#2b9be6)!important}",
@@ -1198,7 +1211,8 @@
       BY.map(function (b) { return '<button type="button" data-by="' + b[0] + '">' + b[1] + "</button>"; }).join("") +
       '</div></div><div class="ta-key ta-rk"></div><div class="ta-scroll"><div class="ta-plot ta-rank"><div class="ta-lines"></div><div class="ta-avg"><span></span></div><div class="ta-cols"></div></div></div><div class="ta-note ta-foot" style="margin-top:8px"></div></div>' +
       '<div class="ta-card ta-side" aria-live="polite"></div></div>' +
-      '<div class="ta-card"><div class="ta-top" style="margin-bottom:6px"><div><h3 class="ta-wt"></h3><div class="ta-note ta-wn"></div></div><div class="ta-key"><span><i class="ok"></i>Completed</span><span><i class="wait"></i>Pending</span><span><i class="go"></i>In progress</span><span><i class="ln" style="color:var(--k)"></i>Total</span></div></div><div class="ta-scroll"><div class="ta-plot ta-weeks"></div></div></div>';
+      '<div class="ta-card"><div class="ta-top" style="margin-bottom:6px"><div><h3 class="ta-wt"></h3><div class="ta-note ta-wn"></div></div><div class="ta-key"><span><i class="ok"></i>Completed</span><span><i class="wait"></i>Pending</span><span><i class="go"></i>In progress</span><span><i class="ln" style="color:var(--k)"></i>Total</span></div></div><div class="ta-scroll"><div class="ta-plot ta-weeks"></div></div></div>' +
+      '<div class="ta-card ta-types"></div>';
     page.insertBefore(root, page.firstChild);
     var q = function (s) { return root.querySelector(s); };
     var val = function (id) { var e = doc.getElementById(id); return e ? String(e.value || "").trim() : ""; };
@@ -1395,6 +1409,91 @@
       q(".ta-side").innerHTML = x ? scorecard(D, x) : '<h3>Worth a look</h3><div class="ta-look">' + lookAt(D).map(function (l) { return '<div class="c' + l[3] + '">' + ico(IC[l[2]]) + "<div><b>" + esc(l[0]) + "</b><p>" + esc(l[1]) + "</p></div></div>"; }).join("") + "</div>";
     }
 
+    // ---- Average time for tasks of a similar kind, for each CSM
+    // Groups by the words in the task description (first match wins), or by the Category box.
+    var KINDS = [
+      ["Training and demos", /\b(train(ing|ings|ed)?|demos?|demonstration|walk ?through|orientation|onboard\w*)\b/],
+      ["Exams and report cards", /\b(exam\w*|report ?cards?|progress ?(cards?|reports?)|hpc|marks?|mark ?(sheet|list|entry)\w*|grade ?(cards?|books?|sheets?|entry|scales?)|gradebook|slip ?tests?|question ?(banks?|papers?)|results?|assessments?|hall ?tickets?|co-?scholastic)\b/],
+      ["Fees and payments", /\b(fees?|payments?|receipts?|invoices?|concessions?|refunds?|challans?|ledgers?|gateway|razorpay|dues?|scholarships?)\b/],
+      ["Attendance and leave", /\b(attend\w*|bio-?metrics?|leaves?|absent\w*|punch\w*|rfid)\b/],
+      ["Timetable and lessons", /\b(time ?tables?|substitut\w*|lessons?|syllabus)\b/],
+      ["Admissions", /\b(admissions?|enquir\w*|inquir\w*|application forms?|enrol\w*)\b/],
+      ["Homework and classwork", /\b(home ?works?|assignments?|class ?works?|daily recap|diary|study materials?|online class\w*)\b/],
+      ["Transport", /\b(transport\w*|bus|buses|routes?|vehicles?|drivers?|gps)\b/],
+      ["ID cards and photos", /\b(id ?cards?|identity cards?|photos?)\b/],
+      ["Certificates", /\b(certificates?|tc|bona ?fide)\b/],
+      ["Messages and notices", /\b(sms|whats ?app|messages?|notifications?|circulars?|announcements?|e-?mails?|ed ?mail|templates?)\b/],
+      ["Login and app access", /\b(log ?in|sign ?in|passwords?|otp|credentials?|access|user ?names?|mobile app|app)\b/],
+      ["Staff and payroll", /\b(payroll|salar(y|ies)|staffs?|employees?|teachers?)\b/],
+      ["Student and class data", /\b(students?|promotions?|academic year|sections?|roll ?(no|numbers?)|siblings?|parents?|data|excel|bulk|imports?|uploads?|migrations?)\b/],
+      ["Library and inventory", /\b(library|books?|inventory|stocks?)\b/],
+      ["Calls, meetings and visits", /\b(meetings?|calls?|called|calling|visits?|visited|zoom|discuss\w*)\b/],
+      ["Follow-ups", /\bfollow\w*/],
+      ["Reports and dashboards", /\b(reports?|dashboards?|analytics|usage)\b/],
+      ["New requirements", /\b(requirements?|features?|custom\w*|enhancements?|change requests?)\b/],
+      ["Issues and questions", /\b(issues?|errors?|bugs?|not working|problems?|quer(y|ies)|clarif\w*|doubts?|support\w*)\b/]
+    ], OTHER = "Other tasks", NOCAT = "No category", kind = "", typeOpen = "", typeAll = false, kindOf = {};
+    function wordKind(t) {
+      var text = String(t.task || "").toLowerCase(), sc = String(t.school || "").trim().toLowerCase(), key = sc + "|" + text;
+      if (kindOf[key]) return kindOf[key];
+      if (sc.length > 3) text = text.split(sc).join(" "); // a school's own name must not decide the group
+      for (var i = 0; i < KINDS.length; i++) if (KINDS[i][1].test(text)) return (kindOf[key] = KINDS[i][0]);
+      return (kindOf[key] = OTHER);
+    }
+    function catKey(t) { return String(t.category || "").trim().replace(/\s+/g, " "); }
+    function drawTypes(D, csm) {
+      var box = q(".ta-types"), all = [].concat.apply([], D.rows.map(function (r) { return r.list; })), seen = {}, filled = 0;
+      all.forEach(function (t) { var c = catKey(t).toLowerCase(); if (c) { filled++; seen[c] = 1; } });
+      var how = kind || (all.length && filled / all.length >= 0.8 && Object.keys(seen).length > 2 ? "cat" : "word"), G = {}, rows = csm ? D.rows.filter(function (r) { return r.name === csm; }) : D.rows, untimed = 0;
+      D.rows.forEach(function (r) {
+        r.list.forEach(function (t) {
+          var m = mins(t.hours), label = how === "cat" ? catKey(t) || NOCAT : wordKind(t), k = label.toLowerCase();
+          if (m === null) { untimed++; return; }
+          var g = G[k] || (G[k] = { k: k, names: {}, n: 0, min: 0, by: {}, list: [] }), c = g.by[r.name] || (g.by[r.name] = { n: 0, min: 0 });
+          g.names[label] = (g.names[label] || 0) + 1; g.n++; g.min += m; c.n++; c.min += m; g.list.push([m, t, r.name]);
+        });
+      });
+      var list = Object.keys(G).map(function (k) { var g = G[k]; g.label = Object.keys(g.names).sort(function (a, b) { return g.names[b] - g.names[a]; })[0]; g.avg = g.min / g.n; g.rest = g.label === OTHER || g.label === NOCAT; return g; })
+        .sort(function (a, b) { return a.rest - b.rest || b.n - a.n || a.label.localeCompare(b.label); }), timed = list.reduce(function (n, g) { return n + g.n; }, 0);
+      if (csm) list = list.filter(function (g) { return g.by[csm]; });
+      var real = list.filter(function (g) { return !g.rest; }), rest = list.filter(function (g) { return g.rest; })[0], shown = typeAll || real.length <= 10 ? list : real.slice(0, 10).concat(rest || []);
+      var MINN = 3, cell = function (g, r) {
+        var c = g.by[r.name];
+        if (!c) return '<td class="nil">–</td>';
+        var a = c.min / c.n, x = a / (g.avg || 1), cl = c.n < MINN || g.rest ? "few" : x >= 1.5 ? "hi2" : x >= 1.2 ? "hi" : x <= 0.8 ? "lo" : "";
+        return '<td class="' + cl + '" title="' + esc(r.name + ", " + g.label + ": " + n0(a) + " min on average, " + plural(c.n, "task") + ". Team: " + n0(g.avg) + " min") + '"><b>' + n0(a) + " min</b><small>" + plural(c.n, "task") + "</small></td>";
+      };
+      var gaps = [];
+      real.forEach(function (g) { rows.forEach(function (r) { var c = g.by[r.name]; if (!c || c.n < 5 || g.n - c.n < 5) return; var a = c.min / c.n, o = (g.min - c.min) / (g.n - c.n), extra = (a - o) * c.n; if (a >= o * 1.2 && a - o >= 5) gaps.push([extra, r.name, g.label, a, o, c.n]); }); });
+      gaps.sort(function (a, b) { return b[0] - a[0]; });
+      var long = real.filter(function (g) { return g.n >= 10; }).sort(function (a, b) { return b.avg - a.avg; })[0];
+      var h = '<div class="ta-top" style="margin-bottom:6px"><div><h3>Average time for similar tasks' + (csm ? ": " + esc(csm) : " by CSM") + '</h3><div class="ta-note">' + (!timed ? "No timed tasks in this view." : (long ? esc(long.label) + " take the longest, " + n0(long.avg) + " min on average. " : "") + "Select a type of task for details.") + '</div></div><div class="ta-tabs" role="group" aria-label="Group similar tasks by">' +
+        [["word", "Task description"], ["cat", "Category"]].map(function (b) { return '<button type="button" data-kind="' + b[0] + '" aria-pressed="' + (how === b[0]) + '">' + b[1] + "</button>"; }).join("") + "</div></div>";
+      if (timed) {
+        h += '<div class="ta-key"><span><i style="background:#8edcc2"></i>20% or more faster than the team</span><span><i style="background:#ffc27a"></i>20% or more slower</span><span><i style="background:#ff9d8a"></i>50% or more slower</span><span>No colour: close to the team, or fewer than 3 tasks</span></div>';
+        if (gaps.length) h += '<div class="tt-gap">' + gaps.slice(0, 3).map(function (g) { return "<div><b>" + esc(g[1]) + ": " + esc(g[2]) + '</b><span class="ta-note">' + n0(g[3]) + " min each, others " + n0(g[4]) + " min. " + hm(g[0]) + " more over " + plural(g[5], "task") + ".</span></div>"; }).join("") + "</div>";
+        h += '<div class="tt-wrap"><table class="tt"><thead><tr><th>Type of task</th><th>Team</th>' + rows.map(function (r) { return "<th>" + esc(r.name) + "</th>"; }).join("") + "</tr></thead><tbody>" + shown.map(function (g) {
+          return '<tr><td><button type="button" data-type="' + esc(g.k) + '" aria-expanded="' + (typeOpen === g.k) + '">' + esc(g.label) + '</button></td><td class="all"><b>' + n0(g.avg) + " min</b><small>" + plural(g.n, "task") + "</small></td>" + rows.map(function (r) { return cell(g, r); }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>";
+        if (real.length > 10) h += '<button type="button" class="ta-btn" data-types style="margin-top:12px">' + (typeAll ? "Show the 10 most common" : "Show all " + real.length + " types") + "</button>";
+        var g = shown.filter(function (x) { return x.k === typeOpen; })[0];
+        if (g) {
+          var who = D.rows.filter(function (r) { return g.by[r.name]; }).map(function (r) { var c = g.by[r.name]; return [r.name, c.min / c.n, c.n]; }).sort(function (a, b) { return b[1] - a[1]; }), max = Math.max(who[0][1], g.avg) || 1, one = function (n, a, c, col) { return '<div class="tt-b"><span>' + esc(n) + '</span><i class="' + col + '" style="width:' + (a / max * 100).toFixed(1) + '%"></i><span><b class="ta-val">' + n0(a) + ' min</b> <span class="ta-note">' + plural(c, "task") + "</span></span></div>"; };
+          h += '<div class="tt-det"><div><h4>' + esc(g.label) + ": average time, longest first</h4>" + one("Team", g.avg, g.n, "grey") + who.map(function (w) { return one(w[0], w[1], w[2], "go"); }).join("") + "</div><div><h4>Tasks that took the longest" + (csm ? " for " + esc(csm) : "") + '</h4><ul class="tt-ex">' + g.list.filter(function (x) { return !csm || x[2] === csm; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 5).map(function (x) { var d = String(x[1].task || "No description"); return "<li><b>" + hm(x[0]) + "</b> " + esc(d.length > 110 ? d.slice(0, 110) + "…" : d) + '<div class="ta-note">' + esc([x[2], x[1].school, isDate(x[1].date) ? dm(x[1].date) : ""].filter(Boolean).join(", ")) + "</div></li>"; }).join("") + "</ul></div></div>";
+        }
+        var notes = [];
+        if (rest && !csm) notes.push(pctOf(rest.n, timed) + " of timed tasks are in “" + rest.label + "”" + (rest.label === NOCAT ? " because the Category box is empty." : " because the description did not match a known type."));
+        if (untimed) notes.push(plural(untimed, "task") + " without a time " + (untimed === 1 ? "is" : "are") + " left out.");
+        if (notes.length) h += '<div class="ta-note" style="margin-top:10px">' + notes.join(" ") + "</div>";
+      }
+      if (box.__h === h) return;
+      var sc = box.querySelector(".tt-wrap"), x = sc ? sc.scrollLeft : 0, f = doc.activeElement, fk = f && box.contains(f) ? ["data-type", "data-kind", "data-types"].filter(function (a) { return f.hasAttribute(a); })[0] : "", fv = fk && f.getAttribute(fk);
+      box.__h = h; box.innerHTML = h;
+      if (x && box.querySelector(".tt-wrap")) box.querySelector(".tt-wrap").scrollLeft = x;
+      if (fk) { var again = [].filter.call(box.querySelectorAll("[" + fk + "]"), function (e) { return e.getAttribute(fk) === fv; })[0]; if (again) again.focus({ preventScroll: true }); }
+    }
+    function pctOf(a, b) { return (b ? a / b * 100 : 0).toFixed(2) + "%"; }
+
     function draw() {
       queued = false;
       if (page.hidden) return;
@@ -1429,6 +1528,7 @@
       ].map(function (x, i) { return '<div class="ta-stat">' + ico([IC.open, IC.done, IC.time, IC.late][i]) + "<div><div>" + x[0] + "</div><b>" + x[1] + '</b><span class="ta-note">' + x[2] + "</span></div></div>"; }).join("");
       drawRank(D);
       drawSide(D);
+      drawTypes(D, csm);
       var sc = scale(Math.max.apply(null, p.list.map(function (w) { return w.n; }).concat(1))), nums = p.list.length <= 26, n = p.list.length;
       q(".ta-wt").textContent = "Tasks logged each " + (p.unit || "week") + (csm ? ": " + csm : "");
       q(".ta-wn").textContent = !p.list.length ? "No dated tasks in this view." : (p.unit === "week" ? "Week starting. " : "") + (p.list.some(function (w) { return w.now; }) && p.unit !== "day" ? "The current " + p.unit + " is lower because it isn't finished. " : "") + "Select a bar to see its tasks." + (p.cut ? " Showing the latest 36 months." : "") + (p.undated ? " " + plural(p.undated, "task") + " without a date not shown." : "");
@@ -1451,7 +1551,10 @@
     root.addEventListener("click", function (e) {
       var t = e.target.closest("button");
       if (!t || !last) return;
-      if (t.hasAttribute("data-by")) { by = t.getAttribute("data-by"); drawRank(last); }
+      if (t.hasAttribute("data-kind")) { kind = t.getAttribute("data-kind"); typeOpen = ""; drawTypes(last, filterCsm); }
+      else if (t.hasAttribute("data-type")) { var ty = t.getAttribute("data-type"); typeOpen = typeOpen === ty ? "" : ty; drawTypes(last, filterCsm); var det = q(".tt-det"); if (det) det.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      else if (t.hasAttribute("data-types")) { typeAll = !typeAll; drawTypes(last, filterCsm); }
+      else if (t.hasAttribute("data-by")) { by = t.getAttribute("data-by"); drawRank(last); }
       else if (t.classList.contains("ta-row")) {
         var n = t.getAttribute("data-name");
         open = open === n ? "" : n;
