@@ -457,9 +457,21 @@
         }
       }
     } catch (e) {}
+    loadSdmLook(win, doc);
     repairSdmCharts(win, doc);
     formatSdmTabDecimals(doc);
     updateSdmSyncTime(doc);
+  }
+
+  // New SDM look and layout. The same file (sdm-look.js) is loaded by sdm/index.html, so both pages stay in step.
+  function loadSdmLook(win, doc) {
+    if (!win || win.__sdmLook || doc.readyState !== "complete" || typeof win.renderAll !== "function") return;
+    if (win.__sdmLookAt && Date.now() - win.__sdmLookAt < 15000) return;
+    win.__sdmLookAt = Date.now();
+    var sc = doc.createElement("script");
+    sc.src = new URL("sdm-look.js?v=1", location.href).href;
+    sc.onerror = function () { sc.remove(); };
+    doc.body.appendChild(sc);
   }
 
   // SDM charts need Chart.js from a CDN. If that download failed, load our own copy and redraw.
