@@ -984,6 +984,32 @@
     });
     css.push("tr.bulk-row-failed > td{background:rgba(225,29,72,.10)!important}");
     css.push("tr.bulk-row-failed > .bulk-school::after{content:\"Not saved. Try again.\";display:block;margin-top:4px;color:#e11d48;font-size:11px;font-weight:700}");
+    // Larger entry window and text
+    var G = "#bulkTaskDialog .bulk-task-grid ";
+    css.push(
+      "#bulkTaskDialog{width:calc(100% - 28px)!important;max-width:none!important}",
+      "#bulkTaskDialog .dialog-head h3{font-size:22px!important}",
+      "#bulkTaskDialog .dialog-head p,#bulkTaskDialog .bulk-task-help,#bulkTaskDialog .support-note{font-size:14px!important}",
+      "#bulkTaskDialog .bulk-task-controls{max-width:none!important}",
+      "#bulkTaskDialog .bulk-task-controls label{font-size:12px!important}",
+      "#bulkTaskDialog .bulk-task-controls select,#bulkTaskDialog .bulk-task-controls input{font-size:15px!important;min-height:44px!important}",
+      "#bulkTaskDialog .bulk-task-grid-wrap{max-height:max(260px,calc(100vh - 330px))!important}",
+      G + "th{font-size:12px!important;padding:11px 8px!important}",
+      G + "td{padding:9px 6px!important}",
+      G + ".bulk-school{font-size:14.5px!important;line-height:1.4!important;min-width:220px!important}",
+      G + "input," + G + "select," + G + "textarea{font-size:14.5px!important;min-height:42px!important;padding:9px 10px!important}",
+      G + "textarea{min-width:200px!important;min-height:58px!important;line-height:1.4!important}",
+      G + "[data-field=\"task\"]{min-width:228px!important}",
+      G + "[data-field=\"leadRemarks\"]{min-width:160px!important}",
+      G + "[data-field=\"category\"]{min-width:108px!important}",
+      G + "[data-field=\"priority\"]{min-width:112px!important}",
+      G + "[data-field=\"status\"]{min-width:132px!important}",
+      G + "input[type=\"date\"]{min-width:142px!important}",
+      G + ".bulk-add-task," + G + ".bulk-remove-task," + G + ".bulk-sub{font-size:12.5px!important}",
+      G + ".bulk-add-task," + G + ".bulk-remove-task{padding:5px 11px!important}",
+      "#bulkTaskDialog tr.bulk-row-failed > .bulk-school::after{font-size:13px!important}",
+      "#bulkTaskDialog .dialog-foot .btn{font-size:15px!important}"
+    );
     var st = doc.createElement("style");
     st.id = "tasks-entry-style";
     st.textContent = css.join("\n");
