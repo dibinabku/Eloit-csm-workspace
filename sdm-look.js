@@ -143,6 +143,7 @@ html body.sl #sl-dates .hidden{display:none}
 .sl-pair{display:grid;gap:14px;margin-top:14px}
 .sl-pair .t{display:flex;justify-content:space-between;margin-bottom:5px;font-size:14px;font-weight:600}
 .sl-pair .t b:first-child{color:var(--k)}.sl-pair .t b:last-child{color:var(--grn)}
+.sl-pair .t{gap:8px}.sl-pair .t span{text-align:center}.sl-pair .t b:last-child{text-align:right}.sl-pair small{font-size:12px;font-weight:500;color:var(--m);white-space:nowrap}
 .sl-pair .g{display:flex;gap:3px;height:12px;overflow:hidden;border-radius:99px;background:var(--s)}
 .sl-pair .g:has(i+i){background:none}
 .sl-pair .g i{min-width:4px}
@@ -261,7 +262,7 @@ html body.sl header.sticky{position:static}
 .sl-cards,.sl-cards.eight{grid-template-columns:repeat(2,1fr)}
 .sl-k{padding:16px 15px}.sl-days{gap:3px}.sl-day b{font-size:10px;padding:0}.sl-day small{font-size:10px}
 .sl-bar{grid-template-columns:104px minmax(0,1fr) 62px}
-#sl-menu{right:auto;left:0}
+#sl-menu{right:auto;left:0}.sl-pair small{display:block}
 #sl-filter #execWorkspaceSwitcherGroup{flex-wrap:wrap}
 }`;
   var st = document.createElement("style");
@@ -582,7 +583,7 @@ html body.sl header.sticky{position:static}
     if (all && staff.length === 2) {
       var A = tally(of(l, staff[0])), B = tally(of(l, staff[1]));
       second = '<div class="sl-k"><h2>' + esc(first(staff[0])) + " and " + esc(first(staff[1])) + ' side by side</h2><div class="sl-n">Same dates for both. Each bar shows how the total is shared.</div><div class="sl-pair">' +
-        [["Tasks", A.all, B.all, A.all, B.all], ["Hours", hm(A.mins), hm(B.mins), A.mins, B.mins], ["Closed", pct(A.done, A.all), pct(B.done, B.all), A.all ? A.done / A.all : 0, B.all ? B.done / B.all : 0, 1], ["Open", A.open, B.open, A.open, B.open], ["Overdue", A.late, B.late, A.late, B.late]].map(function (r) {
+        [["Tasks", A.all, B.all, A.all, B.all], ["Hours", hm(A.mins), hm(B.mins), A.mins, B.mins], ["Tasks completed", pct(A.done, A.all) + " <small>(" + A.done + " of " + A.all + ")</small>", pct(B.done, B.all) + " <small>(" + B.done + " of " + B.all + ")</small>", A.all ? A.done / A.all : 0, B.all ? B.done / B.all : 0, 1], ["Open", A.open, B.open, A.open, B.open], ["Overdue", A.late, B.late, A.late, B.late]].map(function (r) {
           // One full bar per row, split between the two. A percentage can't be split, so it shows the numbers only.
           var bar = r[5] ? "" : '<div class="g">' + (r[3] ? '<i style="flex:' + r[3] + " 0 0;background:" + grad(0) + '"></i>' : "") + (r[4] ? '<i style="flex:' + r[4] + " 0 0;background:" + grad(1, "270deg") + '"></i>' : "") + "</div>";
           return '<div><div class="t"><b>' + r[1] + "</b><span>" + r[0] + "</span><b>" + r[2] + "</b></div>" + bar + "</div>";
