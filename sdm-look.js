@@ -143,9 +143,9 @@ html body.sl #sl-dates .hidden{display:none}
 .sl-pair{display:grid;gap:14px;margin-top:14px}
 .sl-pair .t{display:flex;justify-content:space-between;margin-bottom:5px;font-size:14px;font-weight:600}
 .sl-pair .t b:first-child{color:var(--k)}.sl-pair .t b:last-child{color:var(--grn)}
-.sl-pair .g{display:flex;gap:4px;height:12px}
-.sl-pair .g>span{flex:1;display:flex;overflow:hidden;background:var(--s);border-radius:0 99px 99px 0}
-.sl-pair .g>span:first-child{justify-content:flex-end;border-radius:99px 0 0 99px}
+.sl-pair .g{display:flex;gap:3px;height:12px;overflow:hidden;border-radius:99px;background:var(--s)}
+.sl-pair .g:has(i+i){background:none}
+.sl-pair .g i{min-width:4px}
 .sl-bars{display:grid;gap:3px;margin-top:9px}
 .sl-bar{display:grid;grid-template-columns:128px minmax(0,1fr) 70px;gap:10px;align-items:center;min-height:36px;padding:0;border:0;background:transparent;color:var(--i);font-size:13px;font-weight:600;text-align:left;cursor:pointer}
 .sl-bar:hover>span:first-child{color:var(--k)}
@@ -581,10 +581,11 @@ html body.sl header.sticky{position:static}
     var second;
     if (all && staff.length === 2) {
       var A = tally(of(l, staff[0])), B = tally(of(l, staff[1]));
-      second = '<div class="sl-k"><h2>' + esc(first(staff[0])) + " and " + esc(first(staff[1])) + ' side by side</h2><div class="sl-n">Same dates for both</div><div class="sl-pair">' +
+      second = '<div class="sl-k"><h2>' + esc(first(staff[0])) + " and " + esc(first(staff[1])) + ' side by side</h2><div class="sl-n">Same dates for both. Each bar shows how the total is shared.</div><div class="sl-pair">' +
         [["Tasks", A.all, B.all, A.all, B.all], ["Hours", hm(A.mins), hm(B.mins), A.mins, B.mins], ["Closed", pct(A.done, A.all), pct(B.done, B.all), A.all ? A.done / A.all : 0, B.all ? B.done / B.all : 0, 1], ["Open", A.open, B.open, A.open, B.open], ["Overdue", A.late, B.late, A.late, B.late]].map(function (r) {
-          var m = r[5] || Math.max(r[3], r[4]) || 1;
-          return '<div><div class="t"><b>' + r[1] + "</b><span>" + r[0] + "</span><b>" + r[2] + '</b></div><div class="g"><span><i style="width:' + (r[3] / m * 100).toFixed(1) + "%;background:" + grad(0) + '"></i></span><span><i style="width:' + (r[4] / m * 100).toFixed(1) + "%;background:" + grad(1, "270deg") + '"></i></span></div></div>';
+          // One full bar per row, split between the two. A percentage can't be split, so it shows the numbers only.
+          var bar = r[5] ? "" : '<div class="g">' + (r[3] ? '<i style="flex:' + r[3] + " 0 0;background:" + grad(0) + '"></i>' : "") + (r[4] ? '<i style="flex:' + r[4] + " 0 0;background:" + grad(1, "270deg") + '"></i>' : "") + "</div>";
+          return '<div><div class="t"><b>' + r[1] + "</b><span>" + r[0] + "</span><b>" + r[2] + "</b></div>" + bar + "</div>";
         }).join("") + "</div></div>";
     } else if (all) {
       second = '<div class="sl-k"><h2>Staff side by side</h2><div class="sl-t"><table><thead><tr><th>SDM</th><th>Tasks</th><th>Hours</th><th>Closed</th><th>Open</th><th>Overdue</th></tr></thead><tbody>' + staff.map(function (n) {

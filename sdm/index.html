@@ -316,7 +316,7 @@
         // If the Chart.js CDN download failed, load our own copy and redraw. Keep in step with repairSdmCharts in exec-overrides.js.
         const chartRepair = '<script>(function(){var last=0;function fix(){if(window.Chart||typeof renderDashboard!=="function"||Date.now()-last<15000)return;last=Date.now();var s=document.createElement("script");s.src=' + JSON.stringify(new URL('../vendor/chart-4.4.1.umd.js', loginUrl.replace(/index\.html.*$/, '')).href) + ';s.onload=function(){var d=document.getElementById("view-dashboard");if(window.Chart&&d&&!d.classList.contains("hidden"))renderDashboard();};s.onerror=function(){s.remove();};document.head.appendChild(s);}fix();setInterval(fix,1500);})();<\/script>';
         // New SDM look and layout, shared with the workspace (see loadSdmLook in exec-overrides.js).
-        const lookScript = '<script src=' + JSON.stringify(new URL('../sdm-look.js?v=1', window.location.href).href) + '><\/script>';
+        const lookScript = '<script src=' + JSON.stringify(new URL('../sdm-look.js?v=2', window.location.href).href) + '><\/script>';
         let out = rawHtml;
         if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, hideOldGateStyle + '</head>');
         else out = hideOldGateStyle + out;
