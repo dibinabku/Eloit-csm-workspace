@@ -7,7 +7,7 @@
   var KEY = "eloit_bitrix_connect_v1", OPEN = "eloit_bitrix_open_v1", THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ROLES = [["", "All my roles"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
-  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, fresh = true, back = 0, took = 0, details = false, texts = {}, NONE = "(no project)";
+  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, fresh = true, startedAt = 0, back = 0, took = 0, details = false, texts = {}, NONE = "(no project)";
   var get = function (s, k) { try { return s.getItem(k) || ""; } catch (e) { return ""; } }, put = function (s, k, v) { try { if (v) s.setItem(k, v); else s.removeItem(k); return true; } catch (e) { return false; } };
   var conn = function () { try { var c = JSON.parse(get(localStorage, KEY)); return c && c.url && c.code ? c : null; } catch (e) { return null; } };
   var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -47,7 +47,9 @@
     "#view-bitrix .bt-m{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;padding:0 3px;border:0;border-radius:8px 8px 0 0;background:none;cursor:pointer}#view-bitrix .bt-m:hover,#view-bitrix .bt-m[aria-pressed=true]{background:var(--s)}#view-bitrix .bt-m i{flex:0 1 15px;border-radius:4px 4px 0 0}#view-bitrix .bt-m .a{background:#7c5cff}#view-bitrix .bt-m .b{background:#0fa58e}#view-bitrix .bt-m span{position:absolute;top:calc(100% + 5px);left:0;right:0;text-align:center;font-size:11.5px;color:var(--m)}#view-bitrix .bt-foot{margin-top:30px}",
     "#view-bitrix .bt-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0 4px}#view-bitrix .bt-big b{font-size:26px;font-weight:750}#view-bitrix .bt-bar.t{grid-template-columns:130px minmax(0,1fr) 128px}#view-bitrix .bt-bar.t>b{font-variant-numeric:tabular-nums}#view-bitrix .bt-bar.t small{color:var(--m);font-weight:400}#view-bitrix .bt-track{height:13px;border-radius:0 7px 7px 0;background:var(--l);overflow:hidden}",
     "#view-bitrix :is(.bt-stat,.bt-p){transition:transform .16s ease,box-shadow .16s ease}#view-bitrix :is(.bt-stat,.bt-p):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,40,110,.14)}",
-    "@keyframes btUp{from{opacity:0;transform:translateY(10px)}}@keyframes btGrow{from{transform:scaleX(0)}}@keyframes btRise{from{transform:scaleY(0)}}@media screen and (prefers-reduced-motion:no-preference){#view-bitrix .bt-in>*{animation:btUp .45s ease backwards}#view-bitrix .bt-in>:nth-child(3){animation-delay:.06s}#view-bitrix .bt-in>:nth-child(4){animation-delay:.12s}#view-bitrix .bt-in>:nth-child(n+5){animation-delay:.18s}#view-bitrix .bt-in :is(.bt-bar i,.sp){transform-origin:left;animation:btGrow .7s cubic-bezier(.22,.9,.3,1) .2s backwards}#view-bitrix .bt-in .bt-m i{transform-origin:bottom;animation:btRise .7s cubic-bezier(.22,.9,.3,1) .25s backwards}}@media(prefers-reduced-motion:reduce){#view-bitrix *{transition:none!important}#view-bitrix :is(.bt-stat,.bt-p):hover{transform:none}}",
+    "@keyframes btUp{from{opacity:0;transform:translateY(16px)}}@keyframes btGrow{from{transform:scaleX(0)}}@keyframes btRise{from{transform:scaleY(0)}}@keyframes btRing{from{box-shadow:0 0 0 0 rgba(240,96,95,.55)}to{box-shadow:0 0 0 10px rgba(240,96,95,0)}}@keyframes btSlide{from{background-position:130% 0}to{background-position:-130% 0}}@keyframes btBlink{50%{opacity:.55}}@keyframes btGo{from{left:-35%}to{left:100%}}",
+    "@media screen and (prefers-reduced-motion:no-preference){#view-bitrix .bt-wait{opacity:0}#view-bitrix .bt-in:not(.bt-stats){animation:btUp .5s cubic-bezier(.22,.9,.3,1) backwards}#view-bitrix .bt-in.bt-stats>*{animation:btUp .5s cubic-bezier(.22,.9,.3,1) backwards}#view-bitrix .bt-in.bt-stats>:nth-child(2){animation-delay:.07s}#view-bitrix .bt-in.bt-stats>:nth-child(3){animation-delay:.14s}#view-bitrix .bt-in.bt-stats>:nth-child(4){animation-delay:.21s}#view-bitrix .bt-in :is(.bt-bar i,.sp){transform-origin:left;animation:btGrow .75s cubic-bezier(.22,.9,.3,1) .15s backwards}#view-bitrix .bt-in .bt-m i{transform-origin:bottom;animation:btRise .7s cubic-bezier(.22,.9,.3,1) calc(.1s + var(--n,0)*.04s) backwards}#view-bitrix .bt-in .bt-need li{animation:btUp .4s ease calc(.1s + var(--n,0)*.05s) backwards}#view-bitrix .bt-in .bt-need li .late{animation:btRing 1.1s ease-out .9s 2}#view-bitrix .bt-in .bt-p{animation:btUp .45s ease calc(.05s + var(--n,0)*.05s) backwards}#view-bitrix .bt-pill.busy{animation:btBlink 1.4s ease-in-out infinite}#view-bitrix .bt-sk{background-size:220% 100%;animation:btSlide 1.5s linear infinite}#view-bitrix .bt-load i{animation:btGo 1.6s ease-in-out infinite}}@media(prefers-reduced-motion:reduce){#view-bitrix *{transition:none!important}#view-bitrix :is(.bt-stat,.bt-p):hover{transform:none}}",
+    "#view-bitrix .bt-load{position:relative;height:7px;margin:14px 0 8px;border-radius:7px;overflow:hidden;background:var(--l)}#view-bitrix .bt-load i{position:absolute;top:0;left:32%;width:35%;height:100%;border-radius:7px;background:linear-gradient(90deg,#7c5cff,#3fcfb4)}#view-bitrix .bt-sk{border-radius:15px;background-color:var(--c);background-image:linear-gradient(100deg,transparent 30%,var(--s) 50%,transparent 70%);border:1px solid var(--e)}",
     "#view-bitrix .bt-shade{position:fixed;inset:0;z-index:20;background:rgba(20,14,40,.42)}#view-bitrix .bt-pane{position:fixed;top:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;width:min(560px,100vw);background:var(--c);box-shadow:-14px 0 40px rgba(30,18,70,.25)}#view-bitrix .bt-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;background:linear-gradient(100deg,#271538,#41215e);color:#fff}#view-bitrix .bt-ph h2{font-size:17px;line-height:1.35;font-weight:700;color:#fff;overflow-wrap:anywhere}#view-bitrix .bt-ph p{margin-top:2px;font-size:12.5px;color:#d9cdea}#view-bitrix .bt-ph button{flex:none;min-height:34px;padding:0 13px;border:1px solid #6d5488;border-radius:9px;background:#4a2f66;color:#fff;font-size:13px;font-weight:600;cursor:pointer}",
     "#view-bitrix .bt-pb{flex:1;overflow:auto;padding:16px 20px 24px}#view-bitrix .bt-pb dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0;padding:14px 16px;border-radius:13px;background:var(--s)}#view-bitrix .bt-pb dt{color:var(--m)}#view-bitrix .bt-pb dd{margin:0;font-weight:600;overflow-wrap:anywhere}#view-bitrix .bt-pb h3{margin:18px 0 6px;font-size:15px;font-weight:700}#view-bitrix .bt-desc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}#view-bitrix .bt-desc a{color:var(--k)}#view-bitrix .bt-pf{padding:12px 20px;border-top:1px solid var(--e)}#view-bitrix .bt-pf a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;background:#0b7d6b;color:#fff;font-weight:650;text-decoration:none}@media screen and (prefers-reduced-motion:no-preference){#view-bitrix .bt-pane{animation:btSide .24s ease}#view-bitrix .bt-shade{animation:btFade .24s ease}}@media(max-width:700px){#view-bitrix .bt-pane{width:calc(100vw - 64px)}#view-bitrix .bt-ph,#view-bitrix .bt-pb,#view-bitrix .bt-pf{padding-left:14px;padding-right:14px}#view-bitrix .bt-pb dl{grid-template-columns:92px minmax(0,1fr);padding:12px}}@keyframes btSide{from{transform:translateX(40px);opacity:0}}@keyframes btFade{from{opacity:0}}",
     "@media(max-width:1000px){#view-bitrix .bt-lists{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-bar.t{grid-template-columns:92px minmax(0,1fr) 112px}#view-bitrix .bt-plot{margin-left:32px}}",
@@ -88,7 +90,7 @@
   }
   function close() {
     if (!on) return;
-    on = false; fresh = true; shut();
+    on = false; fresh = true; shut(); rest();
     box.hidden = true;
     tab.setAttribute("aria-selected", "false");
     document.documentElement.classList.remove("bt-on");
@@ -108,7 +110,7 @@
   function load(after) {
     var c = conn();
     if (!c || busy) return;
-    busy = true; bar();
+    busy = true; startedAt = Date.now(); bar();
     var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 330000), began = Date.now();
     fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code }), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
@@ -142,7 +144,7 @@
   function bar() {
     var c = conn();
     act.innerHTML = !c ? '<span class="bt-pill wait">Not connected</span>' :
-      '<span class="bt-pill' + (busy ? " wait" : error ? " bad" : "") + '" role="status">' + (busy ? "Updating…" : error ? "Not updated" : syncedAt ? "Synced " + hm(new Date(syncedAt)) : "Connected") + '</span><button type="button" data-do="refresh"' + (busy ? " disabled" : "") + '>Refresh</button>' + (base ? '<a href="' + esc(base.replace(/task\/view\/$/, "")) + '" target="_blank" rel="noopener noreferrer">Open Bitrix</a>' : "") + '<button type="button" data-do="forget" title="Remove the saved link and code from this browser">Disconnect</button>';
+      '<span class="bt-pill' + (busy ? " wait busy" : error ? " bad" : "") + '" role="status">' + (busy ? "Updating…" : error ? "Not updated" : syncedAt ? "Synced " + hm(new Date(syncedAt)) : "Connected") + '</span><button type="button" data-do="refresh"' + (busy ? " disabled" : "") + '>Refresh</button>' + (base ? '<a href="' + esc(base.replace(/task\/view\/$/, "")) + '" target="_blank" rel="noopener noreferrer">Open Bitrix</a>' : "") + '<button type="button" data-do="forget" title="Remove the saved link and code from this browser">Disconnect</button>';
   }
   function form(msg) {
     body.innerHTML = '<form class="bt-card bt-form"><h3>Connect to Bitrix</h3><p class="bt-note" style="margin-top:4px">You need to do this only once on this browser. Your Bitrix link stays in your Google script and is never kept here.</p><label for="btUrl">Google script link</label><input id="btUrl" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><label for="btCode">Access code</label><input id="btCode" type="password" required autocomplete="off">' + (msg ? '<div class="bt-err" role="alert">' + esc(msg) + "</div>" : "") + '<button class="bt-btn main" type="submit">Connect</button></form>';
@@ -151,7 +153,11 @@
     bar();
     if (!on) return;
     if (!conn()) { if (!keep || !body.querySelector("form")) form(""); return; }
-    if (!data) { body.innerHTML = '<div class="bt-card"><h3>' + (error ? "Tasks could not be loaded" : "Loading your Bitrix tasks… This can take a few minutes") + "</h3>" + (error ? '<div class="bt-err" role="alert">' + esc(error) + "</div>" : "") + "</div>"; return; }
+    if (!data) {
+      if (!error && body.querySelector(".bt-load")) return;
+      body.innerHTML = '<div class="bt-card"><h3>' + (error ? "Tasks could not be loaded" : "Loading your Bitrix tasks…") + "</h3>" + (error ? '<div class="bt-err" role="alert">' + esc(error) + "</div>" : '<div class="bt-load"><i></i></div><div class="bt-note bt-sec">This can take a minute or two</div>') + "</div>" + (error ? "" : '<div class="bt-stats">' + new Array(5).join('<div class="bt-sk" style="height:98px"></div>') + '</div><div class="bt-two"><div class="bt-sk" style="height:230px"></div><div class="bt-sk" style="height:230px"></div></div>');
+      return;
+    }
     if (!body.querySelector(".bt-list")) {
       body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><h2></h2><div class="bt-note"></div></div><div class="bt-stats"></div><div class="bt-card bt-att"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
         '<div class="bt-two"><div class="bt-card bt-months"></div><div class="bt-card bt-time"></div></div><div class="bt-card bt-pcard"></div><div class="bt-card bt-list"><h3>Tasks</h3><div class="bt-tools"><div class="bt-tabs" role="group" aria-label="Show"></div><input type="search" id="btFind" placeholder="Search task, person or project" aria-label="Search tasks"><select id="btRole" aria-label="My role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + "</option>"; }).join("") + '</select><select id="btProj" aria-label="Project"></select><select id="btWho" aria-label="Responsible person"></select><button type="button" class="bt-btn" data-do="clear">Reset</button></div><div class="bt-out"></div></div>';
@@ -165,7 +171,43 @@
     var h = '<option value="">' + first + "</option>" + Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); }).map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("");
     if (e.__h !== h) { e.__h = h; e.innerHTML = h; e.value = seen[v] ? v : ""; }
   }
+  // Redraws the page. When a filter or an update changes a number, its bar moves from the old size to the new one
+  var calm = function () { return !box.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
+  function sizes() {
+    var o = {};
+    [].forEach.call(body.querySelectorAll(".bt-bar,.bt-m,.bt-p"), function (b) {
+      var home = b.parentNode.className, k = [home, b.getAttribute("data-due"), b.getAttribute("data-who"), b.getAttribute("data-proj"), b.getAttribute("data-month")].join("|");
+      [].forEach.call(b.querySelectorAll("i"), function (i) { o[k + "|" + i.className] = [i, i.style.width ? "width" : "height", i.style.width || i.style.height]; });
+    });
+    [].forEach.call(body.querySelectorAll(".bt-stat"), function (b) { o["stat|" + b.getAttribute("data-view")] = [b.querySelector("b"), "", b.querySelector("b").getAttribute("data-n") || b.querySelector("b").textContent]; });
+    return o;
+  }
+  function count(e, from, ms) {
+    var end = e.textContent, n = +end.replace(/,/g, ""), t0 = performance.now();
+    if (n === from) return;
+    e.setAttribute("data-n", end);
+    (function go(t) { var x = Math.min(1, Math.max(0, (t - t0) / ms)); e.textContent = x < 1 ? n0(from + (n - from) * (1 - Math.pow(1 - x, 3))) : end; if (x < 1) requestAnimationFrame(go); })(t0);
+    setTimeout(function () { e.textContent = end; }, ms + 200); // the real number always wins
+  }
+  var lastList = "";
   function fill() {
+    var old = on && !fresh && !calm() ? sizes() : null;
+    paint();
+    var rows = body.querySelectorAll(".bt-out tbody tr"), mark = [view, due, val("btProj"), val("btWho"), val("btRole")].join("|"), turned = mark !== lastList;
+    lastList = mark;
+    if (!old) return;
+    var now = sizes();
+    Object.keys(now).forEach(function (k) {
+      var a = old[k], b = now[k];
+      if (!a || a[2] === b[2]) return;
+      if (!b[1]) return count(b[0], +a[2].replace(/,/g, "") || 0, 450);
+      if (a[1] !== b[1]) return;
+      var f = {}, t = {}; f[b[1]] = a[2]; t[b[1]] = b[2];
+      b[0].animate([f, t], { duration: 450, easing: "cubic-bezier(.22,.9,.3,1)" });
+    });
+    if (turned) [].slice.call(rows, 0, 14).forEach(function (e, n) { e.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: n * 22, easing: "ease-out", fill: "backwards" }); });
+  }
+  function paint() {
     var q = function (s) { return body.querySelector(s); }, er = q(".bt-err");
     er.hidden = !error; er.textContent = error ? error.replace(/\.$/, "") + ". Showing the tasks from " + hm(new Date(syncedAt)) + "." : "";
     options("btProj", "All projects", data.map(function (t) { return t.project || NONE; })); options("btWho", "Everyone", data.map(function (t) { return t.who; }));
@@ -308,19 +350,30 @@
     var f = pane.querySelectorAll("button,a[href]"), a = f[0], z = f[f.length - 1], now = document.activeElement;
     if (!pane.contains(now) || (e.shiftKey && now === a)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } else if (!e.shiftKey && now === z) { e.preventDefault(); a.focus(); }
   });
-  // Soft entrance, once each time the page is opened. The final numbers are always the real ones
+  // Entrance: each card plays once, when it first comes into view, each time the page is opened
+  var eye = null;
+  function rest() { if (eye) eye.disconnect(); eye = null; [].forEach.call(body.querySelectorAll(".bt-wait"), function (e) { e.classList.remove("bt-wait"); }); }
   function enter() {
     if (!fresh || !on || !data || !body.querySelector(".bt-list")) return;
     fresh = false;
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    body.classList.add("bt-in"); setTimeout(function () { body.classList.remove("bt-in"); }, 1500);
-    [].forEach.call(body.querySelectorAll(".bt-stat>b"), function (e) {
-      var end = e.textContent, n = +end.replace(/,/g, ""), t0 = performance.now();
-      if (!n) return;
-      (function go(t) { var x = Math.min(1, Math.max(0, (t - t0) / 700)); e.textContent = x < 1 ? n0(n * (1 - Math.pow(1 - x, 3))) : end; if (x < 1) requestAnimationFrame(go); })(t0);
-      setTimeout(function () { e.textContent = end; }, 900);
-    });
+    if (calm() || !window.IntersectionObserver) return;
+    rest();
+    var play = function (e) {
+      e.classList.remove("bt-wait");
+      [".bt-m", ".bt-need li", ".bt-p"].forEach(function (q) { [].forEach.call(e.querySelectorAll(q), function (x) { x.style.setProperty("--n", Math.min([].indexOf.call(x.parentNode.children, x), 14)); }); });
+      e.classList.add("bt-in"); setTimeout(function () { e.classList.remove("bt-in"); }, 3400);
+      if (e.classList.contains("bt-stats")) [].forEach.call(e.querySelectorAll(".bt-stat>b"), function (b) { count(b, 0, 800); });
+      var big = e.querySelector(".bt-big b"), v = big && parseFloat(big.textContent), end = big && big.textContent, t0 = performance.now();
+      if (v) { (function go(t) { var x = Math.min(1, Math.max(0, (t - t0) / 800)); big.textContent = x < 1 ? (v * (1 - Math.pow(1 - x, 3))).toFixed(2) + "%" : end; if (x < 1) requestAnimationFrame(go); })(t0); setTimeout(function () { big.textContent = end; }, 1000); }
+    };
+    var watch = eye = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { watch.unobserve(x.target); play(x.target); } }); }, { root: box, rootMargin: "0px 0px -8% 0px" });
+    [].forEach.call(body.querySelectorAll(".bt-hero,.bt-stats,.bt-card"), function (e) { e.classList.add("bt-wait"); eye.observe(e); });
   }
+  // Shows how long the first load has been running
+  setInterval(function () {
+    var e = on && busy && !data && body.querySelector(".bt-sec"), n = Math.round((Date.now() - startedAt) / 1000);
+    if (e) e.textContent = (n < 20 ? "This can take a minute or two" : n < 90 ? "Reading your tasks from Bitrix" : "Still reading, there are many tasks") + (n < 5 ? "" : ". " + (n < 60 ? n + " seconds" : Math.floor(n / 60) + " min " + n % 60 + " sec") + " so far");
+  }, 1000);
 
   box.addEventListener("click", function (e) {
     var t = e.target.closest("button");

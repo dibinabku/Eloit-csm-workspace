@@ -25,7 +25,10 @@
     "#login .lg-label{margin:0 0 7px;font-size:14px;font-weight:650;letter-spacing:0;color:var(--i)}#login .pin-row{gap:10px}#login .pin{height:58px;border:1px solid var(--e);border-radius:10px;background:var(--f);color:var(--i);font-size:26px;transition:border-color .15s,box-shadow .15s}#login .pin:not(:placeholder-shown){border-color:var(--k)}#login .pin:focus{border-color:var(--k);box-shadow:0 0 0 4px rgba(21,119,214,.22)}",
     "#login .lg-msg{min-height:21px;margin:7px 0 0;font-size:14px;font-weight:600;color:var(--bad)}#login .lg-remember{margin:4px 0 16px;font-size:14px;color:var(--i)}#login .lg-remember input{width:18px;height:18px;margin:0;accent-color:#1259b8}",
     "#login .lg-go{min-height:52px;padding:0 20px;border-radius:99px;background:linear-gradient(90deg,#1259b8,#071c49);color:#fff;font-size:15.5px;font-weight:700;box-shadow:0 8px 20px rgba(10,37,88,.22)}#login .lg-go:hover{background:linear-gradient(90deg,#0f4c9e,#05153a)}#login .lg-help{margin:13px 0 0;text-align:center;font-size:12.5px;color:var(--m)}#login :is(.profile,.lg-go,.lg-remember input):focus-visible{outline:3px solid #3f97ee;outline-offset:2px}",
-    "@media screen and (prefers-reduced-motion:no-preference){#login .lg-curve{animation:lgSweep .8s cubic-bezier(.2,.8,.2,1) backwards}#login .lg-right{animation:lgCard .5s ease .15s backwards}}@keyframes lgSweep{from{transform:translateX(-14%)}}@keyframes lgCard{from{opacity:0}}@media(prefers-reduced-motion:reduce){#login *{animation:none!important;transition:none!important}}",
+    "@keyframes lgSoft{from{opacity:0}}@keyframes lgSweep{from{transform:translateX(-46%)}}@keyframes lgRise{from{opacity:0;transform:translateY(22px)}}@keyframes lgLeft{from{opacity:0;transform:translateX(-26px)}}@keyframes lgWave{50%{transform:translateX(.9px)}}@keyframes lgFloat{50%{transform:translate(-10px,-16px)}}@keyframes lgPop{40%{transform:scale(1.07)}}@keyframes lgShine{0%,72%{left:-40%}100%{left:130%}}@keyframes lgTick{from{transform:scale(0)}}",
+    "#login .lg-go{position:relative;overflow:hidden}#login .lg-go::after{content:'';position:absolute;top:0;left:-40%;width:28%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.26),transparent);pointer-events:none}",
+    "@media screen and (prefers-reduced-motion:no-preference){#login.lg-start .lg-curve{animation:lgSweep 1s cubic-bezier(.2,.8,.2,1) backwards}#login .lg-curve path:first-of-type{animation:lgWave 7s ease-in-out infinite}#login .lg-left .lg-big{animation:lgFloat 9s ease-in-out infinite}#login.lg-start .lg-left .lg-big{animation:lgSoft .8s ease .95s backwards}#login.lg-start .lg-left>:not(.lg-big){animation:lgLeft .6s cubic-bezier(.2,.8,.2,1) .35s backwards}#login.lg-start .lg-left>.lg-band{animation-delay:.45s}#login.lg-start .lg-left>.lg-words,#login.lg-start .lg-left>h1{animation-delay:.55s}#login.lg-start .lg-left>.lg-text{animation-delay:.65s}#login.lg-start .lg-left>.lg-think{animation-delay:.8s}",
+    "#login.lg-start .lg-right{animation:lgRise .65s cubic-bezier(.2,.8,.2,1) .25s backwards}#login.lg-start .profile{animation:lgRise .45s ease .5s backwards}#login.lg-start .profile:nth-child(2){animation-delay:.58s}#login.lg-start .profile:nth-child(3){animation-delay:.66s}#login .profile[aria-checked=true]::after{animation:lgTick .22s ease-out}#login .pin.lg-pop{animation:lgPop .2s ease-out}#login .lg-go::after{animation:lgShine 5s ease-in-out 1.5s infinite}#login .profile{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}#login .profile:hover{transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){#login *{animation:none!important;transition:none!important}}",
     "@media(max-height:790px) and (min-width:1081px){#login .lg-right{margin:20px 0;padding:18px 32px 16px}#login .lg-mark2{padding-bottom:10px;margin-bottom:10px}#login .lg-mark2 .lg-edis{width:134px}#login .lg-right h2{font-size:25px}#login .lg-sub{margin-bottom:13px}#login .profiles{margin-bottom:13px}#login .pin{height:48px}#login .lg-remember{margin-bottom:11px}#login .lg-go{min-height:46px}#login .lg-help{margin-top:9px}#login .lg-left{padding-top:26px;padding-bottom:26px}}",
     "@media(min-width:1081px) and (max-width:1500px){#login .lg-right{justify-self:end;max-width:500px;margin-right:clamp(30px,4.5vw,70px)}}",
     "@media(max-width:1080px){#login .lg-card{display:block}#login .lg-curve{display:none}#login .lg-left{padding:22px 24px 92px;background:radial-gradient(120% 100% at 0 0,#0d3578,#061a42);border-radius:0 0 50% 50%/0 0 46px 46px;border-bottom:7px solid var(--b)}#login .lg-band,#login .lg-think,#login .lg-left .lg-text{display:none}#login .lg-left h1{margin-top:18px;font-size:27px}#login .lg-left .lg-big{right:20px;bottom:auto;top:26px;width:104px;opacity:.2}#login .lg-right{width:auto;margin:-62px auto 26px;padding:24px 22px 20px}#login .lg-mark2{display:none}}",
@@ -52,6 +55,9 @@
   right.querySelector(".lg-label span").textContent = "4-digit passcode";
   [].forEach.call(right.querySelectorAll(".pin"), function (p) { p.placeholder = " "; });
   go.textContent = "Sign in to workspace";
+  // Animations: an entrance once, a small pop for each digit, and a soft fade into the workspace
+  login.classList.add("lg-start"); setTimeout(function () { login.classList.remove("lg-start"); }, 1900);
+  right.addEventListener("input", function (e) { var p = e.target; if (!p.classList.contains("pin") || !p.value) return; p.classList.remove("lg-pop"); void p.offsetWidth; p.classList.add("lg-pop"); });
   var help = document.createElement("p"); help.className = "lg-help"; help.textContent = "On a shared computer, untick “Keep me signed in”."; right.appendChild(help);
 
   // Start on the person who signed in last on this browser
@@ -59,7 +65,8 @@
   var keep = function () { var n = read(localStorage) || read(sessionStorage); if (n) try { localStorage.setItem(LAST, n); } catch (e) {} };
   if (login.hidden) keep();
   else {
-    new MutationObserver(function () { if (login.hidden) keep(); }).observe(login, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(function () { if (!login.hidden) return; keep();
+      var app = document.getElementById("app"); if (app && app.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" }); }).observe(login, { attributes: true, attributeFilter: ["hidden"] });
     var last = null; try { last = localStorage.getItem(LAST); } catch (e) {}
     var typed = [].some.call(right.querySelectorAll(".pin"), function (p) { return p.value; });
     var mine = !typed && [].filter.call(list.children, function (b) { var n = b.querySelector("b"); return n && n.textContent === last; })[0];
@@ -1921,7 +1928,7 @@
   if (document.querySelector("#app .seg") && !document.getElementById("bitrix-tasks-js")) {
     var bitrixJs = document.createElement("script");
     bitrixJs.id = "bitrix-tasks-js";
-    bitrixJs.src = "bitrix-tasks.js?v=5";
+    bitrixJs.src = "bitrix-tasks.js?v=6";
     document.head.appendChild(bitrixJs);
   }
   applyLogo();
