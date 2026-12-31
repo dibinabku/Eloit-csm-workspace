@@ -64,7 +64,8 @@
     "#tab-bitrix{position:relative}.bt-new{display:inline-grid;place-items:center;min-width:22px;height:20px;margin-left:8px;padding:0 6px;border-radius:99px;background:#d92d43;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif}.bt-new[hidden]{display:none!important}#app .seg .tab .bt-new{margin-left:auto}.nav-collapsed #app .seg .tab .bt-new{position:absolute;top:2px;right:2px;min-width:18px;height:17px;padding:0 4px;font-size:10.5px}",
     ".bt-toasts{position:fixed;right:0;bottom:0;z-index:9999;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;width:min(400px,100vw);max-height:100vh;padding:20px;overflow-y:auto;pointer-events:none}.bt-toast{pointer-events:auto;flex:none;padding:15px 18px;border:1px solid #d9d2ea;border-left:5px solid #5b3fd6;border-radius:14px;background:#fff;color:#1c1830;box-shadow:0 5px 16px rgba(30,18,70,.24);font:400 14px/1.45 Inter,system-ui,sans-serif}html[data-glass=dark] .bt-toast{border-color:#39415a;border-left-color:#a893ff;background:#1b2130;color:#f3f4fb}.bt-toast b{font-weight:700}.bt-toast p{margin:3px 0 0;font-weight:600;overflow-wrap:anywhere}.bt-toast small{display:block;margin-top:2px;font-size:12.5px;opacity:.75}.bt-toast div{display:flex;gap:8px;margin-top:11px}.bt-toast button{min-height:34px;padding:0 14px;border:1px solid #cfc7e4;border-radius:9px;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.bt-toast .go{border-color:#0b7d6b;background:#0b7d6b;color:#fff}.bt-toast button:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}@media screen and (prefers-reduced-motion:no-preference){.bt-toast{animation:btToast .35s cubic-bezier(.2,.9,.3,1)}}@keyframes btToast{from{opacity:0;transform:translateY(22px)}}@media print{.bt-toast,.bt-new{display:none!important}}",
     "#view-bitrix .bt-pfind{width:100%;min-height:42px;padding:0 13px;border:1px solid var(--e);border-radius:10px;background:var(--c)}#view-bitrix .bt-plist{margin-top:10px}#view-bitrix .bt-tick{display:flex;align-items:center;gap:12px;padding:9px 10px;border-bottom:1px solid var(--l);cursor:pointer}#view-bitrix .bt-tick:hover{background:var(--s)}#view-bitrix .bt-tick input{flex:none;width:19px;height:19px;margin:0;accent-color:#5b3fd6}#view-bitrix .bt-tick b{display:block;font-weight:650;overflow-wrap:anywhere}#view-bitrix .bt-tick small{font-size:12.5px;color:var(--m)}#view-bitrix .bt-pf2{display:flex;gap:10px}#view-bitrix .bt-pf2 .main{flex:1}",
-    "#view-bitrix .bt-fresh{border-left:5px solid #7c5cff;background:linear-gradient(110deg,var(--s),var(--c) 60%)}#view-bitrix .bt-act2{display:flex;gap:8px;flex-wrap:wrap}#view-bitrix .bt-fresh .bt-need{max-height:330px;margin-bottom:0;overflow:auto}",
+    "#view-bitrix .bt-say2{margin-top:10px;padding:11px 14px;border-radius:12px;background:var(--s)}#view-bitrix .bt-say2>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}#view-bitrix .bt-say2 b{font-weight:650}#view-bitrix .bt-say2 p{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}#view-bitrix .bt-say2 a{color:var(--k)}",
+    "#view-bitrix .bt-act2{display:flex;gap:8px;flex-wrap:wrap}",
     "@media print{html.bt-on #view-bitrix{position:static;overflow:visible;background:#fff}}"
   ].join("\n");
   document.head.appendChild(st);
@@ -114,14 +115,15 @@
     theme(get(localStorage, THEME) === "dark" ? "dark" : "light");
     }
     put(sessionStorage, OPEN, "1");
-    if (news.length) put(localStorage, SEEN, String(Math.max(+get(localStorage, SEEN), top_(news)))); // the list stays at the top until "Mark as seen"
+    if (news.length) put(localStorage, SEEN, String(Math.max(+get(localStorage, SEEN), top_(news))));
+    news = [];
     badge();
     draw();
     if (conn()) { if (!data || Date.now() - loadedAt > (get(localStorage, CAN) ? 1790000 : 60000)) load(); else look(); }
   }
   function close() {
     if (!on) return;
-    on = false; fresh = true; shut(); rest();
+    on = false; fresh = true; want = ""; shut(); rest();
     box.hidden = true;
     if (sdm) { tab.classList.remove("bg-emerald-50"); tab.removeAttribute("aria-current"); } else tab.setAttribute("aria-selected", "false");
     document.documentElement.classList.remove("bt-on");
@@ -137,7 +139,7 @@
     put(localStorage, THEME, t); theme(t);
   }, true);
 
-  // ---- New tasks: a number on the menu item or tab, a small message, and a list at the top of the page
+  // ---- New tasks: a number on the menu item or tab, and a small message
   var SEEN = KEY + "_seen", TOLD = KEY + "_told", CAN = KEY + "_news", ALERTS = KEY + "_alerts", news = [], note = null;
   var top_ = function (l) { return l.reduce(function (n, t) { return Math.max(n, +t.id || 0); }, 0); };
   var fresher = function (l) { var n = +get(localStorage, SEEN); return l.filter(function (t) { return +t.id > n; }); }; // every new task, whoever created it
@@ -156,7 +158,7 @@
     add.slice(0, MANY).reverse().forEach(function (t) {
       var by = [t.by && "Created by " + t.by, t.who && "for " + t.who, t.project].filter(Boolean).join(", "), e = document.createElement("div"); e.className = "bt-toast";
       e.innerHTML = "<b>New Bitrix task</b><p>" + esc(t.title) + "</p>" + (by ? "<small>" + esc(by) + "</small>" : "") + '<div><button type="button" class="go">View</button><button type="button">Close</button></div>';
-      var hide = function () { clearTimeout(w8); e.remove(); }, view_ = function () { hide(); open(); if (details && data) show(t.id, tab); }, w8 = setTimeout(hide, 30000);
+      var hide = function () { clearTimeout(w8); e.remove(); }, view_ = function () { hide(); want = t.id; open(); seek(); }, w8 = setTimeout(hide, 30000);
       e.lastChild.firstChild.addEventListener("click", view_); e.lastChild.lastChild.addEventListener("click", hide);
       note.insertBefore(e, note.firstChild);
       if (get(localStorage, ALERTS) && window.Notification && Notification.permission === "granted") try {
@@ -171,6 +173,9 @@
       note.appendChild(m);
     }
   }
+  // "View" opens the task as soon as the page has it, also when the tasks are still loading
+  var want = "";
+  function seek() { if (want && on && data && details && show(want, tab)) want = ""; }
   var signedIn = function () { var a = document.getElementById("app"); return sdm || !!a && !a.hidden; };
   // Every 2 minutes: new tasks, and changes to existing ones (completed, new deadline, another person), without a full read
   var lastLook = Date.now();
@@ -195,23 +200,20 @@
         if (fresh_.length) data = fresh_.concat(data);
         if (d.changed) { syncedAt = +when(d.at) || Date.now(); error = ""; if (on) bar(); }
       }
-      arrive(l, moved);
+      arrive(l, moved); seek();
     }).catch(function () {}); // quiet: it looks again in 2 minutes
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - lastLook > 120000) look(); });
   function arrive(l, redraw) {
     var f = fresher(l), ids = {}; news.forEach(function (t) { ids[t.id] = 1; });
     var more_ = f.filter(function (t) { return !ids[t.id]; });
-    news = more_.concat(news);
+    news = on ? [] : more_.concat(news);
     if (more_.length) told(more_);
     if (on) { put(localStorage, SEEN, String(Math.max(+get(localStorage, SEEN), top_(l)))); if (data && (redraw || more_.length) && body.querySelector(".bt-list")) fill(); }
     badge();
   }
-  function strip(e) {
-    var ask = window.Notification && Notification.permission !== "denied" && !(get(localStorage, ALERTS) && Notification.permission === "granted");
-    e.hidden = !news.length;
-    e.innerHTML = !news.length ? "" : '<div class="bt-head"><div><h3>' + (news.length === 1 ? "1 new task" : n0(news.length) + " new tasks") + ' since you last looked</h3></div><div class="bt-act2">' + (ask ? '<button type="button" class="bt-btn" data-do="alerts">Turn on computer alerts</button>' : "") + '<button type="button" class="bt-btn main" data-do="seen">Mark as seen</button></div></div><ul class="bt-need">' + news.slice(0, 50).map(function (t) { return '<li><div style="min-width:0">' + link(t) + '<div class="bt-note">' + esc([t.by && "Created by " + t.by, t.who && "for " + t.who, t.project].filter(Boolean).join(", ")) + '</div></div><span class="bt-tag s3">' + (t.made ? dmy(t.made) + ", " + hm(t.made) : "New") + "</span></li>"; }).join("") + "</ul>" + (news.length > 50 ? '<p class="bt-note">And ' + n0(news.length - 50) + " more in the task list below.</p>" : "");
-  }
+  // Offered in the header until this browser allows alerts outside the page
+  var canAsk = function () { return !!window.Notification && Notification.permission !== "denied" && !(get(localStorage, ALERTS) && Notification.permission === "granted"); };
 
   // ---- Reading tasks
   function load(after, fresh_) {
@@ -230,6 +232,7 @@
         clearTimeout(t); busy = false; if (after) after(!error);
         if (!error && data) { if (!get(localStorage, SEEN)) put(localStorage, SEEN, String(top_(data))); else arrive(data, false); }
         draw(true);
+        seek();
         if (!error) look(); // the shared copy can be up to 30 minutes old: bring in what changed since
       });
   }
@@ -256,7 +259,7 @@
   function bar() {
     var c = conn();
     act.innerHTML = !c ? '<span class="bt-pill wait">Not connected</span>' :
-      '<span class="bt-pill' + (busy ? " wait busy" : error ? " bad" : "") + '" role="status">' + (busy ? "Updating…" : error ? "Not updated" : syncedAt ? "Synced " + hm(new Date(syncedAt)) : "Connected") + '</span><button type="button" data-do="refresh"' + (busy ? " disabled" : "") + '>Refresh</button>' + (base ? '<a href="' + esc(base.replace(/task\/view\/$/, "")) + '" target="_blank" rel="noopener noreferrer">Open Bitrix</a>' : "") + '<button type="button" data-do="forget" title="Remove the saved link and code from this browser">Disconnect</button>';
+      '<span class="bt-pill' + (busy ? " wait busy" : error ? " bad" : "") + '" role="status">' + (busy ? "Updating…" : error ? "Not updated" : syncedAt ? "Synced " + hm(new Date(syncedAt)) : "Connected") + '</span><button type="button" data-do="refresh"' + (busy ? " disabled" : "") + '>Refresh</button>' + (canAsk() ? '<button type="button" data-do="alerts" title="Show new Bitrix tasks as computer alerts, even when you work in another window">Turn on alerts</button>' : "") + (base ? '<a href="' + esc(base.replace(/task\/view\/$/, "")) + '" target="_blank" rel="noopener noreferrer">Open Bitrix</a>' : "") + '<button type="button" data-do="forget" title="Remove the saved link and code from this browser">Disconnect</button>';
   }
   function form(msg) {
     body.innerHTML = '<form class="bt-card bt-form"><h3>Connect to Bitrix</h3><p class="bt-note" style="margin-top:4px">You need to do this only once on this browser. Your Bitrix link stays in your Google script and is never kept here.' + (sdm ? " Ask Dibin for the link and your own access code." : "") + '</p><label for="btUrl">Google script link</label><input id="btUrl" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><label for="btCode">Access code</label><input id="btCode" type="password" required autocomplete="off">' + (msg ? '<div class="bt-err" role="alert">' + esc(msg) + "</div>" : "") + '<button class="bt-btn main" type="submit">Connect</button></form>';
@@ -271,7 +274,7 @@
       return;
     }
     if (!body.querySelector(".bt-list")) {
-      body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><div><h2></h2><div class="bt-note"></div></div><div class="bt-act2"></div></div><div class="bt-card bt-fresh" hidden></div><div class="bt-stats"></div><div class="bt-card bt-att"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
+      body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><div><h2></h2><div class="bt-note"></div></div><div class="bt-act2"></div></div><div class="bt-stats"></div><div class="bt-card bt-att"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
         '<div class="bt-two"><div class="bt-card bt-months"></div><div class="bt-card bt-time"></div></div><div class="bt-card bt-pcard"></div><div class="bt-card bt-list"><h3>Tasks</h3><div class="bt-tools"><div class="bt-tabs" role="group" aria-label="Show"></div><input type="search" id="btFind" placeholder="Search task, person or project" aria-label="Search tasks"><select id="btRole" aria-label="My role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + "</option>"; }).join("") + '</select><select id="btProj" aria-label="Project"></select><select id="btWho" aria-label="Responsible person"></select><button type="button" class="bt-btn" data-do="clear">Reset</button></div><div class="bt-out"></div></div>';
     }
     fill(); enter();
@@ -377,7 +380,6 @@
     var top = Object.keys(g).sort(function (a, b) { return g[b] - g[a] || a.localeCompare(b); }).slice(0, 5);
     q(".bt-two .bt-card:last-child h3").textContent = byWho ? "Who has the most open tasks" : "Projects with the most open tasks";
     q(".bt-proj").innerHTML = top.length ? top.map(function (k) { return one(byWho ? "data-who" : "data-proj", k, k === NONE ? "No project" : k, g[k], g[top[0]], "pur", (byWho ? who : proj) === k); }).join("") : '<p class="bt-note">No open tasks here.</p>';
-    strip(q(".bt-fresh"));
     attention(q(".bt-att"), lt, op);
     months(q(".bt-months"), list);
     onTime(q(".bt-time"), list, timeBy === "who" ? sift(false, true) : rest, timeBy === "who" ? who : proj);
@@ -458,16 +460,28 @@
   }
   var linked = function (s) { return s.split(/(https?:\/\/[^\s<>"')]+)/).map(function (x, i) { return i % 2 ? '<a href="' + esc(x) + '" target="_blank" rel="noopener noreferrer">' + esc(x) + "</a>" : esc(x); }).join(""); };
   function shut() { if (!pane) return; pane.remove(); pane = null; if (came && came.isConnected) came.focus({ preventScroll: true }); came = null; }
+  function talk(l) {
+    if (l === undefined) return ""; // the Google script does not send comments yet
+    if (!l) return '<h3>Comments</h3><p class="bt-note">Comments could not be read. You can see them in Bitrix.</p>';
+    return "<h3>Comments" + (l.length ? " (" + n0(l.length) + ")" : "") + "</h3>" + (!l.length ? '<p class="bt-note">No comments yet.</p>' : l.map(function (c) {
+      var d = when(c.at);
+      return '<div class="bt-say2"><div><b>' + esc(c.by || "Bitrix") + '</b><span class="bt-note">' + (d ? dmy(d) + ", " + hm(d) : "") + "</span></div>" + (c.text ? "<p>" + linked(c.text) + "</p>" : "") + (c.files.length ? '<p class="bt-note">Attached: ' + esc(c.files.join(", ")) + ". Open in Bitrix to see " + (c.files.length === 1 ? "it" : "them") + "</p>" : "") + "</div>";
+    }).join(""));
+  }
   function describe(id) {
-    var out = function (h) { var e = pane && pane.getAttribute("data-id") === id && pane.querySelector(".bt-desc"); if (e) e.innerHTML = h; };
-    if (texts[id] !== undefined) return out(texts[id] ? linked(texts[id]) : '<span class="bt-note">This task has no description.</span>');
-    out('<span class="bt-note" role="status">Loading the description…</span>');
-    var c = conn(), fail = function (m) { out('<div class="bt-err" role="alert" style="margin:0;white-space:normal">' + esc(m) + '</div><button type="button" class="bt-btn" data-again style="margin-top:10px">Try again</button>'); };
+    var mine = function () { return pane && pane.getAttribute("data-id") === id; }, out = function (h, t) { if (!mine()) return; pane.querySelector(".bt-desc").innerHTML = h; pane.querySelector(".bt-talk").innerHTML = t || ""; };
+    var kept = texts[id], c = conn();
+    if (kept) out(kept.text ? linked(kept.text) : '<span class="bt-note">This task has no description.</span>', talk(kept.comments));
+    if (kept && Date.now() - kept.at < 60000) return;
+    if (!kept) out('<span class="bt-note" role="status">Loading the description and comments…</span>');
     if (!c) return shut();
+    var fail = function (m) { if (!kept) out('<div class="bt-err" role="alert" style="margin:0;white-space:normal">' + esc(m) + '</div><button type="button" class="bt-btn" data-again style="margin-top:10px">Try again</button>'); };
     var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 45000);
     fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code, task: id }), signal: stop ? stop.signal : undefined }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok || !d.task || String(d.task.id) !== id) throw { said: d && d.error };
-      texts[id] = plain(d.task.text, d.task.bb); describe(id);
+      var l = d.task.comments;
+      texts[id] = { at: Date.now(), text: plain(d.task.text, d.task.bb), comments: l && l.map(function (c) { return { by: c.by, at: c.at, text: plain(c.text, true), files: c.files || [] }; }) };
+      describe(id);
     }).catch(function (e) { fail((e && e.said) || "The description could not be loaded. You can still open the task in Bitrix."); }).then(function () { clearTimeout(t); });
   }
   function show(id, from) {
@@ -478,7 +492,7 @@
     var row = function (k, v) { return "<dt>" + k + "</dt><dd>" + v + "</dd>"; };
     pane.innerHTML = '<div class="bt-shade" data-shut></div><div class="bt-pane" role="dialog" aria-modal="true" aria-labelledby="btName"><div class="bt-ph"><div><h2 id="btName">' + esc(t.title) + "</h2><p>No. " + esc(t.id) + (t.high ? ", high priority" : "") + '</p></div><button type="button" data-shut>Close</button></div><div class="bt-pb"><dl>' +
       row("Status", '<span class="bt-tag s' + t.s + '">' + STATUS[t.s] + "</span>") + row("Deadline", dmy(t.dl) + (late(t) ? ' <span class="bt-tag late">' + ago(t.dl) + "</span>" : "")) + row("Responsible", esc(t.who || "–")) + row("Created by", esc(t.by || "–")) + row("Project", esc(t.project || "–")) + row("Created", dmy(t.made)) + (t.s === 5 ? row("Completed", dmy(t.closed)) : "") +
-      '</dl><h3>Description</h3><div class="bt-desc"></div></div>' + (base ? '<div class="bt-pf"><a href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer">Open in Bitrix</a></div>' : "") + "</div>";
+      '</dl><h3>Description</h3><div class="bt-desc"></div><div class="bt-talk"></div></div>' + (base ? '<div class="bt-pf"><a href="' + esc(base + encodeURIComponent(t.id) + "/") + '" target="_blank" rel="noopener noreferrer">Open in Bitrix</a></div>' : "") + "</div>";
     box.appendChild(pane);
     pane.querySelector("button[data-shut]").focus({ preventScroll: true });
     describe(id);
@@ -529,8 +543,7 @@
     var a = t.getAttribute("data-do"), jump = t.classList.contains("bt-stat") || t.classList.contains("bt-bar") || t.classList.contains("bt-p") || t.hasAttribute("data-jump");
     if (a === "refresh") return load(null, true);
     if (a === "forget") { if (window.confirm("Disconnect Bitrix on this browser? You will need the Google script link and access code to connect again.")) { shut(); [KEY, SEEN, TOLD, CAN].forEach(function (k) { put(localStorage, k, ""); }); news = []; badge(); data = null; texts = {}; base = ""; syncedAt = loadedAt = 0; error = ""; draw(); } return; }
-    if (a === "seen") { news = []; badge(); return fill(); }
-    if (a === "alerts") { Notification.requestPermission().then(function (p) { put(localStorage, ALERTS, p === "granted" ? "1" : ""); fill(); }); return; }
+    if (a === "alerts") { Notification.requestPermission().then(function (p) { put(localStorage, ALERTS, p === "granted" ? "1" : ""); bar(); }); return; }
     if (a === "alltime") { allTime = !allTime; return fill(); }
     if (a === "choose") return choose(t);
     if (a === "everything") return follow([]);

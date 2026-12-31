@@ -318,7 +318,7 @@
         // New SDM look and layout, shared with the workspace (see loadSdmLook in exec-overrides.js).
         const lookScript = '<script src=' + JSON.stringify(new URL('../sdm-look.js?v=4', window.location.href).href) + '><\/script>' +
           // Bitrix Tasks tab, the same page as in the workspace
-          '<script src=' + JSON.stringify(new URL('../bitrix-tasks.js?v=12', window.location.href).href) + '><\/script>';
+          '<script src=' + JSON.stringify(new URL('../bitrix-tasks.js?v=13', window.location.href).href) + '><\/script>';
         let out = rawHtml;
         if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, hideOldGateStyle + '</head>');
         else out = hideOldGateStyle + out;
