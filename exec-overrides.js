@@ -1924,6 +1924,13 @@
   }
 
   buildLeftPanel();
+  // Tidier Executive Overview
+  if (document.getElementById("view-exec") && !document.getElementById("exec-tidy-js")) {
+    var tidyJs = document.createElement("script");
+    tidyJs.id = "exec-tidy-js";
+    tidyJs.src = "exec-tidy.js?v=1";
+    document.head.appendChild(tidyJs);
+  }
   // Bitrix Tasks page and its menu item (view only)
   if (document.querySelector("#app .seg") && !document.getElementById("bitrix-tasks-js")) {
     var bitrixJs = document.createElement("script");
