@@ -1293,7 +1293,19 @@
       "#page-analytics .analytics-bar-fill{display:block;background:linear-gradient(90deg,#7c5cff,#2b9be6)!important}",
       "@media(prefers-reduced-motion:no-preference){#ta-root.ta-in .ta-plot .ta-bar{animation:taUp .75s cubic-bezier(.22,.9,.3,1) backwards;animation-delay:calc(var(--n)*28ms)}#ta-root.ta-in .ta-curve{animation:taDraw 1.2s ease .35s backwards}#ta-root.ta-in .ta-w u{animation:taPop .3s ease backwards;animation-delay:calc(var(--n)*50ms + 400ms)}#ta-root.ta-in .ta-ring .b{animation:taRing 1.1s ease backwards}}",
       "@keyframes taUp{from{height:0}}@keyframes taDraw{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px 0 -20px 0)}}@keyframes taPop{from{transform:scale(0)}}@keyframes taRing{from{stroke-dashoffset:290}}",
-      "@media(prefers-reduced-motion:reduce){#ta-root *{transition:none!important}}"
+      "@media(prefers-reduced-motion:reduce){#ta-root *{transition:none!important}}",
+      // Boxes that open their list of tasks, and the list itself
+      "#ta-root .tt td.pick{padding:0}#ta-root .tt .tb{display:block;width:100%;min-width:0;padding:7px 10px;text-align:center;white-space:nowrap;font-weight:400;line-height:1.35}#ta-root .tt .who .tb{text-align:left}#ta-root .tt .tb:hover{color:inherit;text-decoration:none;box-shadow:inset 0 0 0 2px var(--k)}#ta-root .tt .tb:hover small{color:var(--k);text-decoration:underline;text-underline-offset:2px}#ta-root .tt .tb:focus-visible{outline-offset:-2px}",
+      "#ta-fly{--c:#fff;--e:#e6e0f0;--i:#1c1830;--m:#5d5a72;--s:#f3f0fa;--k:#5b3fd6;position:fixed;inset:0;z-index:9000;color:var(--i);font:400 14px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}html[data-glass=dark] #ta-fly{--c:#171c29;--e:#2b3246;--i:#f3f4fb;--m:#aab3c9;--s:#222a3c;--k:#b9a8ff;color-scheme:dark}#ta-fly *{box-sizing:border-box;letter-spacing:normal}",
+      "#ta-fly .fs{position:absolute;inset:0;background:rgba(24,14,42,.45)}#ta-fly .fp{position:absolute;top:0;right:0;bottom:0;display:flex;flex-direction:column;width:min(620px,100%);background:var(--c);box-shadow:-18px 0 50px rgba(20,10,45,.28)}",
+      "#ta-fly .fh{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 20px;background:linear-gradient(100deg,#271538,#41215e);color:#fff}#ta-fly .fh h2{margin:0;font:700 18px/1.3 inherit;font-family:inherit;color:#fff;text-transform:none}#ta-fly .fh p{margin:3px 0 0;font-size:13.5px;color:#dccfec}",
+      "#ta-fly button,#ta-fly :is(input,select){min-height:38px;padding:0 13px;border:1px solid var(--e);border-radius:10px;background:var(--c);color:var(--i);font:600 13px/1.3 inherit;font-family:inherit}#ta-fly button{cursor:pointer}#ta-fly button:hover{border-color:var(--k)}#ta-fly .fh button{flex:none;border-color:#6d5488;background:#4a2f66;color:#fff}#ta-fly :is(button,input,select,summary):focus-visible{outline:2px solid #7c5cff;outline-offset:2px}",
+      "#ta-fly .ft{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid var(--e)}#ta-fly .ft input{flex:1 1 170px;min-width:0;font-weight:400}#ta-fly .fb{flex:1;overflow:auto;padding:4px 20px 22px}#ta-fly .fn{margin:10px 0 4px;font-size:13px;color:var(--m)}#ta-fly .fb>button{margin-top:14px}",
+      "#ta-fly details{border-bottom:1px solid var(--e)}#ta-fly summary{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;cursor:pointer;list-style:none}#ta-fly summary::-webkit-details-marker{display:none}#ta-fly summary:hover .fx{color:var(--k)}#ta-fly summary>b{font-size:14.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#ta-fly .fx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:600;overflow-wrap:anywhere}#ta-fly details[open] .fx{display:block;white-space:pre-line}#ta-fly .fm{margin-top:2px;font-size:12.5px;color:var(--m)}",
+      "#ta-fly .fg{padding:3px 9px;border-radius:99px;background:#fff0d2;color:#8a5200;font-size:12px;font-weight:650;white-space:nowrap}#ta-fly .fg.d{background:#d9f5ec;color:#0a6a5b}#ta-fly .fg.p{background:#e9e2ff;color:#4a31b8}html[data-glass=dark] #ta-fly .fg{background:#3b2e14;color:#ffc861}html[data-glass=dark] #ta-fly .fg.d{background:#12392f;color:#5fe0c6}html[data-glass=dark] #ta-fly .fg.p{background:#2c2352;color:#c9bcff}",
+      "#ta-fly dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:5px 12px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--s);font-size:13px}#ta-fly dt{color:var(--m)}#ta-fly dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}",
+      "@media(max-width:520px){#ta-fly :is(.fh,.ft,.fb){padding-left:14px;padding-right:14px}#ta-fly summary{grid-template-columns:82px minmax(0,1fr)}#ta-fly .fg{grid-column:2;justify-self:start}}",
+      "@media(prefers-reduced-motion:no-preference){@keyframes taFly{from{transform:translateX(40px);opacity:0}}@keyframes taShade{from{opacity:0}}#ta-fly .fp{animation:taFly .24s cubic-bezier(.2,.8,.2,1)}#ta-fly .fs{animation:taShade .2s ease}}"
     ].join("\n");
     doc.head.appendChild(st);
 
@@ -1527,7 +1539,7 @@
       ["Reports and dashboards", /\b(reports?|dashboards?|analytics|usage)\b/],
       ["New requirements", /\b(requirements?|features?|custom\w*|enhancements?|change requests?)\b/],
       ["Issues and questions", /\b(issues?|errors?|bugs?|not working|problems?|quer(y|ies)|clarif\w*|doubts?|support\w*)\b/]
-    ], OTHER = "Other tasks", NOCAT = "No category", kind = "", typeOpen = "", typeAll = false, kindOf = {};
+    ], OTHER = "Other tasks", NOCAT = "No category", kind = "", typeOpen = "", typeAll = false, kindOf = {}, groups = {};
     function wordKind(t) {
       var text = String(t.task || "").toLowerCase(), sc = String(t.school || "").trim().toLowerCase(), key = sc + "|" + text;
       if (kindOf[key]) return kindOf[key];
@@ -1552,11 +1564,13 @@
         .sort(function (a, b) { return a.rest - b.rest || b.n - a.n || a.label.localeCompare(b.label); }), timed = list.reduce(function (n, g) { return n + g.n; }, 0);
       if (csm) list = list.filter(function (g) { return g.by[csm]; });
       var real = list.filter(function (g) { return !g.rest; }), rest = list.filter(function (g) { return g.rest; })[0], shown = typeAll || real.length <= 10 ? list : real.slice(0, 10).concat(rest || []);
+      groups = G;
+      var pickBtn = function (g, name, inner) { return '<button type="button" class="tb" data-list="' + esc(g.k) + '" data-who="' + esc(name) + '" aria-haspopup="dialog">' + inner + "</button>"; };
       var MINN = 3, cell = function (g, r) {
         var c = g.by[r.name];
         if (!c) return '<td class="nil">–</td>';
         var a = c.min / c.n, x = a / (g.avg || 1), cl = c.n < MINN || g.rest ? "few" : x >= 1.5 ? "hi2" : x >= 1.2 ? "hi" : x <= 0.8 ? "lo" : "";
-        return '<td class="' + cl + '" title="' + esc(r.name + ", " + g.label + ": " + n0(a) + " min on average, " + plural(c.n, "task") + ". Team: " + n0(g.avg) + " min") + '"><b>' + n0(a) + " min</b><small>" + plural(c.n, "task") + "</small></td>";
+        return '<td class="pick ' + cl + '" title="' + esc(r.name + ", " + g.label + ": " + n0(a) + " min on average, " + plural(c.n, "task") + ". Team: " + n0(g.avg) + " min. Select to see the tasks") + '">' + pickBtn(g, r.name, "<b>" + n0(a) + " min</b><small>" + plural(c.n, "task") + "</small>") + "</td>";
       };
       // Who takes the most and the least time for each type: at least 3 timed tasks each, so one odd task cannot decide it
       list.forEach(function (g) {
@@ -1570,7 +1584,7 @@
       real.forEach(function (g) { rows.forEach(function (r) { var c = g.by[r.name]; if (!c || c.n < 5 || g.n - c.n < 5) return; var a = c.min / c.n, o = (g.min - c.min) / (g.n - c.n), extra = (a - o) * c.n; if (a >= o * 1.2 && a - o >= 5) gaps.push([extra, r.name, g.label, a, o, c.n]); }); });
       gaps.sort(function (a, b) { return b[0] - a[0]; });
       var long = real.filter(function (g) { return g.n >= 10; }).sort(function (a, b) { return b.avg - a.avg; })[0];
-      var h = '<div class="ta-top" style="margin-bottom:6px"><div><h3>Average time for similar tasks' + (csm ? ": " + esc(csm) : " by CSM") + '</h3><div class="ta-note">' + (!timed ? "No timed tasks in this view." : (long ? esc(long.label) + " take the longest, " + n0(long.avg) + " min on average. " : "") + "Select a type of task for details.") + '</div></div><div class="ta-tabs" role="group" aria-label="Group similar tasks by">' +
+      var h = '<div class="ta-top" style="margin-bottom:6px"><div><h3>Average time for similar tasks' + (csm ? ": " + esc(csm) : " by CSM") + '</h3><div class="ta-note">' + (!timed ? "No timed tasks in this view." : (long ? esc(long.label) + " take the longest, " + n0(long.avg) + " min on average. " : "") + "Select any box to see its tasks, or a type of task to compare the CSMs.") + '</div></div><div class="ta-tabs" role="group" aria-label="Group similar tasks by">' +
         [["word", "Task description"], ["cat", "Category"]].map(function (b) { return '<button type="button" data-kind="' + b[0] + '" aria-pressed="' + (how === b[0]) + '">' + b[1] + "</button>"; }).join("") + "</div></div>";
       if (timed) {
         var cards = [], card = function (cl, t, o) { var d = Math.round((o.x - 1) * 100); return '<div class="' + cl + '"><em>' + t + "</em><b>" + esc(o.name) + '</b><span class="ta-note">' + (d ? Math.abs(d) + "% " + (d > 0 ? "more" : "less") + " time than the team" : "Same time as the team") + " on similar tasks. " + n0(o.min / o.n) + " min average, " + plural(o.n, "task") + ".</span></div>"; };
@@ -1589,13 +1603,13 @@
         }
         h += '<div class="ta-key" style="margin-top:14px"><span><i style="background:#8edcc2"></i>20% or more faster than the team</span><span><i style="background:#ffc27a"></i>20% or more slower</span><span><i style="background:#ff9d8a"></i>50% or more slower</span><span>No colour: close to the team, or fewer than 3 tasks</span></div>';
         h += '<div class="tt-wrap"><table class="tt"><thead><tr><th>Type of task</th><th>Team</th><th>Highest</th><th>Lowest</th>' + rows.map(function (r) { return "<th>" + esc(r.name) + "</th>"; }).join("") + "</tr></thead><tbody>" + shown.map(function (g) {
-          return '<tr><td><button type="button" data-type="' + esc(g.k) + '" aria-expanded="' + (typeOpen === g.k) + '">' + esc(g.label) + '</button></td><td class="all"><b>' + n0(g.avg) + " min</b><small>" + plural(g.n, "task") + "</small></td>" + [g.hi, g.lo].map(function (x) { return x ? '<td class="who"><b>' + esc(x.name) + "</b><small>" + n0(x.a) + " min</small></td>" : '<td class="nil">–</td>'; }).join("") + rows.map(function (r) { return cell(g, r); }).join("") + "</tr>";
+          return '<tr><td><button type="button" data-type="' + esc(g.k) + '" aria-expanded="' + (typeOpen === g.k) + '">' + esc(g.label) + '</button></td><td class="all pick">' + pickBtn(g, "", "<b>" + n0(g.avg) + " min</b><small>" + plural(g.n, "task") + "</small>") + "</td>" + [g.hi, g.lo].map(function (x) { return x ? '<td class="who pick">' + pickBtn(g, x.name, "<b>" + esc(x.name) + "</b><small>" + n0(x.a) + " min</small>") + "</td>" : '<td class="nil">–</td>'; }).join("") + rows.map(function (r) { return cell(g, r); }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
         if (real.length > 10) h += '<button type="button" class="ta-btn" data-types style="margin-top:12px">' + (typeAll ? "Show the 10 most common" : "Show all " + real.length + " types") + "</button>";
         var g = shown.filter(function (x) { return x.k === typeOpen; })[0];
         if (g) {
           var who = D.rows.filter(function (r) { return g.by[r.name]; }).map(function (r) { var c = g.by[r.name]; return [r.name, c.min / c.n, c.n]; }).sort(function (a, b) { return b[1] - a[1]; }), max = Math.max(who[0][1], g.avg) || 1, one = function (n, a, c, col) { return '<div class="tt-b"><span>' + esc(n) + '</span><i class="' + col + '" style="width:' + (a / max * 100).toFixed(1) + '%"></i><span><b class="ta-val">' + n0(a) + ' min</b> <span class="ta-note">' + plural(c, "task") + "</span></span></div>"; };
-          h += '<div class="tt-det"><div><h4>' + esc(g.label) + ": average time, longest first</h4>" + one("Team", g.avg, g.n, "grey") + who.map(function (w) { return one(w[0], w[1], w[2], "go"); }).join("") + "</div><div><h4>Tasks that took the longest" + (csm ? " for " + esc(csm) : "") + '</h4><ul class="tt-ex">' + g.list.filter(function (x) { return !csm || x[2] === csm; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 5).map(function (x) { var d = String(x[1].task || "No description"); return "<li><b>" + hm(x[0]) + "</b> " + esc(d.length > 110 ? d.slice(0, 110) + "…" : d) + '<div class="ta-note">' + esc([x[2], x[1].school, isDate(x[1].date) ? dm(x[1].date) : ""].filter(Boolean).join(", ")) + "</div></li>"; }).join("") + "</ul></div></div>";
+          h += '<div class="tt-det"><div><h4>' + esc(g.label) + ": average time, longest first</h4>" + one("Team", g.avg, g.n, "grey") + who.map(function (w) { return one(w[0], w[1], w[2], "go"); }).join("") + "</div><div><h4>Tasks that took the longest" + (csm ? " for " + esc(csm) : "") + '</h4><ul class="tt-ex">' + g.list.filter(function (x) { return !csm || x[2] === csm; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 5).map(function (x) { var d = String(x[1].task || "No description"); return "<li><b>" + hm(x[0]) + "</b> " + esc(d.length > 110 ? d.slice(0, 110) + "…" : d) + '<div class="ta-note">' + esc([x[2], x[1].school, isDate(x[1].date) ? dm(x[1].date) : ""].filter(Boolean).join(", ")) + "</div></li>"; }).join("") + '</ul><button type="button" class="ta-btn" style="margin-top:10px" data-list="' + esc(g.k) + '" data-who="' + esc(csm || "") + '" aria-haspopup="dialog">' + "See all " + plural(csm ? g.by[csm].n : g.n, "task") + "</button></div></div>";
         }
         var notes = [];
         if (rest && !csm) notes.push(pctOf(rest.n, timed) + " of timed tasks are in “" + rest.label + "”" + (rest.label === NOCAT ? " because the Category box is empty." : " because the description did not match a known type."));
@@ -1607,6 +1621,51 @@
       box.__h = h; box.innerHTML = h;
       if (x && box.querySelector(".tt-wrap")) box.querySelector(".tt-wrap").scrollLeft = x;
       if (fk) { var again = [].filter.call(box.querySelectorAll("[" + fk + "]"), function (e) { return e.getAttribute(fk) === fv; })[0]; if (again) again.focus({ preventScroll: true }); }
+    }
+    // The tasks behind one box: read only, longest first
+    function showTasks(k, name) {
+      var g = groups[k];
+      if (!g) return;
+      shutTasks();
+      var STEP = 60, count = STEP, all = g.list.filter(function (x) { return !name || x[2] === name; }), total = all.reduce(function (n, x) { return n + x[0]; }, 0), names = Object.keys(g.by).sort();
+      var f = doc.createElement("div"); f.id = "ta-fly"; f.__k = [k, name];
+      f.innerHTML = '<div class="fs" data-shut></div><div class="fp" role="dialog" aria-modal="true" aria-labelledby="taFlyName"><div class="fh"><div><h2 id="taFlyName">' + esc(g.label) + (name ? ": " + esc(name) : "") + "</h2><p>" + plural(all.length, "task") + ", " + n0(total / (all.length || 1)) + " min on average" + (name ? ". Team average " + n0(g.avg) + " min" : "") + '</p></div><button type="button" data-shut>Close</button></div><div class="ft"><input type="search" placeholder="Find a task or school" aria-label="Find a task or school">' +
+        (name || names.length < 2 ? "" : '<select class="fw" aria-label="CSM"><option value="">All CSMs</option>' + names.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("") + "</select>") +
+        '<select class="fo" aria-label="Order"><option value="long">Longest first</option><option value="short">Shortest first</option><option value="new">Newest first</option></select></div><div class="fb"></div></div>';
+      doc.body.appendChild(f);
+      var body = f.querySelector(".fb"), find = f.querySelector("input"), who = f.querySelector(".fw"), order = f.querySelector(".fo");
+      var paint = function () {
+        var s = find.value.trim().toLowerCase(), w = who ? who.value : "", o = order.value;
+        var l = all.filter(function (x) { return (!w || x[2] === w) && (!s || [x[1].task, x[1].school, x[1].ticket, x[1].remarks, x[1].category, x[2]].join(" ").toLowerCase().indexOf(s) >= 0); })
+          .sort(function (a, b) { return o === "new" ? String(b[1].date || "").localeCompare(String(a[1].date || "")) || b[0] - a[0] : (o === "short" ? a[0] - b[0] : b[0] - a[0]) || String(b[1].date || "").localeCompare(String(a[1].date || "")); });
+        var sum_ = l.reduce(function (n, x) { return n + x[0]; }, 0);
+        body.innerHTML = '<div class="fn" aria-live="polite">' + (l.length ? (l.length > count ? "Showing " + n0(count) + " of " + plural(l.length, "task") : plural(l.length, "task")) + ", " + hm(sum_) + " in total. Select a task for more details." : "No tasks match.") + "</div>" + l.slice(0, count).map(function (x) {
+          var t = x[1], st = t.status || "Pending", row = function (a, b) { b = String(b == null ? "" : b).trim(); return b ? "<dt>" + a + "</dt><dd>" + esc(b) + "</dd>" : ""; };
+          return "<details><summary><b>" + hm(x[0]) + '</b><div><div class="fx">' + esc(String(t.task || "").trim() || "No description") + '</div><div class="fm">' + esc([name ? "" : x[2], String(t.school || "").trim(), isDate(t.date) ? dmy(t.date) : ""].filter(Boolean).join(", ")) + '</div></div><span class="fg' + (st === "Completed" ? " d" : st === "In Progress" ? " p" : "") + '">' + esc(st) + "</span></summary><dl>" +
+            row("CSM", x[2]) + row("School", t.school) + row("Date", isDate(t.date) ? dmy(t.date) : t.date) + row("Time", hm(x[0])) + row("Priority", t.priority) + row("Category", t.category) + row("Ticket", t.ticket) + row("Support for", t.supportFor) + row("Follow-up", isDate(t.followUp) ? dmy(t.followUp) : t.followUp) + row("Remarks", t.remarks) + "</dl></details>";
+        }).join("") + (l.length > count ? '<button type="button" data-more>Show ' + n0(Math.min(STEP, l.length - count)) + " more</button>" : "");
+      };
+      [find, who, order].forEach(function (e) { if (e) e.addEventListener(e === find ? "input" : "change", function () { count = STEP; paint(); body.scrollTop = 0; }); });
+      f.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-shut],[data-more]");
+        if (!b) return;
+        if (b.hasAttribute("data-shut")) return shutTasks(true);
+        var y = body.scrollTop; count += STEP; paint(); body.scrollTop = y;
+      });
+      f.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { e.stopPropagation(); return shutTasks(true); }
+        if (e.key !== "Tab") return;
+        var z = f.querySelectorAll("button,input,select,summary"), a = doc.activeElement;
+        if (e.shiftKey && a === z[0]) { e.preventDefault(); z[z.length - 1].focus(); } else if (!e.shiftKey && a === z[z.length - 1]) { e.preventDefault(); z[0].focus(); }
+      });
+      paint();
+      f.querySelector(".fh button").focus({ preventScroll: true });
+    }
+    function shutTasks(back) {
+      var f = doc.getElementById("ta-fly");
+      if (!f) return;
+      var k = f.__k; f.remove();
+      if (back) { var b = [].filter.call(root.querySelectorAll("[data-list]"), function (e) { return e.getAttribute("data-list") === k[0] && e.getAttribute("data-who") === k[1]; })[0]; if (b) b.focus({ preventScroll: true }); }
     }
     function pctOf(a, b) { return (b ? a / b * 100 : 0).toFixed(2) + "%"; }
 
@@ -1667,7 +1726,8 @@
     root.addEventListener("click", function (e) {
       var t = e.target.closest("button");
       if (!t || !last) return;
-      if (t.hasAttribute("data-kind")) { kind = t.getAttribute("data-kind"); typeOpen = ""; drawTypes(last, filterCsm); }
+      if (t.hasAttribute("data-list")) showTasks(t.getAttribute("data-list"), t.getAttribute("data-who"));
+      else if (t.hasAttribute("data-kind")) { kind = t.getAttribute("data-kind"); typeOpen = ""; drawTypes(last, filterCsm); }
       else if (t.hasAttribute("data-type")) { var ty = t.getAttribute("data-type"); typeOpen = typeOpen === ty ? "" : ty; drawTypes(last, filterCsm); var det = q(".tt-det"); if (det) det.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       else if (t.hasAttribute("data-types")) { typeAll = !typeAll; drawTypes(last, filterCsm); }
       else if (t.hasAttribute("data-by")) { by = t.getAttribute("data-by"); drawRank(last); }
@@ -1686,7 +1746,7 @@
     });
     // The app redraws this box on every refresh and filter change
     new win.MutationObserver(later).observe(doc.getElementById("backlogAging"), { childList: true });
-    new win.MutationObserver(function () { if (!page.hidden) enter(); }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
+    new win.MutationObserver(function () { if (!page.hidden) enter(); else shutTasks(); }).observe(page, { attributes: true, attributeFilter: ["hidden"] });
     if (!page.hidden) enter();
   }
   function applyTaskAnalytics() {
