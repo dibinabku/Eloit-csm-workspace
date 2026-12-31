@@ -117,7 +117,7 @@
     if (news.length) put(localStorage, SEEN, String(Math.max(+get(localStorage, SEEN), top_(news)))); // the list stays at the top until "Mark as seen"
     badge();
     draw();
-    if (conn() && Date.now() - loadedAt > 60000) load();
+    if (conn()) { if (!data || Date.now() - loadedAt > (get(localStorage, CAN) ? 1790000 : 60000)) load(); else look(); }
   }
   function close() {
     if (!on) return;
@@ -172,16 +172,33 @@
     }
   }
   var signedIn = function () { var a = document.getElementById("app"); return sdm || !!a && !a.hidden; };
+  // Every 2 minutes: new tasks, and changes to existing ones (completed, new deadline, another person), without a full read
+  var lastLook = Date.now();
   function look() {
     var c = conn();
     if (!c || !get(localStorage, CAN) || !get(localStorage, SEEN) || busy || !signedIn()) return;
+    if (data && Date.now() - lastLook > 5400000) { lastLook = Date.now(); return load(); } // the computer was asleep for long: read everything again
     fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code, newest: true }) }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok || !d.newest || !signedIn()) return;
-      var l = d.newest.map(tidy), have = {};
-      if (data) { data.forEach(function (t) { have[t.id] = 1; }); var add = l.filter(function (t) { return !have[t.id]; }); if (add.length) { data = add.concat(data); } }
-      arrive(l, !!(add && add.length));
+      lastLook = Date.now();
+      var l = d.newest.map(tidy), moved = false;
+      if (data && !busy) {
+        var at = {}, fresh_ = [];
+        data.forEach(function (t, i) { at[t.id] = i; });
+        var late_ = {}, ch = (d.changed || []).map(tidy);
+        ch.forEach(function (t) { late_[t.id] = 1; });
+        l.filter(function (t) { return !late_[t.id]; }).concat(ch).forEach(function (t) { // the changed list wins
+          var i = at[t.id];
+          if (i === undefined) { at[t.id] = -1; fresh_.push(t); moved = true; }
+          else if (i >= 0 && JSON.stringify(data[i]) !== JSON.stringify(t)) { data[i] = t; delete texts[t.id]; moved = true; }
+        });
+        if (fresh_.length) data = fresh_.concat(data);
+        if (d.changed) { syncedAt = +when(d.at) || Date.now(); error = ""; if (on) bar(); }
+      }
+      arrive(l, moved);
     }).catch(function () {}); // quiet: it looks again in 2 minutes
   }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - lastLook > 120000) look(); });
   function arrive(l, redraw) {
     var f = fresher(l), ids = {}; news.forEach(function (t) { ids[t.id] = 1; });
     var more_ = f.filter(function (t) { return !ids[t.id]; });
@@ -213,6 +230,7 @@
         clearTimeout(t); busy = false; if (after) after(!error);
         if (!error && data) { if (!get(localStorage, SEEN)) put(localStorage, SEEN, String(top_(data))); else arrive(data, false); }
         draw(true);
+        if (!error) look(); // the shared copy can be up to 30 minutes old: bring in what changed since
       });
   }
   var when = function (v) { var d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; };
@@ -546,8 +564,8 @@
     draw();
     load(function (ok) { if (!ok) { var m = error; put(localStorage, KEY, ""); error = ""; form(m); } });
   });
-  // New tasks every 5 minutes while the page is open, or every 30 minutes when a full read takes over 30 seconds
-  timer = setInterval(function () { if (on && !document.hidden && conn() && (took < 30000 || Date.now() - loadedAt > 1790000)) load(); }, 300000);
+  // The 2-minute look keeps the page current. A full read every 30 minutes also drops deleted tasks
+  timer = setInterval(function () { if (on && !document.hidden && conn() && Date.now() - loadedAt > (get(localStorage, CAN) ? 1790000 : 290000)) load(); }, 300000);
   setTimeout(look, 6000); setInterval(look, 120000); // every 2 minutes, whichever page is open
   if (sdm) { if (get(sessionStorage, OPEN)) open(); }
   else if (get(sessionStorage, OPEN)) { var app = document.getElementById("app"), tries = 0, wait = setInterval(function () { if (app.hidden && ++tries < 40) return; clearInterval(wait); if (!app.hidden) open(); }, 250); }
