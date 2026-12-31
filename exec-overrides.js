@@ -1518,9 +1518,10 @@
 
     // ---- Average time for tasks of a similar kind, for each CSM
     // Groups by the words in the task description (first match wins), or by the Category box.
+    // RC = report card, HY = half yearly, consolidate = consolidated mark list (told by the user)
     var KINDS = [
       ["Training and demos", /\b(train(ing|ings|ed)?|demos?|demonstration|walk ?through|orientation|onboard\w*)\b/],
-      ["Exams and report cards", /\b(exam\w*|report ?cards?|progress ?(cards?|reports?)|hpc|marks?|mark ?(sheet|list|entry)\w*|grade ?(cards?|books?|sheets?|entry|scales?)|gradebook|slip ?tests?|question ?(banks?|papers?)|results?|assessments?|hall ?tickets?|co-?scholastic)\b/],
+      ["Exams and report cards", /\b(exam\w*|report ?cards?|r\.?c\.?s?|hy|half[ -]?yearly|progress ?(cards?|reports?)|hpc|marks?|mark ?(sheet|list|entry)\w*|grade ?(cards?|books?|sheets?|entry|scales?)|gradebook|slip ?tests?|question ?(banks?|papers?)|results?|assessments?|hall ?tickets?|co-?scholastic)\b|^(?![\s\S]*\b(?:fees?|payments?|receipts?|dues?|ledgers?|attend\w*|leaves?|payroll|salar\w*|admissions?)\b)[\s\S]*\bconsolidat\w*/],
       ["Fees and payments", /\b(fees?|payments?|receipts?|invoices?|concessions?|refunds?|challans?|ledgers?|gateway|razorpay|dues?|scholarships?)\b/],
       ["Attendance and leave", /\b(attend\w*|bio-?metrics?|leaves?|absent\w*|punch\w*|rfid)\b/],
       ["Timetable and lessons", /\b(time ?tables?|substitut\w*|lessons?|syllabus)\b/],
