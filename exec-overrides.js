@@ -1935,7 +1935,7 @@
   if (document.querySelector("#app .seg") && !document.getElementById("bitrix-tasks-js")) {
     var bitrixJs = document.createElement("script");
     bitrixJs.id = "bitrix-tasks-js";
-    bitrixJs.src = "bitrix-tasks.js?v=8";
+    bitrixJs.src = "bitrix-tasks.js?v=9";
     document.head.appendChild(bitrixJs);
   }
   applyLogo();
