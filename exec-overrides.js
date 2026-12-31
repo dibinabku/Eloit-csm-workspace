@@ -601,7 +601,7 @@
     if (win.__sdmLookAt && Date.now() - win.__sdmLookAt < 15000) return;
     win.__sdmLookAt = Date.now();
     var sc = doc.createElement("script");
-    sc.src = new URL("sdm-look.js?v=4", location.href).href;
+    sc.src = new URL("sdm-look.js?v=5", location.href).href;
     sc.onerror = function () { sc.remove(); };
     doc.body.appendChild(sc);
   }
@@ -1928,7 +1928,7 @@
   if (document.getElementById("view-exec") && !document.getElementById("exec-tidy-js")) {
     var tidyJs = document.createElement("script");
     tidyJs.id = "exec-tidy-js";
-    tidyJs.src = "exec-tidy.js?v=1";
+    tidyJs.src = "exec-tidy.js?v=2";
     document.head.appendChild(tidyJs);
   }
   // Bitrix Tasks page and its menu item (view only)

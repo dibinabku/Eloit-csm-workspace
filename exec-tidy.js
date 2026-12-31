@@ -220,6 +220,31 @@ html[data-glass=dark] #view-exec{--xm:#aab3c9;--xe:#2b3246;--xc:#171c29;--xi:#f3
     if (badge) { set(badge, (d > 0 ? "▲ " : d < 0 ? "▼ " : "") + clock(Math.abs(d))); badge.className = "xv-b " + (d > 0 ? "xv-b-ok" : d < 0 ? "xv-b-warn" : ""); }
   }
 
+  // ---- SDM daily effort. The page divides everyone's time by the number of dates, so two people look like one very long day.
+  // Here each person's own logged days are counted. If the tasks do not match the card, the page's own figure stays.
+  function effort() {
+    var host = q("#dashboard-kpi-cards"), b = host && q(".xv-card>h3 [data-go=sdm]", host), all;
+    if (!b) return;
+    var f = figures(b.closest(".xv-card")), a = f["avg daily effort"], per = f["avg per task"], c = f["task closure"], m = c && c[1].replace(/,/g, "").match(/of (\d+)/);
+    if (!a || !m) return;
+    try { all = document.getElementById("frame-sdm").contentWindow.__getSdmState().tasks || []; } catch (e) { return; }
+    var from = (q("#xvFrom") || {}).value || "", to = (q("#xvTo") || {}).value || "", days = {}, people = {}, sum = 0, n = 0;
+    var day = function (t) { return String(t && t.date || "").slice(0, 10); };
+    all = all.filter(function (t) { var d = day(t); return (!from && !to) || (d && (!from || d >= from) && (!to || d <= to)); });
+    if (all.length !== +m[1]) return;
+    all.forEach(function (t) {
+      var who = String(t.name || "").trim().toLowerCase().replace(/\./g, "").split(/\s+/)[0], d = day(t);
+      if (!who || !d) return;
+      people[who] = 1; days[who + "|" + d] = 1; sum += minutes(t.timeSpent); n++;
+    });
+    var k = Object.keys(days).length, p = Object.keys(people).length, avg = k ? Math.round(sum / k) : 0;
+    if (!k) return;
+    set(a[3], "Avg daily effort per person");
+    set(a[0], Math.floor(avg / 60) + "h " + avg % 60 + "m");
+    set(q(".f", a[0].parentElement), "Average of " + p + (p === 1 ? " person" : " people") + ", on days they logged time");
+    if (per) set(q(".f", per[0].parentElement), (n / k).toFixed(1) + " tasks a day per person");
+  }
+
   var busy = false, watch = new MutationObserver(tidy);
   function tidy() {
     if (busy) return;
@@ -227,7 +252,7 @@ html[data-glass=dark] #view-exec{--xm:#aab3c9;--xe:#2b3246;--xc:#171c29;--xi:#f3
     try {
       icons();
       qa(".xv-two").forEach(function (g) { if (g.id || !q(".xv-bars", g)) return; g.classList.add("xm-team"); var f = g.firstElementChild; if (f && qa(".xv-bars", f).length === 2) f.classList.add("xm-time"); });
-      pack(); percents(); cards(); tables(); hours();
+      pack(); percents(); cards(); tables(); hours(); effort();
     } catch (e) { if (window.console) console.warn("Executive Overview layout", e); }
     watch.observe(view, { childList: true, subtree: true }); busy = false;
   }

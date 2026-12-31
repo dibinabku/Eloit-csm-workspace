@@ -566,8 +566,10 @@ html body.sl header.sticky{position:static}
     dated.forEach(function (t) { var n = new Date(day(t) + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long" }); wd[n] = (wd[n] || 0) + hmMinutes(t.timeSpent); });
     var peak = Object.keys(wd).sort(function (a, b) { return wd[b] - wd[a]; })[0];
     var noName = all ? [""] : [];
+    // For everyone together, count each person's own days, so the average is one person's day and not the team's
+    var pdays = all ? staff.reduce(function (s, n) { return s + new Set(of(dated, n).map(day)).size; }, 0) || dates.length : dates.length;
     var days = '<div class="sl-k"><div class="sl-head"><h2>' + (me ? "My hours each day" : "Hours logged each day") + "</h2>" + (all ? key(staff) : "") + "</div>" +
-      '<div class="sl-n">' + (dates.length ? "Average " + hm(total / dates.length) + " and " + (l.length / dates.length).toFixed(1) + " tasks a day over " + plural(dates.length, "day") + ". Busiest: " + peak + "." : "Nothing in these dates.") + (me ? " The dashed line is " + hm(DAY_GOAL) + "." : "") + "</div>" +
+      '<div class="sl-n">' + (dates.length ? "Average " + hm(total / pdays) + " and " + (l.length / pdays).toFixed(1) + " tasks a day" + (all ? " per person" : "") + " over " + plural(dates.length, "day") + ". Busiest: " + peak + "." : "Nothing in these dates.") + (me ? " The dashed line is " + hm(DAY_GOAL) + "." : "") + "</div>" +
       '<div class="sl-days">' + (me ? '<span class="sl-goal" aria-hidden="true" style="bottom:' + (23 + DAY_GOAL / max * H).toFixed(0) + 'px"></span>' : "") + show.map(function (d, i) {
         var x = byDay[i], lab = formatShortDateLabel(d).replace(/^0/, "");
         fns.push(function () { showDrill("Tasks on " + lab, x); });
