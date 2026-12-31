@@ -11,7 +11,7 @@
   var mine_ = sdm ? "_" + me.toLowerCase().replace(/[^a-z]+/g, "-") : ""; // each SDM keeps a connection of her own
   var KEY = "eloit_bitrix_connect_v1" + mine_, OPEN = "eloit_bitrix_open_v1" + mine_, THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var ROLES = [["", "All my roles"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
+  var ROLES = [["", "All tasks"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
   if (sdm) ROLES = [["", "All tasks"], ["responsible", "Dibin is responsible"], ["creator", "Dibin created"], ["participant", "Dibin takes part"], ["observer", "Dibin observes"]];
   var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, loadedAt = 0, allTime = false, fresh = true, startedAt = 0, back = 0, took = 0, details = false, texts = {}, NONE = "(no project)";
   var get = function (s, k) { try { return s.getItem(k) || ""; } catch (e) { return ""; } }, put = function (s, k, v) { try { if (v) s.setItem(k, v); else s.removeItem(k); return true; } catch (e) { return false; } };
@@ -139,7 +139,7 @@
   // ---- New tasks: a number on the menu item or tab, a small message, and a list at the top of the page
   var SEEN = KEY + "_seen", TOLD = KEY + "_told", CAN = KEY + "_news", ALERTS = KEY + "_alerts", news = [], note = null, noteTimer = 0;
   var top_ = function (l) { return l.reduce(function (n, t) { return Math.max(n, +t.id || 0); }, 0); };
-  var fresher = function (l) { var n = +get(localStorage, SEEN); return l.filter(function (t) { return +t.id > n && isOpen(t) && (sdm || t.roles.indexOf("creator") < 0); }); }; // in the workspace, tasks Dibin created himself are not news to him
+  var fresher = function (l) { var n = +get(localStorage, SEEN); return l.filter(function (t) { return +t.id > n && isOpen(t) && t.roles.length && (sdm || t.roles.indexOf("creator") < 0); }); }; // in the workspace, tasks Dibin created himself are not news to him
   function badge() {
     var b = tab.querySelector(".bt-new"), n = on ? 0 : news.length;
     if (!b) { b = document.createElement("span"); b.className = "bt-new"; tab.appendChild(b); }
