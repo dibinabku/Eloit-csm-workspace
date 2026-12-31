@@ -1,13 +1,19 @@
 // Bitrix Tasks: a page in the left menu. View only. It reads tasks through the owner's Google script, which keeps the Bitrix link.
 // Nothing private is in this file: the script link and access code are typed once and stay in that browser.
-(function () {
+// Two places use it: the workspace menu, and the individual SDM logins (as a tab, loaded by sdm/index.html).
+(function start(tries) {
   if (document.getElementById("view-bitrix")) return;
-  var seg = document.querySelector("#app .seg"), main = document.querySelector("#app .frames"), tasksTab = document.getElementById("tab-tasks");
+  var tabs = document.getElementById("sl-tabs"), me = tabs && typeof loggedInRole === "string" ? loggedInRole : "";
+  if (me === "EXEC") return;
+  if (document.getElementById("sl-title") === null && !document.querySelector("#app .seg") || tabs && !me) { if (tries < 60) setTimeout(function () { start(tries + 1); }, 250); return; }
+  var sdm = !!me, seg = sdm ? tabs : document.querySelector("#app .seg"), main = sdm ? document.body : document.querySelector("#app .frames"), tasksTab = document.getElementById("tab-tasks");
   if (!seg || !main || !tasksTab) return;
-  var KEY = "eloit_bitrix_connect_v1", OPEN = "eloit_bitrix_open_v1", THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
+  var mine_ = sdm ? "_" + me.toLowerCase().replace(/[^a-z]+/g, "-") : ""; // each SDM keeps a connection of her own
+  var KEY = "eloit_bitrix_connect_v1" + mine_, OPEN = "eloit_bitrix_open_v1" + mine_, THEME = "csm_sheet_theme_bitrix", DAY = 86400000;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ROLES = [["", "All my roles"], ["responsible", "I am responsible"], ["creator", "I created"], ["participant", "I take part"], ["observer", "I observe"]];
-  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, allTime = false, fresh = true, startedAt = 0, back = 0, took = 0, details = false, texts = {}, NONE = "(no project)";
+  if (sdm) ROLES = [["", "All tasks"], ["responsible", "Dibin is responsible"], ["creator", "Dibin created"], ["participant", "Dibin takes part"], ["observer", "Dibin observes"]];
+  var data = null, more = false, base = "", since = null, syncedAt = 0, busy = false, error = "", shown = 50, view = "open", due = "", timer = 0, allProj = false, timeBy = "proj", pickM = -1, loadedAt = 0, allTime = false, fresh = true, startedAt = 0, back = 0, took = 0, details = false, texts = {}, NONE = "(no project)";
   var get = function (s, k) { try { return s.getItem(k) || ""; } catch (e) { return ""; } }, put = function (s, k, v) { try { if (v) s.setItem(k, v); else s.removeItem(k); return true; } catch (e) { return false; } };
   var conn = function () { try { var c = JSON.parse(get(localStorage, KEY)); return c && c.url && c.code ? c : null; } catch (e) { return null; } };
   var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -54,18 +60,20 @@
     "#view-bitrix .bt-pb{flex:1;overflow:auto;padding:16px 20px 24px}#view-bitrix .bt-pb dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:7px 12px;margin:0;padding:14px 16px;border-radius:13px;background:var(--s)}#view-bitrix .bt-pb dt{color:var(--m)}#view-bitrix .bt-pb dd{margin:0;font-weight:600;overflow-wrap:anywhere}#view-bitrix .bt-pb h3{margin:18px 0 6px;font-size:15px;font-weight:700}#view-bitrix .bt-desc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}#view-bitrix .bt-desc a{color:var(--k)}#view-bitrix .bt-pf{padding:12px 20px;border-top:1px solid var(--e)}#view-bitrix .bt-pf a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;background:#0b7d6b;color:#fff;font-weight:650;text-decoration:none}@media screen and (prefers-reduced-motion:no-preference){#view-bitrix .bt-pane{animation:btSide .24s ease}#view-bitrix .bt-shade{animation:btFade .24s ease}}@media(max-width:700px){#view-bitrix .bt-pane{width:calc(100vw - 64px)}#view-bitrix .bt-ph,#view-bitrix .bt-pb,#view-bitrix .bt-pf{padding-left:14px;padding-right:14px}#view-bitrix .bt-pb dl{grid-template-columns:92px minmax(0,1fr);padding:12px}}@keyframes btSide{from{transform:translateX(40px);opacity:0}}@keyframes btFade{from{opacity:0}}",
     "@media(max-width:1000px){#view-bitrix .bt-lists{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-bar.t{grid-template-columns:92px minmax(0,1fr) 112px}#view-bitrix .bt-plot{margin-left:32px}}",
     "@media(max-width:1000px){#view-bitrix .bt-stats{grid-template-columns:1fr 1fr}#view-bitrix .bt-two{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-body{padding:12px 10px 24px}#view-bitrix .bt-top{padding:12px}#view-bitrix .bt-tools select{flex:1 1 130px;min-width:0}#view-bitrix .bt-card{padding:14px 12px}#view-bitrix .bt-bar{grid-template-columns:104px minmax(0,1fr) 34px;gap:8px}}",
+    "html.bt-sdm.bt-on{overflow:hidden}#view-bitrix.bt-in-sdm{position:fixed;top:var(--bt-top,122px);z-index:30}#view-bitrix.bt-in-sdm .bt-pane,#view-bitrix.bt-in-sdm .bt-shade{top:var(--bt-top,122px)}#view-bitrix.bt-in-sdm .bt-top{background:var(--c);color:var(--i);border-bottom:1px solid var(--e)}#view-bitrix.bt-in-sdm .bt-top h1{color:var(--i)}#view-bitrix.bt-in-sdm .bt-top p{color:var(--m)}#view-bitrix.bt-in-sdm .bt-top :is(button,a){border-color:var(--e);background:var(--c);color:var(--i)}#view-bitrix.bt-in-sdm .bt-top :is(button,a):hover{background:var(--s)}@media print{html.bt-sdm.bt-on body>:not(#view-bitrix){display:none!important}}",
     "@media print{html.bt-on #view-bitrix{position:static;overflow:visible;background:#fff}}"
   ].join("\n");
   document.head.appendChild(st);
 
   var tab = document.createElement("button");
-  tab.type = "button"; tab.id = "tab-bitrix"; tab.className = "tab"; tab.title = "Bitrix Tasks";
-  tab.setAttribute("role", "tab"); tab.setAttribute("aria-selected", "false");
+  tab.type = "button"; tab.id = "tab-bitrix"; tab.className = sdm ? "nav-tab" : "tab"; tab.title = "Bitrix Tasks";
+  if (!sdm) { tab.setAttribute("role", "tab"); tab.setAttribute("aria-selected", "false"); }
   tab.innerHTML = '<svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l1.500 1.500L8 5M4 12.500L5.500 14 8 11.500M4 19l1.500 1.500L8 18M12 6h8M12 12.500h8M12 19h8"/></svg><span class="nav-tx">Bitrix Tasks</span>';
-  tasksTab.insertAdjacentElement("afterend", tab);
+  if (sdm) { tab.textContent = "Bitrix Tasks"; tab.style.cssText = "flex:none;white-space:nowrap"; seg.appendChild(tab); document.documentElement.classList.add("bt-sdm"); } else tasksTab.insertAdjacentElement("afterend", tab);
   var box = document.createElement("section");
   box.id = "view-bitrix"; box.hidden = true; box.setAttribute("aria-label", "Bitrix Tasks");
   box.innerHTML = '<div class="bt-top"><div><h1>Bitrix Tasks</h1><p>View only. Select a task to see it, or change it in Bitrix.</p></div><div class="bt-act"></div></div><div class="bt-body"></div>';
+  if (sdm) box.className = "bt-in-sdm";
   main.appendChild(box);
   var body = box.querySelector(".bt-body"), act = box.querySelector(".bt-act"), themeBtn = document.getElementById("themeBtn"), on = false;
 
@@ -74,31 +82,48 @@
     document.documentElement.setAttribute("data-glass", t);
     if (themeBtn) { themeBtn.hidden = false; themeBtn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark"; themeBtn.title = "Switch Bitrix Tasks to " + (t === "dark" ? "light" : "dark") + " mode"; }
   }
-  var others = function () { return [].filter.call(seg.querySelectorAll(".tab"), function (t) { return t !== tab; }); };
+  var others = function () { return [].filter.call(seg.querySelectorAll(sdm ? ".nav-tab" : ".tab"), function (t) { return t !== tab; }); };
+  // In the SDM login the page sits under the header, follows that app's light or dark mode, and steps aside when another tab is opened
+  if (sdm) {
+    themeBtn = null;
+    var head = document.querySelector("header.sticky"), root = document.documentElement, was = window.switchTab;
+    var fit = function () { box.style.setProperty("--bt-top", Math.max(0, Math.round(head.getBoundingClientRect().bottom)) + "px"); }, shade = function () { root.setAttribute("data-glass", root.classList.contains("dark") ? "dark" : "light"); };
+    new MutationObserver(shade).observe(root, { attributes: true, attributeFilter: ["class"] }); shade();
+    window.addEventListener("resize", fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(head);
+    window.switchTab = function () { close(); return was.apply(this, arguments); };
+  }
+  function openSdm() {
+    window.scrollTo(0, 0); fit();
+    others().forEach(function (t) { t.classList.remove("bg-emerald-50"); });
+    tab.classList.add("bg-emerald-50"); tab.setAttribute("aria-current", "page");
+    box.hidden = false; root.classList.add("bt-on");
+  }
   function open() {
     if (on) return;
     on = true;
+    if (sdm) openSdm(); else {
     others().forEach(function (t) { t.setAttribute("aria-selected", "false"); });
     [].forEach.call(main.children, function (e) { if (e !== box && (e.tagName === "IFRAME" || /^view-/.test(e.id))) e.hidden = true; });
     tab.setAttribute("aria-selected", "true");
     box.hidden = false;
     document.documentElement.classList.add("bt-on");
     theme(get(localStorage, THEME) === "dark" ? "dark" : "light");
+    }
     put(sessionStorage, OPEN, "1");
     draw();
-    if (conn() && Date.now() - syncedAt > 60000) load();
+    if (conn() && Date.now() - loadedAt > 60000) load();
   }
   function close() {
     if (!on) return;
     on = false; fresh = true; shut(); rest();
     box.hidden = true;
-    tab.setAttribute("aria-selected", "false");
+    if (sdm) { tab.classList.remove("bg-emerald-50"); tab.removeAttribute("aria-current"); } else tab.setAttribute("aria-selected", "false");
     document.documentElement.classList.remove("bt-on");
     put(sessionStorage, OPEN, "");
   }
   tab.addEventListener("click", open);
   // Whenever the workspace opens one of its own pages, by a click, a card or the address, this page steps aside
-  new MutationObserver(function () { if (on && others().some(function (t) { return t.getAttribute("aria-selected") === "true"; })) close(); }).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+  if (!sdm) new MutationObserver(function () { if (on && others().some(function (t) { return t.getAttribute("aria-selected") === "true"; })) close(); }).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
   if (themeBtn) themeBtn.addEventListener("click", function (e) {
     if (!on) return;
     e.stopImmediatePropagation();
@@ -107,16 +132,16 @@
   }, true);
 
   // ---- Reading tasks
-  function load(after) {
+  function load(after, fresh_) {
     var c = conn();
     if (!c || busy) return;
     busy = true; startedAt = Date.now(); bar();
     var stop = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (stop) stop.abort(); }, 330000), began = Date.now();
-    fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ code: c.code }), signal: stop ? stop.signal : undefined })
+    fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(fresh_ ? { code: c.code, fresh: true } : { code: c.code }), signal: stop ? stop.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok) throw { said: (d && d.error) || "No answer from the Google script" };
-        data = (d.tasks || []).map(tidy); since = when(d.since); more = !!d.more; details = !!d.details; texts = {}; base = /^https:\/\//.test(d.base || "") ? d.base : ""; syncedAt = Date.now(); took = syncedAt - began; error = "";
+        data = (d.tasks || []).map(tidy); since = when(d.since); more = !!d.more; details = !!d.details; texts = {}; base = /^https:\/\//.test(d.base || "") ? d.base : ""; loadedAt = Date.now(); syncedAt = +when(d.at) || loadedAt; took = loadedAt - began; error = "";
       })
       .catch(function (e) { error = e && e.said ? e.said : "Could not reach the Google script. Check the link and that it is deployed for Anyone."; })
       .then(function () { clearTimeout(t); busy = false; if (after) after(!error); draw(true); });
@@ -147,7 +172,7 @@
       '<span class="bt-pill' + (busy ? " wait busy" : error ? " bad" : "") + '" role="status">' + (busy ? "Updating…" : error ? "Not updated" : syncedAt ? "Synced " + hm(new Date(syncedAt)) : "Connected") + '</span><button type="button" data-do="refresh"' + (busy ? " disabled" : "") + '>Refresh</button>' + (base ? '<a href="' + esc(base.replace(/task\/view\/$/, "")) + '" target="_blank" rel="noopener noreferrer">Open Bitrix</a>' : "") + '<button type="button" data-do="forget" title="Remove the saved link and code from this browser">Disconnect</button>';
   }
   function form(msg) {
-    body.innerHTML = '<form class="bt-card bt-form"><h3>Connect to Bitrix</h3><p class="bt-note" style="margin-top:4px">You need to do this only once on this browser. Your Bitrix link stays in your Google script and is never kept here.</p><label for="btUrl">Google script link</label><input id="btUrl" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><label for="btCode">Access code</label><input id="btCode" type="password" required autocomplete="off">' + (msg ? '<div class="bt-err" role="alert">' + esc(msg) + "</div>" : "") + '<button class="bt-btn main" type="submit">Connect</button></form>';
+    body.innerHTML = '<form class="bt-card bt-form"><h3>Connect to Bitrix</h3><p class="bt-note" style="margin-top:4px">You need to do this only once on this browser. Your Bitrix link stays in your Google script and is never kept here.' + (sdm ? " Ask Dibin for the link and your own access code." : "") + '</p><label for="btUrl">Google script link</label><input id="btUrl" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"><label for="btCode">Access code</label><input id="btCode" type="password" required autocomplete="off">' + (msg ? '<div class="bt-err" role="alert">' + esc(msg) + "</div>" : "") + '<button class="bt-btn main" type="submit">Connect</button></form>';
   }
   function draw(keep) {
     bar();
@@ -380,8 +405,8 @@
     var t = e.target.closest("button");
     if (!t) return;
     var a = t.getAttribute("data-do"), jump = t.classList.contains("bt-stat") || t.classList.contains("bt-bar") || t.classList.contains("bt-p") || t.hasAttribute("data-jump");
-    if (a === "refresh") return load();
-    if (a === "forget") { if (window.confirm("Disconnect Bitrix on this browser? You will need the Google script link and access code to connect again.")) { shut(); put(localStorage, KEY, ""); data = null; texts = {}; base = ""; syncedAt = 0; error = ""; draw(); } return; }
+    if (a === "refresh") return load(null, true);
+    if (a === "forget") { if (window.confirm("Disconnect Bitrix on this browser? You will need the Google script link and access code to connect again.")) { shut(); put(localStorage, KEY, ""); data = null; texts = {}; base = ""; syncedAt = loadedAt = 0; error = ""; draw(); } return; }
     if (a === "alltime") { allTime = !allTime; return fill(); }
     if (a === "projects") { allProj = !allProj; return fill(); }
     if (t.hasAttribute("data-time") || t.hasAttribute("data-month") || t.hasAttribute("data-back")) {
@@ -414,6 +439,7 @@
     load(function (ok) { if (!ok) { var m = error; put(localStorage, KEY, ""); error = ""; form(m); } });
   });
   // New tasks every 5 minutes while the page is open, or every 30 minutes when a full read takes over 30 seconds
-  timer = setInterval(function () { if (on && !document.hidden && conn() && (took < 30000 || Date.now() - syncedAt > 1790000)) load(); }, 300000);
-  if (get(sessionStorage, OPEN)) { var app = document.getElementById("app"), tries = 0, wait = setInterval(function () { if (app.hidden && ++tries < 40) return; clearInterval(wait); if (!app.hidden) open(); }, 250); }
-})();
+  timer = setInterval(function () { if (on && !document.hidden && conn() && (took < 30000 || Date.now() - loadedAt > 1790000)) load(); }, 300000);
+  if (sdm) { if (get(sessionStorage, OPEN)) open(); }
+  else if (get(sessionStorage, OPEN)) { var app = document.getElementById("app"), tries = 0, wait = setInterval(function () { if (app.hidden && ++tries < 40) return; clearInterval(wait); if (!app.hidden) open(); }, 250); }
+})(0);
