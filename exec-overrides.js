@@ -1,3 +1,67 @@
+// Sign-in page look. Only the appearance and words change: profiles, passcode checks, lock-out and "keep me signed in" stay as they are.
+(function () {
+  var login = document.getElementById("login"), left = login && login.querySelector(".lg-left"), right = login && login.querySelector(".lg-right"), list = document.getElementById("profiles"), go = document.getElementById("lgGo");
+  if (!left || !right || !list || !go || document.getElementById("login-look")) return;
+  var LAST = "eloit_last_profile_v1", st = document.createElement("style");
+  st.id = "login-look";
+  st.textContent = [
+    "#login{--n:#0a2558;--b:#1577d6;--p:#f4f7fd;--c:#fff;--i:#0b1f47;--m:#4f5f80;--e:#c9d6ec;--f:#eef4ff;--k:#1259b8;--ks:#e3eeff;--bad:#b3263a;display:block;padding:0;background:var(--p);color:var(--i);font-family:'DM Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif}#login[hidden]{display:none}",
+    "html[data-glass=dark] #login{--p:#0d1422;--c:#141d30;--i:#eef3fd;--m:#a9b7d3;--e:#2f3f60;--f:#1a263e;--k:#7db6ff;--ks:#1b3157;--n:#3a5f9e;--bad:#ff9d9d;color-scheme:dark}",
+    "#login .lg-card{position:relative;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);width:100%;min-height:100vh;min-height:100dvh;border:0;border-radius:0;background:none;box-shadow:none;overflow:hidden}#login .lg-card::before{display:none}",
+    "#login .lg-curve{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}",
+    "#login .lg-left{position:relative;display:flex;flex-direction:column;gap:0;padding:38px 0 40px clamp(28px,3vw,56px);border:0;background:none;color:#fff}#login .lg-left>*{position:relative;z-index:1}",
+    "#login .lg-logo{flex-direction:row;align-items:center;gap:12px;margin:0}#login .lg-logo .lg-symbol{height:52px}#login .lg-left .lg-wordmark{height:30px;margin:0;filter:brightness(0) invert(1)}#login .lg-logo small{display:none}",
+    "#login .lg-band{align-self:flex-start;margin-top:clamp(28px,7vh,72px);padding:9px 46px 9px 18px;border-left:4px solid #6db6ff;background:linear-gradient(90deg,rgba(35,96,176,.62),rgba(35,96,176,0));font-size:clamp(17px,1.4vw,24px);font-weight:700;letter-spacing:.14em;text-transform:uppercase}",
+    "#login .lg-left h1{margin:clamp(24px,7vh,70px) 0 0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,2.9vw,50px);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:#fff}#login .lg-left h1 span{display:block;color:#a9ceff}#login .lg-left .lg-text{max-width:33ch;margin:18px 0 0;font-size:clamp(15px,1vw,17px);line-height:1.5;color:#e6eefc}#login :is(.lg-points,.lg-foot,.lg-mobile-logo){display:none}",
+    "#login .lg-think{max-width:min(100%,420px);margin-top:auto;padding:14px 18px;border-left:3px solid #6db6ff;background:linear-gradient(90deg,rgba(35,96,176,.42),rgba(35,96,176,0))}#login .lg-think b{display:block;font-size:13px;font-weight:650;color:#a9ceff}#login .lg-think span{display:block;margin-top:3px;font-size:15.5px;line-height:1.45;font-weight:600}",
+    "#login .lg-left .lg-big{position:absolute;z-index:0;right:4%;bottom:15%;width:38%;max-width:270px;height:auto;opacity:.13;pointer-events:none}",
+    "#login .lg-right{position:relative;align-self:center;justify-self:center;width:calc(100% - 48px);max-width:560px;margin:34px 0;padding:30px 38px 26px;border:2px solid var(--n);border-radius:24px;background:var(--c);box-shadow:0 24px 60px rgba(10,37,88,.16);outline:2px solid var(--n);outline-offset:5px}",
+    "#login .lg-mark2{display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--e)}#login .lg-mark2 .lg-symbol{height:46px;width:auto}#login .lg-mark2 .lg-wordmark{height:26px;width:auto}",
+    "#login .lg-right h2{margin:0;text-align:center;font-size:30px;line-height:1.2;font-weight:750;letter-spacing:-.02em;color:var(--i)}#login .lg-sub{margin:4px 0 20px;text-align:center;font-size:14.5px;color:var(--m)}",
+    "#login .profiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:none;overflow:visible;margin:0 0 20px;padding:0}#login .profile{position:relative;flex-direction:column;align-items:flex-start;gap:9px;padding:13px 12px;border:1px solid var(--e);border-radius:12px;background:var(--c);color:var(--i)}#login .profile:hover{border-color:var(--k)}#login .profile[aria-checked=true]{border-color:var(--k);background:var(--ks);box-shadow:inset 0 0 0 1px var(--k)}",
+    "#login .profile[aria-checked=true]::after{content:'';position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;background:#1259b8 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10.300l2.700 2.700L14 7.500'/%3E%3C/svg%3E\")}",
+    "#login .profile .avatar{width:38px;height:38px;border-radius:50%;font-size:13px;font-weight:700}#login .profile b{font-size:15.5px;font-weight:700}#login .profile small{margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--m)}",
+    "#login .lg-label{margin:0 0 7px;font-size:14px;font-weight:650;letter-spacing:0;color:var(--i)}#login .pin-row{gap:10px}#login .pin{height:58px;border:1px solid var(--e);border-radius:10px;background:var(--f);color:var(--i);font-size:26px;transition:border-color .15s,box-shadow .15s}#login .pin:not(:placeholder-shown){border-color:var(--k)}#login .pin:focus{border-color:var(--k);box-shadow:0 0 0 4px rgba(21,119,214,.22)}",
+    "#login .lg-msg{min-height:21px;margin:7px 0 0;font-size:14px;font-weight:600;color:var(--bad)}#login .lg-remember{margin:4px 0 16px;font-size:14px;color:var(--i)}#login .lg-remember input{width:18px;height:18px;margin:0;accent-color:#1259b8}",
+    "#login .lg-go{min-height:52px;padding:0 20px;border-radius:99px;background:linear-gradient(90deg,#1259b8,#071c49);color:#fff;font-size:15.5px;font-weight:700;box-shadow:0 8px 20px rgba(10,37,88,.22)}#login .lg-go:hover{background:linear-gradient(90deg,#0f4c9e,#05153a)}#login .lg-help{margin:13px 0 0;text-align:center;font-size:12.5px;color:var(--m)}#login :is(.profile,.lg-go,.lg-remember input):focus-visible{outline:3px solid #3f97ee;outline-offset:2px}",
+    "@media screen and (prefers-reduced-motion:no-preference){#login .lg-curve{animation:lgSweep .8s cubic-bezier(.2,.8,.2,1) backwards}#login .lg-right{animation:lgCard .5s ease .15s backwards}}@keyframes lgSweep{from{transform:translateX(-14%)}}@keyframes lgCard{from{opacity:0}}@media(prefers-reduced-motion:reduce){#login *{animation:none!important;transition:none!important}}",
+    "@media(max-height:790px) and (min-width:1081px){#login .lg-right{margin:20px 0;padding:18px 32px 16px}#login .lg-mark2{padding-bottom:10px;margin-bottom:10px}#login .lg-mark2 .lg-symbol{height:36px}#login .lg-mark2 .lg-wordmark{height:21px}#login .lg-right h2{font-size:25px}#login .lg-sub{margin-bottom:13px}#login .profiles{margin-bottom:13px}#login .pin{height:48px}#login .lg-remember{margin-bottom:11px}#login .lg-go{min-height:46px}#login .lg-help{margin-top:9px}#login .lg-left{padding-top:26px;padding-bottom:26px}}",
+    "@media(min-width:1081px) and (max-width:1500px){#login .lg-right{justify-self:end;max-width:500px;margin-right:clamp(30px,4.5vw,70px)}}",
+    "@media(max-width:1080px){#login .lg-card{display:block}#login .lg-curve{display:none}#login .lg-left{padding:20px 24px 92px;background:radial-gradient(120% 100% at 0 0,#0d3578,#061a42);border-radius:0 0 50% 50%/0 0 46px 46px;border-bottom:7px solid var(--b)}#login .lg-band,#login .lg-think,#login .lg-left .lg-text{display:none}#login .lg-left h1{margin-top:18px;font-size:27px}#login .lg-left .lg-big{right:20px;bottom:auto;top:26px;width:104px;opacity:.2}#login .lg-right{width:auto;margin:-62px auto 26px;padding:24px 22px 20px}#login .lg-mark2{display:none}}",
+    "@media(max-width:620px){#login .lg-right{margin-left:16px;margin-right:16px}#login .profiles{grid-template-columns:minmax(0,1fr);gap:8px}#login .profile{flex-direction:row;align-items:center;padding:9px 12px}#login .profile[aria-checked=true]::after{top:50%;margin-top:-10px}#login .pin{height:54px}}"
+  ].join("\n");
+  document.head.appendChild(st);
+
+  var card = login.querySelector(".lg-card"), sym = left.querySelector(".lg-symbol"), word = left.querySelector(".lg-wordmark"), title = left.querySelector("h1"), text = left.querySelector("p"), add = function (tag, cls, html, to, before) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; to.insertBefore(e, before || null); return e; };
+  card.insertAdjacentHTML("afterbegin", '<svg class="lg-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lgNavy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051a45"/><stop offset=".5" stop-color="#0a2b63"/><stop offset="1" stop-color="#05173d"/></linearGradient></defs><path fill="#1577d6" d="M0 0H55.200C51.500 17 41.800 30 41.800 50C41.800 70 50 82 54.200 100H0Z"/><path fill="url(#lgNavy)" d="M0 0H54.200C50.400 18 40.300 32 40.300 52C40.300 71 48.600 83 52.900 100H0Z"/></svg>');
+  add("div", "lg-band", "CSM Workspace", left, title);
+  title.innerHTML = "Better service <span>for every school</span>";
+  text.className = "lg-text"; text.textContent = "One workspace to manage tasks, principal calls, usage and SDM reports.";
+  var THINK = ["Follow up before the school has to ask.", "A quick update today saves a long call tomorrow.", "Listen first. The real problem is often the second one they mention.", "Close the loop: tell the school when it is done.", "Small promises, kept on time, build trust.", "Every call is a chance to make a principal's day easier.", "Write it down now, so nobody has to remember it later."];
+  add("div", "lg-think", "<b>A thought for today</b><span>" + THINK[new Date().getDay()] + "</span>", left);
+  var copy = function (img, cls, to) { if (!img) return; var e = img.cloneNode(); e.className = cls; e.removeAttribute("data-logo"); if (to === left) e.alt = ""; to.appendChild(e); };
+  copy(sym, "lg-big", left);
+  var top_ = add("div", "lg-mark2", "", right, right.firstChild);
+  copy(sym, "lg-symbol", top_); copy(word, "lg-wordmark", top_);
+  right.querySelector(".lg-sub").textContent = "Choose your profile and enter your passcode.";
+  right.querySelector(".lg-label span").textContent = "4-digit passcode";
+  [].forEach.call(right.querySelectorAll(".pin"), function (p) { p.placeholder = " "; });
+  go.textContent = "Sign in to workspace";
+  var help = document.createElement("p"); help.className = "lg-help"; help.textContent = "On a shared computer, untick “Keep me signed in”."; right.appendChild(help);
+
+  // Start on the person who signed in last on this browser
+  var read = function (s) { try { return s.getItem("csm-ws-session"); } catch (e) { return null; } };
+  var keep = function () { var n = read(localStorage) || read(sessionStorage); if (n) try { localStorage.setItem(LAST, n); } catch (e) {} };
+  if (login.hidden) keep();
+  else {
+    new MutationObserver(function () { if (login.hidden) keep(); }).observe(login, { attributes: true, attributeFilter: ["hidden"] });
+    var last = null; try { last = localStorage.getItem(LAST); } catch (e) {}
+    var typed = [].some.call(right.querySelectorAll(".pin"), function (p) { return p.value; });
+    var mine = !typed && [].filter.call(list.children, function (b) { var n = b.querySelector("b"); return n && n.textContent === last; })[0];
+    if (mine && mine.getAttribute("aria-checked") !== "true") mine.click();
+  }
+})();
+
 // Remote overrides for Eloit CSM Workspace (editable directly via GitHub MCP)
 (function () {
   var STYLE_ID = "exec-overrides-style";
