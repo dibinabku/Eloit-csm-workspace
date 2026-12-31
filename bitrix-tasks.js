@@ -30,7 +30,7 @@
     "#view-bitrix .bt-pill{padding:5px 12px;border-radius:99px;background:#0b7d6b;color:#fff;font-size:12.5px;font-weight:650}#view-bitrix .bt-pill.bad{background:#b83240}#view-bitrix .bt-pill.wait{background:#5d4a78}",
     "#view-bitrix .bt-top :is(button,a){min-height:34px;display:inline-flex;align-items:center;padding:0 13px;border:1px solid #6d5488;border-radius:9px;background:#4a2f66;color:#fff;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}#view-bitrix .bt-top :is(button,a):hover{background:#5b3d7b}#view-bitrix button:disabled{opacity:.6;cursor:default}",
     "#view-bitrix .bt-body{display:flex;flex-direction:column;gap:14px;max-width:1700px;padding:16px 22px 30px}",
-    "#view-bitrix .bt-hero{padding:11px 20px;border:1px solid var(--e);border-radius:16px;box-shadow:var(--sh);background:linear-gradient(110deg,#e9e2ff 0%,#dff1ff 52%,#d9f7ee 100%)}html[data-glass=dark] #view-bitrix .bt-hero{background:linear-gradient(110deg,#2c2352 0%,#17324a 52%,#12403a 100%)}#view-bitrix .bt-hero h2{font-size:19px;line-height:1.3;font-weight:750;letter-spacing:-.01em}#view-bitrix .bt-note{color:var(--m);font-size:13px}",
+    "#view-bitrix .bt-hero{padding:11px 20px;border:1px solid var(--e);border-radius:16px;box-shadow:var(--sh);background:linear-gradient(110deg,#e9e2ff 0%,#dff1ff 52%,#d9f7ee 100%)}html[data-glass=dark] #view-bitrix .bt-hero{background:linear-gradient(110deg,#2c2352 0%,#17324a 52%,#12403a 100%)}#view-bitrix .bt-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}#view-bitrix .bt-hero h2{font-size:19px;line-height:1.3;font-weight:750;letter-spacing:-.01em}#view-bitrix .bt-note{color:var(--m);font-size:13px}",
     "#view-bitrix .bt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}",
     "#view-bitrix .bt-stat{--t:#e0f1ff;--q:#1267a8;padding:12px 16px;border:1px solid var(--e);border-radius:15px;box-shadow:var(--sh);background:linear-gradient(135deg,var(--t),var(--c) 130%);text-align:left;cursor:pointer}#view-bitrix .bt-stat:nth-child(2){--t:#ffe5e6;--q:#b83240}#view-bitrix .bt-stat:nth-child(3){--t:#fff4dd;--q:#955600}#view-bitrix .bt-stat:nth-child(4){--t:#dcf7ef;--q:#0a7564}",
     "html[data-glass=dark] #view-bitrix .bt-stat{--t:#143450;--q:#8fd0fa}html[data-glass=dark] #view-bitrix .bt-stat:nth-child(2){--t:#43202a;--q:#ff9d9d}html[data-glass=dark] #view-bitrix .bt-stat:nth-child(3){--t:#3b2e14;--q:#ffc861}html[data-glass=dark] #view-bitrix .bt-stat:nth-child(4){--t:#12392f;--q:#5fe0c6}",
@@ -62,8 +62,9 @@
     "@media(max-width:1000px){#view-bitrix .bt-stats{grid-template-columns:1fr 1fr}#view-bitrix .bt-two{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#view-bitrix .bt-body{padding:12px 10px 24px}#view-bitrix .bt-top{padding:12px}#view-bitrix .bt-tools select{flex:1 1 130px;min-width:0}#view-bitrix .bt-card{padding:14px 12px}#view-bitrix .bt-bar{grid-template-columns:104px minmax(0,1fr) 34px;gap:8px}}",
     "html.bt-sdm.bt-on{overflow:hidden}#view-bitrix.bt-in-sdm{position:fixed;top:var(--bt-top,122px);z-index:30}#view-bitrix.bt-in-sdm .bt-pane,#view-bitrix.bt-in-sdm .bt-shade{top:var(--bt-top,122px)}#view-bitrix.bt-in-sdm .bt-top{background:var(--c);color:var(--i);border-bottom:1px solid var(--e)}#view-bitrix.bt-in-sdm .bt-top h1{color:var(--i)}#view-bitrix.bt-in-sdm .bt-top p{color:var(--m)}#view-bitrix.bt-in-sdm .bt-top :is(button,a){border-color:var(--e);background:var(--c);color:var(--i)}#view-bitrix.bt-in-sdm .bt-top :is(button,a):hover{background:var(--s)}@media print{html.bt-sdm.bt-on body>:not(#view-bitrix){display:none!important}}",
     "#tab-bitrix{position:relative}.bt-new{display:inline-grid;place-items:center;min-width:22px;height:20px;margin-left:8px;padding:0 6px;border-radius:99px;background:#d92d43;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif}.bt-new[hidden]{display:none!important}#app .seg .tab .bt-new{margin-left:auto}.nav-collapsed #app .seg .tab .bt-new{position:absolute;top:2px;right:2px;min-width:18px;height:17px;padding:0 4px;font-size:10.5px}",
-    ".bt-toast{position:fixed;right:20px;bottom:20px;z-index:9999;width:min(360px,calc(100vw - 32px));padding:15px 18px;border:1px solid #d9d2ea;border-left:5px solid #5b3fd6;border-radius:14px;background:#fff;color:#1c1830;box-shadow:0 18px 44px rgba(30,18,70,.28);font:400 14px/1.45 Inter,system-ui,sans-serif}html[data-glass=dark] .bt-toast{border-color:#39415a;border-left-color:#a893ff;background:#1b2130;color:#f3f4fb}.bt-toast b{font-weight:700}.bt-toast p{margin:3px 0 0;font-weight:600;overflow-wrap:anywhere}.bt-toast small{display:block;margin-top:2px;font-size:12.5px;opacity:.75}.bt-toast div{display:flex;gap:8px;margin-top:11px}.bt-toast button{min-height:34px;padding:0 14px;border:1px solid #cfc7e4;border-radius:9px;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.bt-toast .go{border-color:#0b7d6b;background:#0b7d6b;color:#fff}.bt-toast button:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}@media screen and (prefers-reduced-motion:no-preference){.bt-toast{animation:btToast .35s cubic-bezier(.2,.9,.3,1)}}@keyframes btToast{from{opacity:0;transform:translateY(22px)}}@media print{.bt-toast,.bt-new{display:none!important}}",
-    "#view-bitrix .bt-fresh{border-left:5px solid #7c5cff;background:linear-gradient(110deg,var(--s),var(--c) 60%)}#view-bitrix .bt-act2{display:flex;gap:8px;flex-wrap:wrap}#view-bitrix .bt-fresh .bt-need{margin-bottom:0}",
+    ".bt-toasts{position:fixed;right:0;bottom:0;z-index:9999;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;width:min(400px,100vw);max-height:100vh;padding:20px;overflow-y:auto;pointer-events:none}.bt-toast{pointer-events:auto;flex:none;padding:15px 18px;border:1px solid #d9d2ea;border-left:5px solid #5b3fd6;border-radius:14px;background:#fff;color:#1c1830;box-shadow:0 5px 16px rgba(30,18,70,.24);font:400 14px/1.45 Inter,system-ui,sans-serif}html[data-glass=dark] .bt-toast{border-color:#39415a;border-left-color:#a893ff;background:#1b2130;color:#f3f4fb}.bt-toast b{font-weight:700}.bt-toast p{margin:3px 0 0;font-weight:600;overflow-wrap:anywhere}.bt-toast small{display:block;margin-top:2px;font-size:12.5px;opacity:.75}.bt-toast div{display:flex;gap:8px;margin-top:11px}.bt-toast button{min-height:34px;padding:0 14px;border:1px solid #cfc7e4;border-radius:9px;background:none;color:inherit;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}.bt-toast .go{border-color:#0b7d6b;background:#0b7d6b;color:#fff}.bt-toast button:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}@media screen and (prefers-reduced-motion:no-preference){.bt-toast{animation:btToast .35s cubic-bezier(.2,.9,.3,1)}}@keyframes btToast{from{opacity:0;transform:translateY(22px)}}@media print{.bt-toast,.bt-new{display:none!important}}",
+    "#view-bitrix .bt-pfind{width:100%;min-height:42px;padding:0 13px;border:1px solid var(--e);border-radius:10px;background:var(--c)}#view-bitrix .bt-plist{margin-top:10px}#view-bitrix .bt-tick{display:flex;align-items:center;gap:12px;padding:9px 10px;border-bottom:1px solid var(--l);cursor:pointer}#view-bitrix .bt-tick:hover{background:var(--s)}#view-bitrix .bt-tick input{flex:none;width:19px;height:19px;margin:0;accent-color:#5b3fd6}#view-bitrix .bt-tick b{display:block;font-weight:650;overflow-wrap:anywhere}#view-bitrix .bt-tick small{font-size:12.5px;color:var(--m)}#view-bitrix .bt-pf2{display:flex;gap:10px}#view-bitrix .bt-pf2 .main{flex:1}",
+    "#view-bitrix .bt-fresh{border-left:5px solid #7c5cff;background:linear-gradient(110deg,var(--s),var(--c) 60%)}#view-bitrix .bt-act2{display:flex;gap:8px;flex-wrap:wrap}#view-bitrix .bt-fresh .bt-need{max-height:330px;margin-bottom:0;overflow:auto}",
     "@media print{html.bt-on #view-bitrix{position:static;overflow:visible;background:#fff}}"
   ].join("\n");
   document.head.appendChild(st);
@@ -137,32 +138,38 @@
   }, true);
 
   // ---- New tasks: a number on the menu item or tab, a small message, and a list at the top of the page
-  var SEEN = KEY + "_seen", TOLD = KEY + "_told", CAN = KEY + "_news", ALERTS = KEY + "_alerts", news = [], note = null, noteTimer = 0;
+  var SEEN = KEY + "_seen", TOLD = KEY + "_told", CAN = KEY + "_news", ALERTS = KEY + "_alerts", news = [], note = null;
   var top_ = function (l) { return l.reduce(function (n, t) { return Math.max(n, +t.id || 0); }, 0); };
-  var fresher = function (l) { var n = +get(localStorage, SEEN); return l.filter(function (t) { return +t.id > n && isOpen(t) && t.roles.length && (sdm || t.roles.indexOf("creator") < 0); }); }; // in the workspace, tasks Dibin created himself are not news to him
+  var fresher = function (l) { var n = +get(localStorage, SEEN); return l.filter(function (t) { return +t.id > n; }); }; // every new task, whoever created it
   function badge() {
     var b = tab.querySelector(".bt-new"), n = on ? 0 : news.length;
     if (!b) { b = document.createElement("span"); b.className = "bt-new"; tab.appendChild(b); }
     b.hidden = !n; b.textContent = n > 99 ? "99+" : n; tab.classList.toggle("bt-has", !!n);
     tab.setAttribute("aria-label", "Bitrix Tasks" + (n ? ", " + n + (n === 1 ? " new task" : " new tasks") : ""));
   }
-  function told(l) { // the message, once for each task, even with the dashboard open in two windows
-    var last = +get(localStorage, TOLD) || +get(localStorage, SEEN), add = l.filter(function (t) { return +t.id > last; });
+  function told(l) { // one message for each task, shown once, even with the dashboard open in two windows
+    var last = +get(localStorage, TOLD) || +get(localStorage, SEEN), add = l.filter(function (t) { return +t.id > last; }).sort(function (a, b) { return +b.id - +a.id; }), MANY = 5;
     if (!add.length) return;
     put(localStorage, TOLD, String(top_(add)));
-    var t = add[0], head_ = add.length === 1 ? "New Bitrix task" : add.length + " new Bitrix tasks", line = add.length === 1 ? t.title : t.title + " and " + (add.length - 1) + " more", by = add.length === 1 ? [t.by && "Created by " + t.by, t.project].filter(Boolean).join(", ") : "";
-    if (note) note.remove();
-    note = document.createElement("div"); note.className = "bt-toast"; note.setAttribute("role", "status");
-    note.innerHTML = "<b>" + esc(head_) + "</b><p>" + esc(line) + "</p>" + (by ? "<small>" + esc(by) + "</small>" : "") + '<div><button type="button" class="go">View</button><button type="button">Close</button></div>';
-    document.body.appendChild(note);
-    var hide = function () { clearTimeout(noteTimer); if (note) note.remove(); note = null; };
-    note.lastChild.firstChild.addEventListener("click", function () { hide(); open(); if (add.length === 1 && details && data) show(t.id, tab); });
-    note.lastChild.lastChild.addEventListener("click", hide);
-    clearTimeout(noteTimer); noteTimer = setTimeout(hide, 20000);
-    if (get(localStorage, ALERTS) && window.Notification && Notification.permission === "granted") try {
-      var w = new Notification(head_, { body: line + (by ? "\n" + by : ""), tag: "eloit-bitrix" });
-      w.onclick = function () { window.focus(); hide(); open(); w.close(); };
-    } catch (e) {}
+    if (!note || !note.isConnected) { note = document.createElement("div"); note.className = "bt-toasts"; note.setAttribute("role", "status"); document.body.appendChild(note); }
+    // After a long break there can be many: the newest five get a message each, and one line counts the rest
+    add.slice(0, MANY).reverse().forEach(function (t) {
+      var by = [t.by && "Created by " + t.by, t.who && "for " + t.who, t.project].filter(Boolean).join(", "), e = document.createElement("div"); e.className = "bt-toast";
+      e.innerHTML = "<b>New Bitrix task</b><p>" + esc(t.title) + "</p>" + (by ? "<small>" + esc(by) + "</small>" : "") + '<div><button type="button" class="go">View</button><button type="button">Close</button></div>';
+      var hide = function () { clearTimeout(w8); e.remove(); }, view_ = function () { hide(); open(); if (details && data) show(t.id, tab); }, w8 = setTimeout(hide, 30000);
+      e.lastChild.firstChild.addEventListener("click", view_); e.lastChild.lastChild.addEventListener("click", hide);
+      note.insertBefore(e, note.firstChild);
+      if (get(localStorage, ALERTS) && window.Notification && Notification.permission === "granted") try {
+        var w = new Notification("New Bitrix task", { body: t.title + (by ? "\n" + by : ""), tag: "eloit-bitrix-" + t.id });
+        w.onclick = function () { window.focus(); view_(); w.close(); };
+      } catch (x) {}
+    });
+    if (add.length > MANY) {
+      var m = document.createElement("div"); m.className = "bt-toast"; m.innerHTML = "<b>And " + n0(add.length - MANY) + ' more new tasks</b><div><button type="button" class="go">View all</button><button type="button">Close</button></div>';
+      var gone = setTimeout(function () { m.remove(); }, 30000);
+      m.lastChild.firstChild.addEventListener("click", function () { clearTimeout(gone); note.textContent = ""; open(); }); m.lastChild.lastChild.addEventListener("click", function () { clearTimeout(gone); m.remove(); });
+      note.appendChild(m);
+    }
   }
   var signedIn = function () { var a = document.getElementById("app"); return sdm || !!a && !a.hidden; };
   function look() {
@@ -173,7 +180,7 @@
       var l = d.newest.map(tidy), have = {};
       if (data) { data.forEach(function (t) { have[t.id] = 1; }); var add = l.filter(function (t) { return !have[t.id]; }); if (add.length) { data = add.concat(data); } }
       arrive(l, !!(add && add.length));
-    }).catch(function () {}); // quiet: the next look is in 5 minutes
+    }).catch(function () {}); // quiet: it looks again in 2 minutes
   }
   function arrive(l, redraw) {
     var f = fresher(l), ids = {}; news.forEach(function (t) { ids[t.id] = 1; });
@@ -186,7 +193,7 @@
   function strip(e) {
     var ask = window.Notification && Notification.permission !== "denied" && !(get(localStorage, ALERTS) && Notification.permission === "granted");
     e.hidden = !news.length;
-    e.innerHTML = !news.length ? "" : '<div class="bt-head"><div><h3>' + (news.length === 1 ? "1 new task" : n0(news.length) + " new tasks") + ' since you last looked</h3></div><div class="bt-act2">' + (ask ? '<button type="button" class="bt-btn" data-do="alerts">Turn on computer alerts</button>' : "") + '<button type="button" class="bt-btn main" data-do="seen">Mark as seen</button></div></div><ul class="bt-need">' + news.slice(0, 5).map(function (t) { return '<li><div style="min-width:0">' + link(t) + '<div class="bt-note">' + esc([t.by && "Created by " + t.by, t.who && "for " + t.who, t.project].filter(Boolean).join(", ")) + '</div></div><span class="bt-tag s3">' + (t.made ? dmy(t.made) + ", " + hm(t.made) : "New") + "</span></li>"; }).join("") + "</ul>" + (news.length > 5 ? '<p class="bt-note">And ' + n0(news.length - 5) + " more in the task list below.</p>" : "");
+    e.innerHTML = !news.length ? "" : '<div class="bt-head"><div><h3>' + (news.length === 1 ? "1 new task" : n0(news.length) + " new tasks") + ' since you last looked</h3></div><div class="bt-act2">' + (ask ? '<button type="button" class="bt-btn" data-do="alerts">Turn on computer alerts</button>' : "") + '<button type="button" class="bt-btn main" data-do="seen">Mark as seen</button></div></div><ul class="bt-need">' + news.slice(0, 50).map(function (t) { return '<li><div style="min-width:0">' + link(t) + '<div class="bt-note">' + esc([t.by && "Created by " + t.by, t.who && "for " + t.who, t.project].filter(Boolean).join(", ")) + '</div></div><span class="bt-tag s3">' + (t.made ? dmy(t.made) + ", " + hm(t.made) : "New") + "</span></li>"; }).join("") + "</ul>" + (news.length > 50 ? '<p class="bt-note">And ' + n0(news.length - 50) + " more in the task list below.</p>" : "");
   }
 
   // ---- Reading tasks
@@ -246,7 +253,7 @@
       return;
     }
     if (!body.querySelector(".bt-list")) {
-      body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><h2></h2><div class="bt-note"></div></div><div class="bt-card bt-fresh" hidden></div><div class="bt-stats"></div><div class="bt-card bt-att"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
+      body.innerHTML = '<div class="bt-err" role="alert" style="margin:0" hidden></div><div class="bt-hero"><div><h2></h2><div class="bt-note"></div></div><div class="bt-act2"></div></div><div class="bt-card bt-fresh" hidden></div><div class="bt-stats"></div><div class="bt-card bt-att"></div><div class="bt-two"><div class="bt-card"><h3>When open tasks are due</h3><div class="bt-note" style="margin-bottom:8px">Select a bar to see its tasks</div><div class="bt-due"></div></div><div class="bt-card"><h3></h3><div class="bt-note" style="margin-bottom:8px">Open tasks. Select a bar to see its tasks</div><div class="bt-proj"></div></div></div>' +
         '<div class="bt-two"><div class="bt-card bt-months"></div><div class="bt-card bt-time"></div></div><div class="bt-card bt-pcard"></div><div class="bt-card bt-list"><h3>Tasks</h3><div class="bt-tools"><div class="bt-tabs" role="group" aria-label="Show"></div><input type="search" id="btFind" placeholder="Search task, person or project" aria-label="Search tasks"><select id="btRole" aria-label="My role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + "</option>"; }).join("") + '</select><select id="btProj" aria-label="Project"></select><select id="btWho" aria-label="Responsible person"></select><button type="button" class="bt-btn" data-do="clear">Reset</button></div><div class="bt-out"></div></div>';
     }
     fill(); enter();
@@ -276,10 +283,43 @@
     (function go(t) { var x = Math.min(1, Math.max(0, (t - t0) / ms)); e.textContent = x < 1 ? n0(from + (n - from) * (1 - Math.pow(1 - x, 3))) : end; if (x < 1) requestAnimationFrame(go); })(t0);
     setTimeout(function () { e.textContent = end; }, ms + 200); // the real number always wins
   }
+  // The projects this person chose to follow, kept on this browser. None chosen means all
+  var PICK = KEY + "_projects", picks = [];
+  try { picks = JSON.parse(get(localStorage, PICK)) || []; } catch (e) {}
+  if (!Array.isArray(picks)) picks = [];
+  var nameOf = function (t) { return t.project || NONE; }, chosen = function () { return picks.length ? data.filter(function (t) { return picks.indexOf(nameOf(t)) >= 0; }) : data; };
+  function choose(from) {
+    var g = {}, held = {};
+    data.forEach(function (t) { var k = nameOf(t), x = g[k] || (g[k] = { k: k, n: 0, open: 0 }); x.n++; if (isOpen(t)) x.open++; });
+    picks.forEach(function (k) { held[k] = 1; if (!g[k]) g[k] = { k: k, n: 0, open: 0 }; });
+    var all = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return (held[b.k] || 0) - (held[a.k] || 0) || (a.k === NONE) - (b.k === NONE) || a.k.localeCompare(b.k); });
+    shut(); came = from;
+    pane = document.createElement("div"); pane.setAttribute("data-id", "projects");
+    pane.innerHTML = '<div class="bt-shade" data-shut></div><div class="bt-pane" role="dialog" aria-modal="true" aria-labelledby="btName"><div class="bt-ph"><div><h2 id="btName">Choose projects</h2><p>The whole page will show only the projects you tick</p></div><button type="button" data-shut>Close</button></div><div class="bt-pb"><input type="search" class="bt-pfind" placeholder="Find a project" aria-label="Find a project"><div class="bt-plist">' + all.map(function (x) {
+      return '<label class="bt-tick"><input type="checkbox" value="' + esc(x.k) + '"' + (held[x.k] ? " checked" : "") + "><span><b>" + esc(x.k === NONE ? "No project" : x.k) + "</b><small>" + n0(x.open) + " open, " + n0(x.n) + (x.n === 1 ? " task" : " tasks") + " in all</small></span></label>";
+    }).join("") + '</div></div><div class="bt-pf bt-pf2"><button type="button" class="bt-btn main" data-pick="save"></button><button type="button" class="bt-btn" data-pick="none">Clear ticks</button></div></div>';
+    box.appendChild(pane);
+    var mine = pane, ticks = function () { return [].slice.call(mine.querySelectorAll(".bt-tick input")); }, save = mine.querySelector("[data-pick=save]");
+    var tell = function () { var n = ticks().filter(function (i) { return i.checked; }).length; save.textContent = n ? "Show " + (n === 1 ? "this project" : "these " + n0(n) + " projects") : "Show all projects"; };
+    tell();
+    mine.addEventListener("input", function (e) {
+      if (!e.target.classList.contains("bt-pfind")) return tell();
+      var f = e.target.value.trim().toLowerCase();
+      ticks().forEach(function (i) { i.closest(".bt-tick").hidden = !!f && i.closest(".bt-tick").textContent.toLowerCase().indexOf(f) < 0; });
+    });
+    mine.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pick]"); if (!b) return;
+      if (b.getAttribute("data-pick") === "none") { ticks().forEach(function (i) { i.checked = false; }); return tell(); }
+      follow(ticks().filter(function (i) { return i.checked; }).map(function (i) { return i.value; }));
+      shut();
+    });
+    mine.querySelector(".bt-pfind").focus({ preventScroll: true });
+  }
+  function follow(l) { picks = l; put(localStorage, PICK, l.length ? JSON.stringify(l) : ""); var p = document.getElementById("btProj"); if (p) p.value = ""; due = ""; shown = 50; allProj = false; fill(); }
   var lastList = "";
   function fill() {
     var old = on && !fresh && !calm() ? sizes() : null;
-    paint();
+    paint(chosen());
     var rows = body.querySelectorAll(".bt-out tbody tr"), mark = [view, due, val("btProj"), val("btWho"), val("btRole")].join("|"), turned = mark !== lastList;
     lastList = mark;
     if (!old) return;
@@ -294,7 +334,7 @@
     });
     if (turned) [].slice.call(rows, 0, 14).forEach(function (e, n) { e.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: n * 22, easing: "ease-out", fill: "backwards" }); });
   }
-  function paint() {
+  function paint(data) { // only the chosen projects
     var q = function (s) { return body.querySelector(s); }, er = q(".bt-err");
     er.hidden = !error; er.textContent = error ? error.replace(/\.$/, "") + ". Showing the tasks from " + hm(new Date(syncedAt)) + "." : "";
     options("btProj", "All projects", data.map(function (t) { return t.project || NONE; })); options("btWho", "Everyone", data.map(function (t) { return t.who; }));
@@ -305,7 +345,8 @@
     var rest = sift(true), list = proj ? sift() : rest;
     var op = list.filter(isOpen), lt = op.filter(late), soon = op.filter(function (t) { var d = dueOf(t); return d === "today" || d === "week"; }), done = list.filter(function (t) { return t.s === 5; }), month = done.filter(function (t) { return t.closed && t.closed.getTime() >= midnight() - 29 * DAY; });
     q(".bt-hero h2").textContent = !list.length ? "No tasks match" : !op.length ? "Nothing open. All tasks here are completed" : lt.length ? n0(lt.length) + (lt.length === 1 ? " task is" : " tasks are") + " past the deadline" : "Nothing is past its deadline";
-    q(".bt-hero .bt-note").textContent = n0(list.length) + (list.length === 1 ? " task" : " tasks") + " from Bitrix" + (since ? ", created since " + since.getDate() + " " + MON[since.getMonth()] + " " + since.getFullYear() : "") + (more ? ". Only the newest tasks are shown, older ones are left out" : "");
+    q(".bt-hero .bt-act2").innerHTML = '<button type="button" class="bt-btn" data-do="choose">' + (picks.length ? "Change projects" : "Choose projects") + "</button>" + (picks.length ? '<button type="button" class="bt-btn" data-do="everything">Show all projects</button>' : "");
+    q(".bt-hero .bt-note").textContent = (picks.length ? "Only " + (picks.length === 1 ? (picks[0] === NONE ? "tasks with no project" : picks[0]) : "your " + n0(picks.length) + " chosen projects") + ": " : "") + n0(list.length) + (list.length === 1 ? " task" : " tasks") + " from Bitrix" + (since ? ", created since " + since.getDate() + " " + MON[since.getMonth()] + " " + since.getFullYear() : "") + (more ? ". Only the newest tasks are shown, older ones are left out" : "");
     q(".bt-stats").innerHTML = [["open", "Open tasks", op.length, n0(op.filter(function (t) { return t.s === 3; }).length) + " in progress"], ["late", "Overdue", lt.length, lt.length ? "Oldest: " + dmy(lt.slice().sort(function (a, b) { return a.dl - b.dl; })[0].dl) : "Nothing overdue"], ["soon", "Due in 7 days", soon.length, n0(soon.filter(function (t) { return dueOf(t) === "today"; }).length) + " due today"], ["done", "Completed", done.length, n0(month.length) + " in the last 30 days"]]
       .map(function (x) { return '<button type="button" class="bt-stat" data-view="' + x[0] + '"><span>' + x[1] + "</span><b>" + n0(x[2]) + "</b><small>" + x[3] + "</small></button>"; }).join("");
     var one = function (attr, key, label, n, max, cl, sel) { return '<button type="button" class="bt-bar" ' + attr + '="' + esc(key) + '" aria-pressed="' + sel + '" title="' + esc(label) + '"><span>' + esc(label) + '</span><i class="' + cl + '" style="width:' + (n / (max || 1) * 100).toFixed(1) + '%"></i><b>' + n0(n) + "</b></button>"; };
@@ -326,11 +367,11 @@
     var P = {};
     rest.forEach(function (t) { var k = t.project || NONE, x = P[k] || (P[k] = { k: k, n: 0, open: 0, late: 0, done: 0 }); x.n++; if (isOpen(t)) { x.open++; if (late(t)) x.late++; } else if (t.s === 5) x.done++; });
     var ps = Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return (a.k === NONE) - (b.k === NONE) || b.open - a.open || b.n - a.n || a.k.localeCompare(b.k); }), named = ps.filter(function (x) { return x.k !== NONE; }).length;
-    var few = allProj || ps.length <= 12 ? ps : ps.slice(0, 12).concat(ps.slice(12).filter(function (x) { return x.k === proj; }));
+    var few = allProj || picks.length || ps.length <= 12 ? ps : ps.slice(0, 12).concat(ps.slice(12).filter(function (x) { return x.k === proj; }));
     q(".bt-pcard").innerHTML = "<h3>Projects" + (named ? ": " + n0(named) : "") + '</h3><div class="bt-note">Most open tasks first. Select a project to see its tasks, select it again to see all</div><div class="bt-key"><span><i class="red"></i>Overdue</span><span><i class="sky"></i>Open, not overdue</span><span><i class="grn"></i>Completed</span></div><div class="bt-ps">' + few.map(function (x) {
       var w = function (n, c) { return n ? '<i class="' + c + '" style="width:' + (n / x.n * 100).toFixed(1) + '%"></i>' : ""; };
       return '<button type="button" class="bt-p" data-proj="' + esc(x.k) + '" aria-pressed="' + (proj === x.k) + '" title="' + esc(x.k) + '"><b>' + esc(x.k === NONE ? "No project" : x.k) + '</b><span class="sp">' + w(x.late, "red") + w(x.open - x.late, "sky") + w(x.done, "grn") + "</span><small><span><b>" + n0(x.open) + "</b> open</span><span><b>" + n0(x.late) + "</b> overdue</span><span><b>" + n0(x.done) + "</b> of " + n0(x.n) + " completed</span></small></button>";
-    }).join("") + "</div>" + (ps.length > 12 ? '<button type="button" class="bt-btn" data-do="projects" style="margin-top:12px">' + (allProj ? "Show fewer projects" : "Show all " + n0(ps.length)) + "</button>" : "");
+    }).join("") + "</div>" + (ps.length > 12 && !picks.length ? '<button type="button" class="bt-btn" data-do="projects" style="margin-top:12px">' + (allProj ? "Show fewer projects" : "Show all " + n0(ps.length)) + "</button>" : "");
     var V = { open: op, late: lt, soon: soon, done: done, all: list };
     q(".bt-list .bt-tabs").innerHTML = [["open", "Open"], ["late", "Overdue"], ["soon", "Due in 7 days"], ["done", "Completed"], ["all", "All"]].map(function (v) { return '<button type="button" data-view="' + v[0] + '" aria-pressed="' + (view === v[0]) + '">' + v[1] + " " + n0(V[v[0]].length) + "</button>"; }).join("");
     var rows = V[view].slice();
@@ -436,7 +477,7 @@
     if (!pane) return;
     if (e.key === "Escape") return shut();
     if (e.key !== "Tab") return;
-    var f = pane.querySelectorAll("button,a[href]"), a = f[0], z = f[f.length - 1], now = document.activeElement;
+    var f = pane.querySelectorAll("button,a[href],input"), a = f[0], z = f[f.length - 1], now = document.activeElement;
     if (!pane.contains(now) || (e.shiftKey && now === a)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } else if (!e.shiftKey && now === z) { e.preventDefault(); a.focus(); }
   });
   // Entrance: each card plays once, when it first comes into view, each time the page is opened
@@ -473,6 +514,8 @@
     if (a === "seen") { news = []; badge(); return fill(); }
     if (a === "alerts") { Notification.requestPermission().then(function (p) { put(localStorage, ALERTS, p === "granted" ? "1" : ""); fill(); }); return; }
     if (a === "alltime") { allTime = !allTime; return fill(); }
+    if (a === "choose") return choose(t);
+    if (a === "everything") return follow([]);
     if (a === "projects") { allProj = !allProj; return fill(); }
     if (t.hasAttribute("data-time") || t.hasAttribute("data-month") || t.hasAttribute("data-back")) {
       var at = ["data-time", "data-month", "data-back"].filter(function (x) { return t.hasAttribute(x); })[0], v = t.getAttribute(at);
@@ -505,7 +548,7 @@
   });
   // New tasks every 5 minutes while the page is open, or every 30 minutes when a full read takes over 30 seconds
   timer = setInterval(function () { if (on && !document.hidden && conn() && (took < 30000 || Date.now() - loadedAt > 1790000)) load(); }, 300000);
-  setTimeout(look, 6000); setInterval(look, 300000); // every 5 minutes, whichever page is open
+  setTimeout(look, 6000); setInterval(look, 120000); // every 2 minutes, whichever page is open
   if (sdm) { if (get(sessionStorage, OPEN)) open(); }
   else if (get(sessionStorage, OPEN)) { var app = document.getElementById("app"), tries = 0, wait = setInterval(function () { if (app.hidden && ++tries < 40) return; clearInterval(wait); if (!app.hidden) open(); }, 250); }
 })(0);
